@@ -1,0 +1,129 @@
+// Reads and validates environment variables once, at start-up.
+// A missing or wrong value stops the server with a message that names the variable (never its value).
+import { z } from 'zod';
+
+const flag = (fallback: boolean) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined || v.trim() === '' ? fallback : ['1', 'true', 'yes', 'on'].includes(v.trim().toLowerCase())));
+
+const int = (fallback: number, min: number, max: number) =>
+  z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (v === undefined || v.trim() === '') return fallback;
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < min || n > max) {
+        ctx.addIssue({ code: 'custom', message: `must be a whole number between ${min} and ${max}` });
+        return z.NEVER;
+      }
+      return n;
+    });
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: int(4310, 0, 65535),
+  LISTEN_HOST: z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined || v.trim() === '' ? undefined : v.trim())),
+  DATABASE_URL: z
+    .string({ error: 'is required (the PostgreSQL connection string)' })
+    .refine((v) => /^postgres(ql)?:\/\//.test(v), 'must start with postgres:// or postgresql://'),
+  JWT_SECRET: z.string({ error: 'is required' }).min(32, 'must be at least 32 characters long'),
+  SESSION_DAYS: int(7, 1, 60),
+  CORS_ORIGINS: z.string().default('http://localhost:5310'),
+  TRUST_PROXY_HOPS: int(0, 0, 5),
+  DEMO_MODE: flag(false),
+  SEED_DEMO: z.string().optional(),
+  ALLOW_SIGNUP: flag(true),
+  WORKSPACE_NAME: z.string().trim().min(1).max(40).default('Sunbird Studio'),
+  MAX_FILE_MB: int(5, 1, 20),
+  STORAGE_LIMIT_MB: int(250, 1, 2000),
+  LINK_PREVIEWS: flag(true),
+  LINK_PREVIEW_ALLOW_PRIVATE: flag(false),
+  RATE_LIMITS: flag(true),
+  FAST_PASSWORD_HASH: flag(false),
+  LOG_REQUESTS: flag(true),
+});
+
+export type Config = {
+  env: 'development' | 'test' | 'production';
+  port: number;
+  /** The network address the server listens on. */
+  host: string;
+  databaseUrl: string;
+  jwtSecret: string;
+  sessionDays: number;
+  corsOrigins: string[];
+  /** How many reverse proxies sit in front of the server (0 when it is reached directly). */
+  trustProxyHops: number;
+  demoMode: boolean;
+  seedDemo: boolean;
+  allowSignup: boolean;
+  workspaceName: string;
+  maxFileBytes: number;
+  storageLimitBytes: number;
+  linkPreviews: boolean;
+  linkPreviewAllowPrivate: boolean;
+  rateLimits: boolean;
+  fastPasswordHash: boolean;
+  logRequests: boolean;
+};
+
+export class ConfigError extends Error {}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = schema.safeParse(env);
+  if (!parsed.success) {
+    const lines = parsed.error.issues.map((i) => `  - ${i.path.join('.') || 'environment'}: ${i.message}`);
+    throw new ConfigError(`TeamTalk cannot start. Fix these environment variables:\n${lines.join('\n')}`);
+  }
+  const e = parsed.data;
+  const production = e.NODE_ENV === 'production';
+
+  const corsOrigins = e.CORS_ORIGINS.split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  for (const origin of corsOrigins) {
+    let ok = false;
+    try {
+      const u = new URL(origin);
+      ok = (u.protocol === 'https:' || u.protocol === 'http:') && u.origin === origin;
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      throw new ConfigError(
+        `TeamTalk cannot start. CORS_ORIGINS must be a comma-separated list of exact origins such as https://teamtalk.vercel.app (no path, no trailing slash, no wildcard). Got an invalid entry at position ${corsOrigins.indexOf(origin) + 1}.`,
+      );
+    }
+  }
+
+  return {
+    env: e.NODE_ENV,
+    port: e.PORT,
+    // During development and tests the server is reachable from this computer only.
+    // A deployed server has to accept connections from outside (Render requires 0.0.0.0).
+    host: e.LISTEN_HOST ?? (production ? '0.0.0.0' : '127.0.0.1'),
+    databaseUrl: e.DATABASE_URL,
+    jwtSecret: e.JWT_SECRET,
+    sessionDays: e.SESSION_DAYS,
+    corsOrigins,
+    trustProxyHops: e.TRUST_PROXY_HOPS,
+    demoMode: e.DEMO_MODE,
+    seedDemo: e.SEED_DEMO === undefined || e.SEED_DEMO.trim() === '' ? e.DEMO_MODE : ['1', 'true', 'yes', 'on'].includes(e.SEED_DEMO.trim().toLowerCase()),
+    allowSignup: e.ALLOW_SIGNUP,
+    workspaceName: e.WORKSPACE_NAME,
+    maxFileBytes: e.MAX_FILE_MB * 1024 * 1024,
+    storageLimitBytes: e.STORAGE_LIMIT_MB * 1024 * 1024,
+    linkPreviews: e.LINK_PREVIEWS,
+    // These two switches exist for the automated tests only; production always ignores them.
+    linkPreviewAllowPrivate: production ? false : e.LINK_PREVIEW_ALLOW_PRIVATE,
+    fastPasswordHash: production ? false : e.FAST_PASSWORD_HASH,
+    rateLimits: e.RATE_LIMITS,
+    logRequests: e.LOG_REQUESTS,
+  };
+}

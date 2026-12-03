@@ -1,0 +1,110 @@
+# TeamTalk
+
+A lightweight team communication app: channels, direct messages and live conversations in a responsive three-pane workspace.
+
+**Status:** built and tested locally. Repository: [DIVYAPRIYADHARSHINI-GIT/teamtalk](https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk); publication of the reviewed files was approved on 3 December 2026. Nothing has been deployed; there is no live address yet. This is a demonstration project, not a security certification or a claim of production readiness.
+
+## Features
+
+- Public/private channels, membership, topics, descriptions and archiving.
+- Direct messages and small group conversations.
+- WebSocket delivery, typing indicators, presence, unread counts and paginated history.
+- Threads, mentions, reactions, own-message editing/deletion, Markdown and code blocks, link previews.
+- Images/documents with size/type/content validation, image previews and a per-channel files tab.
+- Pins, saved messages, full-text message/file search and channel/person/date filters.
+- Admin-only announcements with read confirmations and counts.
+- Single/multiple-choice polls with live results; scheduled messages.
+- Channel mute, mention-only notifications and do-not-disturb hours.
+- Admin member/role management and channel CSV/PDF exports.
+- Light/dark themes, persistent theme selection, desktop and phone layouts, reconnect feedback.
+
+The fictional **Sunbird Studio** demo has eight people, twelve conversations and seeded messages, files, polls and scheduled messages. Three one-click demo accounts are offered on the sign-in screen. These are public shared accounts: never put private information in a demo workspace.
+
+## Stack and structure
+
+| Folder | Purpose |
+| --- | --- |
+| `frontend/` | React, TypeScript, Vite, Tailwind, Zustand; static browser application |
+| `backend/` | Express REST API, `ws` WebSocket hub, PostgreSQL via `pg`; TypeScript executed by Node |
+| `shared/` | Shared API types |
+| `e2e/` | Multi-user Chromium tests, accessibility/layout audit and bounded local service supervisor |
+| `tools/` | Local development, credential storage, smoke checks and evidence helpers |
+| `reports/` | Bug log, build/permission history and test results |
+
+Every mutation uses the REST API; WebSockets deliver events. Uploaded bytes are kept in PostgreSQL, not an ephemeral host filesystem. There is no backend compilation step. Use Node **22.18 or newer**, npm and PostgreSQL; local development/tests start an embedded PostgreSQL supplied by an existing project dependency.
+
+## Run locally
+
+From the project folder:
+
+```sh
+npm run setup
+npm run dev
+```
+
+The development launcher starts the database, API and frontend on loopback only:
+
+- Web app: <http://localhost:5310>
+- API: <http://localhost:4310>
+- Database: localhost port 54320
+
+Stop the launcher with Ctrl+C; it stops its child services. `node tools/dev.mjs --api-only --no-watch --max-seconds 120` is a bounded API-only alternative. The launcher has an explicit `--reset` option that destroys the selected local database; do not use it unless you intend to discard that data.
+
+### Credentials and existing local data
+
+No fixed demo password, signing key or database password is shipped in source.
+
+- Local database credentials and the default signing secret are generated once and saved to the adjacent `.devdb.credentials.json`, with owner-only file permissions. Both this file and the database are Git-ignored. Keep a private backup if you need the local database later.
+- Demo credentials are derived at runtime from the host's signing secret using a domain-separated HMAC. They remain stable across restarts with the same secret and are supplied to the one-click demo buttons. **They are intentionally public while demo mode is enabled**, not private employee accounts.
+- At startup in demo mode, only the three marked demo accounts have legacy hashes synchronized. Real account passwords and conversation data are not reset.
+- If an older local database has no credentials file, the launcher refuses to guess or overwrite it. Supply its existing database password privately through `DEV_DB_PASSWORD`, or select a new `DEV_DB_DIR`.
+- Test credentials are generated per run. The browser-test supervisor keeps its signing secret through API stop/start tests.
+
+No environment file, including the local example template, is included in the proposed repository. Pass settings through your process environment or a hosting dashboard; never paste their values into source, reports or commits.
+
+## Configuration
+
+For a separately hosted backend, set at least `DATABASE_URL`, a strong `JWT_SECRET` of at least 32 characters, and `CORS_ORIGINS` containing the exact frontend origin. `NODE_ENV=production` changes the bind address to accept the host's connections. Use `PORT` and `TRUST_PROXY_HOPS` as required by the actual host setup. No secret belongs in any `VITE_` variable.
+
+| Variable | Meaning |
+| --- | --- |
+| `VITE_API_URL` | Public API origin compiled into the frontend; local default is `http://localhost:4310` |
+| `DEMO_MODE` | Enables the public demo buttons and demo-only operations; off by default outside the local launcher |
+| `SEED_DEMO` | Seeds an empty database; defaults to the demo-mode setting |
+| `ALLOW_SIGNUP` | Allows account creation; on by default. Turn it off for an invite-only workspace |
+| `WORKSPACE_NAME` | Workspace display name |
+| `MAX_FILE_MB` / `STORAGE_LIMIT_MB` | Per-file / overall upload limits; defaults 5 / 250 MB |
+| `LINK_PREVIEWS` | Fetches titles/descriptions of public links; on by default |
+| `SESSION_DAYS` | Session lifetime; defaults to seven days |
+
+`backend/src/config.ts` is the complete, validated settings contract. Invalid settings are reported by name, not by printing secret values. `FAST_PASSWORD_HASH` and `LINK_PREVIEW_ALLOW_PRIVATE` are test-only switches and are ignored in production.
+
+## Checks
+
+```sh
+npm run typecheck
+npm test
+npm run build
+node e2e/run.mjs --quiet
+```
+
+- `npm test` includes the local-credential tests, real PostgreSQL/API/WebSocket tests and frontend logic tests.
+- Browser tests use the installed Chrome via `puppeteer-core`, not a downloaded browser. The harness builds the frontend and starts/stops its own test database and API. It includes a real server stop/restart, multiple signed-in people, light/dark checks and an axe-core audit at desktop/phone widths.
+- `node e2e/run.mjs --scratch --quiet` keeps trial screenshots separate. Failed real runs retain screenshots, diagnostics and the server log locally. Do not run overlapping copies of the browser suite: its test ports are fixed.
+- `npm run smoke -- <API-origin>` checks a running API without changing application data.
+- **Lint is not configured.** Typecheck and Node syntax checks are not a substitute. No new lint package was installed without approval.
+
+See `reports/BUG_LOG.md` for individual fixes and evidence, `reports/BUILD_LOG.md` for the work/permission record, and `reports/e2e-results.json` for the latest browser run. Original screenshots and raw evidence remain local under `reports/screenshots/` and are excluded from Git to avoid publishing credentials or workstation-specific details; any published pictures are separately reviewed copies.
+
+## Limits and deployment status
+
+- **NR-01 remains open, not reproduced:** one prefix-search browser check failed once. The recorded follow-up had 240 probe searches and 561 checks in a 40-round search repeat, all passing; a later direct API probe also passed. This is not recorded as a fixed bug. New failures retain more diagnostics.
+- Accessibility checks are automated. They do not replace screen-reader, voice-control or physical-device testing.
+- Link-preview tests use a local test website; they do not establish compatibility with every external site.
+- PDF export replaces unsupported glyphs, including Tamil and emoji, with a visible replacement mark. CSV preserves Unicode text.
+- The scheduler runs only while the backend is awake; overdue messages are sent after it wakes. It is not an always-on delivery guarantee.
+- Demo access is public. JWT authentication, hashed passwords, access rules and upload checks do not make a public demo suitable for confidential business data. Upload validation is not antivirus scanning.
+- The intended hosting split is a static frontend on Vercel Hobby, a WebSocket backend on Render free and PostgreSQL on Neon free. None has been provisioned or tested for this project. Verify current free quotas before requesting deployment; do not upgrade or add payment details.
+- GitHub push requires the owner's approval of the exact commit list. Deployment requires a separate approval. Do not infer permission from the presence of build scripts.
+
+The PDF fonts and their licence are in `backend/assets/fonts/`. Other runtime dependencies and their versions are listed in the three package manifests/lockfiles.

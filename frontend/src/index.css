@@ -1,0 +1,560 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- design tokens -------------------------------------------------------------
+   Every text/background pair used in the app meets WCAG AA (4.5:1); tests/logic.test.ts checks it. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --soft: #f5f6f8;
+  --mute: #e9ebf0;
+  --line: #dfe2e8;
+  --line-strong: #848a96;
+  --fg: #1a1c23;
+  --fg-soft: #474c59;
+  --fg-mute: #5c6270;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-fg: #ffffff;
+  --accent-soft: #eceeff;
+  --accent-text: #4338ca;
+  --danger: #b42318;
+  --danger-solid: #b42318;
+  --danger-soft: #fde8e6;
+  --success: #0f6b34;
+  --success-soft: #e1f5e8;
+  --warn: #8a4a00;
+  --warn-soft: #fff0cf;
+  --side: #1d1b33;
+  --side-fg: #ece9fb;
+  --side-mute: #b3afd6;
+  --side-hover: #2b2850;
+  --side-active: #4f46e5;
+  --badge: #d92d20;
+  --mention-bg: #e4e7ff;
+  --mention-fg: #3730a3;
+  --me-bg: #ffedb8;
+  --me-fg: #6b4100;
+  --code-bg: #f1f2f6;
+  --online: #1f9d55;
+  --mark: #ffe58a;
+  --flash: #fff6d6;
+  --overlay: rgb(15 16 25 / 0.55);
+  --shadow: 0 10px 30px rgb(15 16 25 / 0.16), 0 2px 6px rgb(15 16 25 / 0.08);
+  --hl-keyword: #7c3aed;
+  --hl-string: #0a6b3d;
+  --hl-number: #9a4b00;
+  --hl-title: #0550ae;
+  --hl-comment: #5c6270;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #14151a;
+  --soft: #1b1d24;
+  --mute: #262932;
+  --line: #30333e;
+  --line-strong: #767c8a;
+  --fg: #eceef3;
+  --fg-soft: #c3c7d1;
+  --fg-mute: #a0a6b4;
+  --accent: #5850ec;
+  --accent-hover: #4a42d4;
+  --accent-fg: #ffffff;
+  --accent-soft: #26264a;
+  --accent-text: #a5b4fc;
+  --danger: #ff9b91;
+  --danger-solid: #b42318;
+  --danger-soft: #3b1715;
+  --success: #6ee7a0;
+  --success-soft: #12301f;
+  --warn: #fcd34d;
+  --warn-soft: #3a2c0a;
+  --side: #0f1015;
+  --side-fg: #e6e8ee;
+  --side-mute: #a0a6b4;
+  --side-hover: #1d1f27;
+  --side-active: #5850ec;
+  --badge: #d92d20;
+  --mention-bg: #2b2d5c;
+  --mention-fg: #c7d2fe;
+  --me-bg: #4a3a0c;
+  --me-fg: #ffe08a;
+  --code-bg: #1f2129;
+  --online: #34c77b;
+  --mark: #6b5200;
+  --flash: #3a3210;
+  --overlay: rgb(0 0 0 / 0.65);
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+  --hl-keyword: #c4a7ff;
+  --hl-string: #7ee2a8;
+  --hl-number: #ffb86b;
+  --hl-title: #8cc8ff;
+  --hl-comment: #a0a6b4;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --color-bg: var(--bg);
+  --color-soft: var(--soft);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-mute: var(--fg-mute);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-side: var(--side);
+  --color-side-fg: var(--side-fg);
+  --color-side-mute: var(--side-mute);
+  --color-side-hover: var(--side-hover);
+  --color-side-active: var(--side-active);
+  --color-badge: var(--badge);
+  --color-mention-bg: var(--mention-bg);
+  --color-mention-fg: var(--mention-fg);
+  --color-me-bg: var(--me-bg);
+  --color-me-fg: var(--me-fg);
+  --color-code-bg: var(--code-bg);
+  --color-online: var(--online);
+  --color-mark: var(--mark);
+  --color-flash: var(--flash);
+  --color-overlay: var(--overlay);
+  --shadow-pop: var(--shadow);
+}
+
+/* ---- base ------------------------------------------------------------------------ */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .on-side :focus-visible {
+    outline-color: #c7d2fe;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  mark {
+    background: var(--mark);
+    color: var(--fg);
+    border-radius: 3px;
+    padding: 0 1px;
+  }
+}
+
+/* ---- components --------------------------------------------------------------------
+   Kept in the "components" layer so that a utility class on the same element can override them. */
+@layer components {
+  /* Thin scrollbars that follow the theme. */
+  .scroll {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    overscroll-behavior: contain;
+  }
+  .on-side .scroll,
+  .on-side.scroll {
+    scrollbar-color: #4a4873 transparent;
+  }
+  /* The scrolling is managed by the app (it keeps your place when older messages load). */
+  .no-anchor {
+    overflow-anchor: none;
+  }
+
+  /* The safe areas of phones with a notch or a home indicator. Do not combine with padding
+     utilities for the same side on one element: wrap the content instead. */
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* ---- form controls ---- */
+  .field {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--fg);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font: inherit;
+    line-height: 1.4;
+    min-height: 40px;
+  }
+  .field::placeholder {
+    color: var(--fg-mute);
+    opacity: 1;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-color: var(--accent);
+    border-radius: 8px;
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .field:disabled {
+    background: var(--soft);
+    color: var(--fg-soft);
+    cursor: not-allowed;
+  }
+  select.field {
+    padding-right: 28px;
+  }
+  textarea.field {
+    resize: vertical;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* The message box: the frame shows the focus, so the text area inside has no outline of its own. */
+  .composer-box {
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .composer-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .no-outline:focus-visible {
+    outline: none;
+  }
+
+  /* ---- message text (rendered Markdown) ---- */
+  .md {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .md > :first-child {
+    margin-top: 0;
+  }
+  .md > :last-child {
+    margin-bottom: 0;
+  }
+  .md p {
+    margin: 0 0 6px;
+  }
+  .md a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .md a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .md strong {
+    font-weight: 650;
+  }
+  .md ul,
+  .md ol {
+    margin: 2px 0 6px;
+    padding-left: 22px;
+  }
+  .md ul {
+    list-style: disc;
+  }
+  .md ol {
+    list-style: decimal;
+  }
+  .md li {
+    margin: 1px 0;
+  }
+  .md li > p {
+    margin: 0;
+  }
+  .md ul.contains-task-list {
+    list-style: none;
+    padding-left: 4px;
+  }
+  .md input[type='checkbox'] {
+    margin-right: 6px;
+    vertical-align: -2px;
+  }
+  .md blockquote {
+    margin: 4px 0 6px;
+    padding: 2px 0 2px 12px;
+    border-left: 4px solid var(--line-strong);
+    color: var(--fg-soft);
+  }
+  .md hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 10px 0;
+  }
+  .md code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+  }
+  .md pre {
+    position: relative;
+    margin: 6px 0;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+  .md pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  .md table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 6px 0;
+    font-size: 14px;
+  }
+  .md th,
+  .md td {
+    border: 1px solid var(--line);
+    padding: 4px 9px;
+    text-align: left;
+  }
+  .md th {
+    background: var(--soft);
+    font-weight: 650;
+  }
+  .md.md-emoji {
+    font-size: 2rem;
+    line-height: 1.25;
+  }
+  /* Markdown headings are shown as bold lines, not as page headings, so the page outline stays clean. */
+  .md .md-h {
+    font-weight: 700;
+    margin: 8px 0 4px;
+  }
+  .md .md-h1 {
+    font-size: 1.2em;
+  }
+  .md .md-h2 {
+    font-size: 1.1em;
+  }
+
+  /* Code highlighting (classes added by rehype-highlight). */
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-literal,
+  .hljs-doctag,
+  .hljs-meta .hljs-keyword {
+    color: var(--hl-keyword);
+  }
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition,
+  .hljs-attribute,
+  .hljs-meta .hljs-string {
+    color: var(--hl-string);
+  }
+  .hljs-number,
+  .hljs-built_in,
+  .hljs-type,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-variable,
+  .hljs-template-variable {
+    color: var(--hl-number);
+  }
+  .hljs-title,
+  .hljs-section,
+  .hljs-name,
+  .hljs-attr,
+  .hljs-selector-id,
+  .hljs-selector-class {
+    color: var(--hl-title);
+  }
+  .hljs-comment,
+  .hljs-quote,
+  .hljs-deletion,
+  .hljs-meta {
+    color: var(--hl-comment);
+  }
+  .hljs-comment,
+  .hljs-quote,
+  .hljs-emphasis {
+    font-style: italic;
+  }
+  .hljs-strong {
+    font-weight: 700;
+  }
+
+  /* ---- message row tools: shown on hover or keyboard focus ---- */
+  .msg-tools {
+    opacity: 0;
+  }
+  .msg:hover .msg-tools,
+  .msg:focus-within .msg-tools,
+  .msg-tools[data-open='true'] {
+    opacity: 1;
+  }
+  .msg-time {
+    visibility: hidden;
+  }
+  .msg:hover .msg-time,
+  .msg:focus-within .msg-time {
+    visibility: visible;
+  }
+
+  /* ---- small animations ---- */
+  .anim-pop {
+    animation: tt-pop 0.16s ease-out;
+  }
+  .anim-fade {
+    animation: tt-fade 0.15s ease-out;
+  }
+  .anim-flash {
+    animation: tt-flash 2.2s ease-out;
+  }
+  .anim-spin {
+    animation: tt-spin 0.9s linear infinite;
+  }
+  .typing-dot {
+    animation: tt-dots 1.2s infinite ease-in-out;
+  }
+  .typing-dot:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .typing-dot:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .anim-pop,
+    .anim-fade,
+    .typing-dot {
+      animation: none;
+    }
+    .anim-spin {
+      animation-duration: 2.4s;
+    }
+    .anim-flash {
+      animation: none;
+      background-color: var(--flash);
+    }
+  }
+}
+
+@keyframes tt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tt-flash {
+  0%,
+  35% {
+    background-color: var(--flash);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@keyframes tt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tt-dots {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---- touch screens ---------------------------------------------------------------------
+   There is no hover on a touch screen, so things that appear on hover are always shown there, and one
+   "More" button on each message opens every action. These rules are outside the layers on purpose:
+   they must win over the utility classes on the same elements. */
+@media (hover: none) {
+  .msg-tools {
+    opacity: 1;
+    top: 2px;
+    right: 4px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .hover-only {
+    display: none;
+  }
+  .touch-show {
+    opacity: 1;
+  }
+  /* Room for the "More" button, so it never covers the message text. */
+  .msg {
+    padding-right: 44px;
+  }
+}

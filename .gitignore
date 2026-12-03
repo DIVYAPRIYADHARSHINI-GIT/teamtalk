@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+
+# env / secrets (no environment files are published, including templates)
+.env
+.env.*
+*.credentials.json
+*.pem
+*.key
+
+# build output
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# local databases and temp files
+.devdb/
+.tmp/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# hosting CLIs (may contain project ids or tokens)
+.vercel/
+.netlify/
+.render/
+
+# e2e artefacts
+e2e/.downloads/
+e2e/.run/
+e2e/.chrome-profile-*/
+# Preserve original evidence locally. Only separately reviewed copies may be published.
+reports/screenshots/

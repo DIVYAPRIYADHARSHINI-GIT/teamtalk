@@ -1,0 +1,27 @@
+{
+  "name": "teamtalk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TeamTalk - real-time office team communication app (a lightweight Slack). Root package: local tooling only (test database, browser tests, report builder).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "setup": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "dev": "node tools/dev.mjs",
+    "build": "npm run build --prefix frontend",
+    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
+    "test": "npm run test:tools && npm test --prefix backend && npm test --prefix frontend",
+    "test:tools": "node --test tools/local-credentials.test.mjs",
+    "e2e": "node e2e/run.mjs",
+    "check:local": "node tools/local-check.mjs",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "embedded-postgres": "^18.7.0-beta.19",
+    "marked": "^18.3.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}

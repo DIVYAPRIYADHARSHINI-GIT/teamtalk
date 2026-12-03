@@ -1,0 +1,51 @@
+{
+  "project": "TeamTalk",
+  "verifiedDate": "2026-12-03",
+  "timezone": "Asia/Kolkata",
+  "scope": "Local production build and local real API/PostgreSQL only; not deployed",
+  "applicationAndTestSourceChangedDuringFinalSeries": false,
+  "sourceSnapshot": {
+    "files": 99,
+    "sha256": "f5591560ac3fbe4b5ba518683fdf12b68f1f575193d208f7b6854156740642b4",
+    "method": "SHA-256 over sorted candidate paths excluding reports/ and root README.md; for each file: path, NUL, raw bytes, NUL"
+  },
+  "browserSeries": [
+    { "runId": "20261203-212104", "startedIST": "21:21:04", "finishedIST": "21:24:45", "passed": 255, "failed": 0, "reportedSeconds": 219 },
+    { "runId": "20261203-212717", "startedIST": "21:27:17", "finishedIST": "21:30:58", "passed": 255, "failed": 0, "reportedSeconds": 217 },
+    { "runId": "20261203-213105", "startedIST": "21:31:05", "finishedIST": "21:34:38", "passed": 255, "failed": 0, "reportedSeconds": 211 }
+  ],
+  "accessibilityPerRun": {
+    "screenViews": 184,
+    "axeSeriousOrCriticalRules": 0,
+    "axeModerateOrMinorRules": 0,
+    "needsReviewSettledByMeasurement": 536,
+    "unresolvedMeasuredReviewKinds": 0,
+    "notJudgedBehindOpenDialog": { "dimmedTexts": 4, "coveredTexts": 110, "note": "These texts are assessed in the unobstructed screen states." },
+    "limitations": "Automated Chromium audits; not a screen-reader, voice-control or physical-phone certification."
+  },
+  "finalChecks": {
+    "typecheck": { "status": "passed", "rerunAfterBrowserSeries": true },
+    "backendTests": { "passed": 85, "total": 85 },
+    "frontendTests": { "passed": 43, "total": 43 },
+    "localCredentialTests": { "passed": 5, "total": 5 },
+    "javascriptScriptSyntax": { "passed": 11, "total": 11 },
+    "standaloneProductionBuild": "passed",
+    "realLocalLauncherStartupAndRestart": "passed; sign-in and session survived restart, private-file mode checked, services stopped",
+    "lint": { "status": "not_configured", "note": "No lint package was approved or installed; typecheck/syntax checks are not reported as lint." }
+  },
+  "publicationApproval": {
+    "approvedAtIST": "2026-12-03 22:07",
+    "scope": "Normal commit and normal push of the reviewed 111-file set; no deployment",
+    "repository": "https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk"
+  },
+  "openItems": [
+    "NR-01: prefix-search failure, not reproduced; remains open, not marked fixed",
+    "Lint configuration awaits separate package approval",
+    "Hosting setup, deployment and live-site verification not authorized in this stage"
+  ],
+  "evidence": {
+    "latestBrowserDetail": "reports/e2e-results.json",
+    "originalArchive": "reports/screenshots/ (retained locally, excluded from Git)",
+    "reviewedPublicationPictures": "reports/evidence/ (five after-fix UI screenshots)"
+  }
+}
