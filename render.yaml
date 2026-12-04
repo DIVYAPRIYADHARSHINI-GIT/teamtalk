@@ -24,8 +24,11 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      # Public production origin. Keep both names equal so a legacy plural value cannot override it.
       - key: CORS_ORIGIN
-        sync: false
+        value: https://teamtalk-iota.vercel.app
+      - key: CORS_ORIGINS
+        value: https://teamtalk-iota.vercel.app
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: DEMO_MODE
