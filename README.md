@@ -2,7 +2,7 @@
 
 A lightweight team communication app: channels, direct messages and live conversations in a responsive three-pane workspace.
 
-**Status:** built and tested locally. Repository: [DIVYAPRIYADHARSHINI-GIT/teamtalk](https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk); publication of the reviewed files was approved on 3 December 2026. Nothing has been deployed; there is no live address yet. This is a demonstration project, not a security certification or a claim of production readiness.
+**Status:** built and tested locally; free-plan deployment configuration prepared on 4 December 2026. Repository: [DIVYAPRIYADHARSHINI-GIT/teamtalk](https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk). No live endpoints have been verified yet. See [DEPLOY.md](DEPLOY.md) for the exact Vercel Hobby + Render Free + Neon Free setup. This is a demonstration project, not a security certification or a claim of production readiness.
 
 ## Features
 
@@ -60,15 +60,17 @@ No fixed demo password, signing key or database password is shipped in source.
 - If an older local database has no credentials file, the launcher refuses to guess or overwrite it. Supply its existing database password privately through `DEV_DB_PASSWORD`, or select a new `DEV_DB_DIR`.
 - Test credentials are generated per run. The browser-test supervisor keeps its signing secret through API stop/start tests.
 
-No environment file, including the local example template, is included in the proposed repository. Pass settings through your process environment or a hosting dashboard; never paste their values into source, reports or commits.
+At the owner's request, two credential-free templates are included: `backend/.env.example` and `frontend/.env.example`. Real environment files remain ignored. Set private values through the process environment or hosting dashboard; never paste credentials into source, reports, commits or chat. The backend template leaves both required secret fields empty.
 
 ## Configuration
 
-For a separately hosted backend, set at least `DATABASE_URL`, a strong `JWT_SECRET` of at least 32 characters, and `CORS_ORIGINS` containing the exact frontend origin. `NODE_ENV=production` changes the bind address to accept the host's connections. Use `PORT` and `TRUST_PROXY_HOPS` as required by the actual host setup. No secret belongs in any `VITE_` variable.
+For a separately hosted backend, set at least `DATABASE_URL`, a strong `JWT_SECRET` of at least 32 characters, and `CORS_ORIGIN` containing the exact frontend origin. The existing `CORS_ORIGINS` alternative still supports several comma-separated exact origins and takes precedence if both names are set. `NODE_ENV=production` changes the bind address to accept the host's connections. Use `PORT` and `TRUST_PROXY_HOPS` as required by the actual host setup. No secret belongs in any `VITE_` variable.
 
 | Variable | Meaning |
 | --- | --- |
 | `VITE_API_URL` | Public API origin compiled into the frontend; local default is `http://localhost:4310` |
+| `VITE_WS_URL` | Optional full public WebSocket URL; otherwise derived from the API origin with `/ws`. Use HTTPS/WSS in production |
+| `CORS_ORIGIN` / `CORS_ORIGINS` | Exact allowed frontend origin(s), shared by REST and WebSocket checks |
 | `DEMO_MODE` | Enables the public demo buttons and demo-only operations; off by default outside the local launcher |
 | `SEED_DEMO` | Seeds an empty database; defaults to the demo-mode setting |
 | `ALLOW_SIGNUP` | Allows account creation; on by default. Turn it off for an invite-only workspace |
@@ -88,7 +90,7 @@ npm run build
 node e2e/run.mjs --quiet
 ```
 
-- `npm test` includes the local-credential tests, real PostgreSQL/API/WebSocket tests and frontend logic tests.
+- `npm test` includes the local-credential tests, real PostgreSQL/API/WebSocket tests, frontend logic tests and additive deployment configuration checks.
 - Browser tests use the installed Chrome via `puppeteer-core`, not a downloaded browser. The harness builds the frontend and starts/stops its own test database and API. It includes a real server stop/restart, multiple signed-in people, light/dark checks and an axe-core audit at desktop/phone widths.
 - `node e2e/run.mjs --scratch --quiet` keeps trial screenshots separate. Failed real runs retain screenshots, diagnostics and the server log locally. Do not run overlapping copies of the browser suite: its test ports are fixed.
 - `npm run smoke -- <API-origin>` checks a running API without changing application data.
@@ -104,7 +106,7 @@ See `reports/BUG_LOG.md` for individual fixes and evidence, `reports/BUILD_LOG.m
 - PDF export replaces unsupported glyphs, including Tamil and emoji, with a visible replacement mark. CSV preserves Unicode text.
 - The scheduler runs only while the backend is awake; overdue messages are sent after it wakes. It is not an always-on delivery guarantee.
 - Demo access is public. JWT authentication, hashed passwords, access rules and upload checks do not make a public demo suitable for confidential business data. Upload validation is not antivirus scanning.
-- The intended hosting split is a static frontend on Vercel Hobby, a WebSocket backend on Render free and PostgreSQL on Neon free. None has been provisioned or tested for this project. Verify current free quotas before requesting deployment; do not upgrade or add payment details.
-- GitHub push requires the owner's approval of the exact commit list. Deployment requires a separate approval. Do not infer permission from the presence of build scripts.
+- The hosting split is a static frontend on Vercel Hobby, a WebSocket backend on Render Free and PostgreSQL on Neon Free. Configuration and dated quota references are in `DEPLOY.md`; live deployment/verification remains pending. Do not upgrade or add payment details.
+- The owner authorized this free-tier deployment on 4 December 2026. Stop for login or repository-access permissions. Do not infer permission for paid services, destructive changes or unrelated projects from the presence of build scripts.
 
 The PDF fonts and their licence are in `backend/assets/fonts/`. Other runtime dependencies and their versions are listed in the three package manifests/lockfiles.

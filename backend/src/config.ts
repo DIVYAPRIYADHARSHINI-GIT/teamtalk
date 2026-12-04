@@ -34,7 +34,8 @@ const schema = z.object({
     .refine((v) => /^postgres(ql)?:\/\//.test(v), 'must start with postgres:// or postgresql://'),
   JWT_SECRET: z.string({ error: 'is required' }).min(32, 'must be at least 32 characters long'),
   SESSION_DAYS: int(7, 1, 60),
-  CORS_ORIGINS: z.string().default('http://localhost:5310'),
+  CORS_ORIGIN: z.string().optional(),
+  CORS_ORIGINS: z.string().optional(),
   TRUST_PROXY_HOPS: int(0, 0, 5),
   DEMO_MODE: flag(false),
   SEED_DEMO: z.string().optional(),
@@ -84,20 +85,21 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const e = parsed.data;
   const production = e.NODE_ENV === 'production';
 
-  const corsOrigins = e.CORS_ORIGINS.split(',')
+  // Keep the existing plural setting authoritative; the singular name is a deployment convenience.
+  const corsOrigins = (e.CORS_ORIGINS ?? e.CORS_ORIGIN ?? 'http://localhost:5310').split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
   for (const origin of corsOrigins) {
     let ok = false;
     try {
       const u = new URL(origin);
-      ok = (u.protocol === 'https:' || u.protocol === 'http:') && u.origin === origin;
+      ok = (u.protocol === 'https:' || u.protocol === 'http:') && u.origin === origin && !u.hostname.includes('*');
     } catch {
       ok = false;
     }
     if (!ok) {
       throw new ConfigError(
-        `TeamTalk cannot start. CORS_ORIGINS must be a comma-separated list of exact origins such as https://teamtalk.vercel.app (no path, no trailing slash, no wildcard). Got an invalid entry at position ${corsOrigins.indexOf(origin) + 1}.`,
+        `TeamTalk cannot start. CORS_ORIGIN/CORS_ORIGINS must be a comma-separated list of exact origins such as https://teamtalk.vercel.app (no path, no wildcard). Got an invalid entry at position ${corsOrigins.indexOf(origin) + 1}.`,
       );
     }
   }

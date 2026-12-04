@@ -345,3 +345,29 @@ to publish no passwords or keys. This is a publication finding, not a newly obse
 - Lint remains **not configured**, not passed. No additional package was installed.
 
 NR-01 remains open and not reproduced. Passing repeat runs are evidence, not a claimed fix.
+
+## Deployment preparation — 4 Dec 2026
+
+No chat features, state-machine behavior, upload storage, migrations, seeding or reconnect implementation
+were replaced. The code changes are environment configuration: an optional `VITE_WS_URL` used by the
+client and its CSP, a `CORS_ORIGIN` alias retaining `CORS_ORIGINS` precedence, and explicit rejection of
+wildcard hostnames in allowed-origin settings. Existing tests were retained; configuration tests are additive.
+
+### TEST-01 (fixed): the new CSP test helper called a typed Vite hook without its receiver
+
+- **Found:** 4 Dec, 09:29, by `npm run typecheck`. Backend typecheck passed; the new frontend test helper
+  produced TS2684 at `tests/deployment.test.ts(16,24)`. Runtime tests passed, but the helper's typing was wrong.
+- **Classification:** a test-authoring mistake, not an application regression.
+- **Evidence:** [local text](screenshots/bugs/deploy-20261204/TEST-01-csp-hook-typecheck.txt) and
+  [local screenshot](screenshots/bugs/deploy-20261204/TEST-01-csp-hook-typecheck.png). The excerpt was saved
+  after the result arrived and before correcting the helper; the screenshot states that timing.
+- **Fix:** call the hook with its typed receiver. The transform uses no context methods. All assertions
+  remain unchanged; no test was skipped or weakened.
+- **Re-test:** the complete pipeline started at 09:33 passed typecheck, 91 of 91 backend tests (the
+  existing 85 plus 6 configuration checks), 50 of 50 frontend tests (the existing 43 plus 7), 5 of 5
+  credential-tool tests and the production build. Browser run `20261204-093322` passed **256 of 256**
+  at 09:37:12, including 184 accessibility views with zero axe violations and zero unresolved measured
+  review findings. The extra browser check is the existing time-sensitive same-day scheduling shortcut.
+
+No application failure was observed in that local run. Live verification has not happened yet.
+NR-01 remains **not reproduced**, and lint remains **not configured**.

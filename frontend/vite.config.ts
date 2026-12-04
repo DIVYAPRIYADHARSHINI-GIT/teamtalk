@@ -8,13 +8,13 @@ import { defineConfig } from 'vitest/config';
  * the TeamTalk API named in VITE_API_URL, and cannot run inline scripts. Not applied by the dev server,
  * which needs inline scripts for hot reloading.
  */
-function contentSecurityPolicy(apiUrl: string): Plugin {
+export function contentSecurityPolicy(apiUrl: string, wsUrl = ''): Plugin {
   return {
     name: 'teamtalk-csp',
     apply: 'build',
     transformIndexHtml(html) {
       const api = apiUrl.replace(/\/+$/, '');
-      const socket = api.replace(/^http/, 'ws');
+      const socket = wsUrl.trim() || api.replace(/^http/, 'ws');
       const policy = [
         "default-src 'self'",
         "script-src 'self'",
@@ -36,7 +36,7 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
-    plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_API_URL || 'http://localhost:4310')],
+    plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_API_URL || 'http://localhost:4310', env.VITE_WS_URL)],
     server: { host: '127.0.0.1', port: 5310, strictPort: true },
     preview: { host: '127.0.0.1', port: 5310, strictPort: true },
     build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 900 },

@@ -176,3 +176,32 @@ source digest passed. `git diff --cached --check` reported one pre-existing trai
 of the bundled `backend/assets/fonts/OFL.txt`. The third-party licence was preserved verbatim rather
 than edited; the same whitespace check over every other staged file passed. This is a vendor-text
 formatting warning, not an application failure or an unreviewed source change.
+
+## Free-plan deployment task — 4 Dec 2026
+
+- At 09:19 IST the owner authorized deployment to Vercel Hobby (static frontend), Render Free (API and
+  WebSockets) and Neon Free (Postgres), with no paid resources/payment details. Stop for login or
+  permission steps. Commit/push to `main` using the explicitly requested repository-local identity.
+- Inspected the existing implementation first. It already uses PostgreSQL locally and in tests, stores
+  uploads in the database, has a database-backed health route, migrates once, seeds only an empty
+  database and handles wake/reconnect in the UI. No SQLite conversion or replacement of those features
+  was needed.
+- Added repo-root `vercel.json`, one-service `plan: free` `render.yaml`, two credential-free environment
+  templates and `DEPLOY.md`. Only the two examples are unignored; filled-in env files remain excluded.
+- Limited code changes to environment/CSP settings: optional `VITE_WS_URL`, singular `CORS_ORIGIN`
+  alias with legacy plural precedence, and rejection of wildcard hostnames. All existing tests remain
+  unchanged. Added 6 backend and 7 frontend configuration checks.
+- A typing mistake in the new Vite-hook test helper was recorded as TEST-01, then corrected without
+  changing its assertions. The full re-run passed: typecheck, backend 91/91, frontend 50/50, credential
+  tools 5/5, production build and browser 256/256 (run `20261204-093322`, finished 09:37:12 IST).
+  The browser audit covered 184 views with zero axe violations. No tests were skipped or weakened.
+- A separate read-only review found no local deployment-configuration blocker. It did not certify
+  provider availability or live behavior.
+- GitHub and Vercel authentication were checked through their existing CLIs. Vercel reports the
+  existing `divya-6411` scope as Hobby. Render and Neon CLIs are not installed; no new tool/package was
+  installed and no account secret was read from disk. Their dashboard access must be resolved with the
+  owner before proceeding.
+- Render builds its GitHub revision, so tested deployment configuration must be committed/pushed
+  before the first host deployment. Verified URLs and the final report follow live acceptance tests.
+- No hosting resource has been created by these preparation steps. NR-01 remains open/not reproduced;
+  lint remains unconfigured. Existing raw evidence remains local and ignored.

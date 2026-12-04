@@ -1,9 +1,11 @@
 # dependencies
 node_modules/
 
-# env / secrets (no environment files are published, including templates)
+# env / secrets (only the two explicitly requested, credential-free templates are published)
 .env
 .env.*
+!backend/.env.example
+!frontend/.env.example
 *.credentials.json
 *.pem
 *.key

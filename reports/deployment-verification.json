@@ -1,0 +1,74 @@
+{
+  "project": "TeamTalk",
+  "date": "2026-12-04",
+  "timezone": "Asia/Kolkata",
+  "stage": "deployment_preparation",
+  "baselineCommit": "345cffaf175dc7b344d877b48b51d133f5cbb31d",
+  "scope": "Local verification only. No live deployment is claimed by this record.",
+  "changes": [
+    "Vercel static-frontend build/output configuration and SPA rewrites",
+    "One explicitly free Render Node web service Blueprint",
+    "Credential-free backend/frontend env templates",
+    "Optional public VITE_WS_URL in client configuration and CSP",
+    "CORS_ORIGIN alias with existing CORS_ORIGINS precedence and exact-origin validation",
+    "Additive environment/CSP tests and DEPLOY.md"
+  ],
+  "retainedImplementations": [
+    "PostgreSQL database and local embedded-Postgres workflow",
+    "Database-backed upload storage",
+    "Database-backed /health route",
+    "Transactional migration and empty-database-only seed startup",
+    "Existing WebSocket reconnect, wake UI and message handling",
+    "All existing API, frontend and browser tests"
+  ],
+  "localChecks": {
+    "typecheck": "passed",
+    "backend": { "existing": 85, "added": 6, "passed": 91, "failed": 0 },
+    "frontend": { "existing": 43, "added": 7, "passed": 50, "failed": 0 },
+    "credentialTools": { "passed": 5, "failed": 0 },
+    "productionBuild": "passed",
+    "browser": {
+      "runId": "20261204-093322",
+      "finishedIST": "2026-12-04 09:37:12",
+      "passed": 256,
+      "failed": 0,
+      "reportedSeconds": 228,
+      "note": "The existing same-day scheduling shortcut is offered before 13:00, adding one check to the 255-check evening suite."
+    },
+    "accessibility": {
+      "screenViews": 184,
+      "seriousOrCritical": 0,
+      "moderateOrMinor": 0,
+      "reviewItemsMeasuredFine": 536,
+      "unresolvedMeasuredReviewKinds": 0,
+      "limitations": "Automated Chromium audit, not assistive-technology certification. Covered/inactive dialog-background text is assessed in unobstructed states."
+    },
+    "lint": "not_configured"
+  },
+  "preparationIssue": {
+    "id": "TEST-01",
+    "classification": "Test-helper authoring mistake, not an application bug",
+    "description": "New CSP test invoked a typed Vite hook without its receiver; typecheck caught TS2684.",
+    "resolution": "Supplied the typed receiver; assertions unchanged; complete pipeline rerun passed.",
+    "evidence": "Local ignored reports/screenshots/bugs/deploy-20261204/TEST-01-csp-hook-typecheck.png"
+  },
+  "accountChecks": {
+    "github": "DIVYAPRIYADHARSHINI-GIT authenticated",
+    "vercel": "divya-6411 scope reports Hobby",
+    "render": "Dashboard access required; no CLI installed",
+    "neon": "Dashboard access required; no CLI installed"
+  },
+  "liveVerification": "not_started",
+  "publicUrls": {
+    "frontend": null,
+    "backend": null,
+    "github": "https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk"
+  },
+  "openItems": [
+    "Neon and Render login/permission and free-resource setup",
+    "Live frontend/backend deployment and acceptance checks",
+    "NR-01 not reproduced, still open",
+    "Lint not configured",
+    "Final deployment report and live URLs pending"
+  ]
+}
