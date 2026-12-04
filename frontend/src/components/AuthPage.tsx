@@ -4,8 +4,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, errorMessage } from '../lib/api.ts';
 import { API_CONFIGURED } from '../lib/config.ts';
 import { signIn, signUp, useApp } from '../store/store.ts';
-import type { DemoLoginDto, PublicConfigResponse } from '../types.ts';
+import type { DemoLoginDto, EmailVerificationResponse, PublicConfigResponse } from '../types.ts';
 import { Button, cx, Field, Notice, Spinner, useFieldErrors } from './ui.tsx';
+import { companyEmailHint, companyEmailProblem, VerificationLinkForm } from './VerifyEmailPage.tsx';
 
 const FEATURES = [
   { icon: MessagesSquare, text: 'Channels, direct messages and threads, delivered instantly' },
@@ -27,6 +28,10 @@ export function AuthPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields, forget] = useFieldErrors();
+  const [verification, setVerification] = useState<{ email: string; message?: string } | null>(null);
+  const workspace = config?.workspace;
+  const employeeAuth = workspace?.employeeAuth;
+  const employeeRegistration = mode === 'up' && Boolean(employeeAuth);
 
   const loadConfig = () => {
     setConfigFailed(false);
@@ -36,45 +41,70 @@ export function AuthPage() {
     if (API_CONFIGURED) loadConfig();
   }, []);
 
-  const run = async (key: string, action: () => Promise<void>) => {
+  const run = async (key: string, action: () => Promise<void | EmailVerificationResponse | null>, verificationEmail = email.trim()) => {
+    if (busy !== null) return;
     setBusy(key);
     setError(null);
     setFields({});
     try {
-      await action();
+      const response = await action();
+      if (response?.verificationRequired) {
+        setVerification({ email: verificationEmail, message: response.message });
+        setPassword('');
+      }
     } catch (err) {
+      if (err instanceof ApiError && err.status === 403 && err.code === 'email_verification_required') {
+        // No mail was requested by this login attempt, so do not claim a new link was sent.
+        setVerification({ email: verificationEmail });
+        setPassword('');
+        return;
+      }
+      if (employeeAuth && mode === 'in' && err instanceof ApiError && err.status === 401) {
+        setError('Email or password is incorrect.');
+        return;
+      }
       const problems = err instanceof ApiError ? err.fields : {};
       setFields(problems);
       // A message that belongs to a field of this form is shown under that field only.
-      setError(problems.name || problems.email || problems.password ? null : errorMessage(err, 'That did not work. Please try again.'));
+      setError(problems.name || problems.email || (!employeeRegistration && problems.password) ? null : errorMessage(err, 'That did not work. Please try again.'));
+    } finally {
       setBusy(null);
     }
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (busy !== null || (mode === 'up' && !config)) return;
     const problems: Record<string, string> = {};
     if (mode === 'up' && name.trim().length < 2) problems.name = 'Enter your name.';
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) problems.email = 'Enter a valid email address.';
-    if (!password) problems.password = 'Enter your password.';
-    else if (mode === 'up' && (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password))) problems.password = 'Use at least 8 characters, with a letter and a number.';
+    const emailProblem = employeeRegistration
+      ? companyEmailProblem(email, employeeAuth?.allowedDomains)
+      : !/^\S+@\S+\.\S+$/.test(email.trim()) ? 'Enter a valid email address.' : null;
+    if (emailProblem) problems.email = emailProblem;
+    if (!employeeRegistration) {
+      if (!password) problems.password = 'Enter your password.';
+      else if (mode === 'up' && (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password))) problems.password = 'Use at least 8 characters, with a letter and a number.';
+    }
     if (Object.keys(problems).length > 0) {
       setFields(problems);
       setError(null);
       return;
     }
-    void run('form', () => (mode === 'in' ? signIn(email.trim(), password) : signUp(name.trim(), email.trim(), password)));
+    void run('form', () => (mode === 'in' ? signIn(email.trim(), password) : signUp(name.trim(), email.trim(), employeeRegistration ? undefined : password)));
   };
-  const demo = (login: DemoLoginDto) => void run(login.email, () => signIn(login.email, login.password));
+  const demo = (login: DemoLoginDto) => void run(login.email, () => signIn(login.email, login.password), login.email);
   const switchMode = (next: 'in' | 'up') => {
+    // Wait for config before offering signup: employee mode must never collect a signup password.
+    if (busy !== null || (next === 'up' && !config)) return;
     setMode(next);
+    setVerification(null);
+    if (employeeAuth) setPassword('');
     setError(null);
     setFields({});
   };
 
-  const workspace = config?.workspace;
   const allowSignup = workspace?.allowSignup !== false;
-  const fieldProblem = Boolean(fields.name || fields.email || fields.password);
+  const fieldProblem = Boolean(fields.name || fields.email || (!employeeRegistration && fields.password));
 
   return (
     <div className="scroll flex h-full flex-col bg-soft md:flex-row">
@@ -107,8 +137,9 @@ export function AuthPage() {
             </Notice>
           ) : (
             <div className="rounded-2xl border border-line bg-bg p-6 shadow-sm">
-              <h1 className="text-xl font-bold">{mode === 'in' ? `Sign in${workspace ? ` to ${workspace.name}` : ''}` : 'Create your account'}</h1>
-              {mode === 'up' && <p className="mt-1 text-sm text-fg-soft">You will join {workspace?.name ?? 'the workspace'} as a member, in its default channels.</p>}
+              <h1 className="text-xl font-bold">{verification ? 'Check your email' : mode === 'in' ? `Sign in${workspace ? ` to ${workspace.name}` : ''}` : 'Create your account'}</h1>
+              {!verification && mode === 'up' && <p className="mt-1 text-sm text-fg-soft">{employeeAuth ? 'Register with your company email. You will choose your password through the verification link; no chat access is available before your email is verified.' : <>You will join {workspace?.name ?? 'the workspace'} as a member, in its default channels.</>}</p>}
+              {!verification && mode === 'in' && employeeAuth && <p className="mt-1 text-sm text-fg-soft">Sign in with your verified company email. New employees register and verify their own mailbox.</p>}
 
               {notice && (
                 <Notice className="mt-4">
@@ -139,45 +170,59 @@ export function AuthPage() {
                 </Notice>
               )}
 
-              <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
-                {mode === 'up' && (
-                  <Field label="Your name" error={fields.name}>
-                    <input className="field" value={name} maxLength={60} autoComplete="name" aria-invalid={Boolean(fields.name)} onChange={(event) => { setName(event.target.value); forget('name'); }} />
-                  </Field>
-                )}
-                <Field label="Email" error={fields.email}>
-                  <input type="email" className="field" value={email} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(fields.email)} onChange={(event) => { setEmail(event.target.value); forget('email'); }} />
-                </Field>
-                <Field label="Password" error={fields.password} hint={mode === 'up' ? 'At least 8 characters, with a letter and a number.' : undefined}>
-                  <input
-                    type="password"
-                    className="field"
-                    value={password}
-                    maxLength={128}
-                    autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-                    aria-invalid={Boolean(fields.password)}
-                    onChange={(event) => { setPassword(event.target.value); forget('password'); }}
-                  />
-                </Field>
-                <Button variant="primary" type="submit" busy={busy === 'form'} disabled={busy !== null} className="w-full">
-                  {mode === 'in' ? 'Sign in' : 'Create account'}
-                </Button>
-              </form>
-
-              {allowSignup ? (
-                <p className="mt-4 text-center text-sm text-fg-soft">
-                  {mode === 'in' ? 'New here?' : 'Already have an account?'}{' '}
-                  <button type="button" className="rounded font-semibold text-accent-text hover:underline" onClick={() => switchMode(mode === 'in' ? 'up' : 'in')}>
-                    {mode === 'in' ? 'Create an account' : 'Sign in'}
-                  </button>
-                </p>
+              {verification ? (
+                <VerificationLinkForm
+                  initialEmail={verification.email}
+                  initialMessage={verification.message}
+                  initialCooldown={verification.message !== undefined}
+                  allowedDomains={employeeAuth?.allowedDomains}
+                  onSignIn={() => switchMode('in')}
+                />
               ) : (
-                <p className="mt-4 text-center text-sm text-fg-mute">Sign-up is turned off. Ask a workspace admin to create your account.</p>
+                <>
+                  <form onSubmit={submit} className="mt-4 space-y-4" noValidate aria-busy={busy === 'form'}>
+                    {mode === 'up' && (
+                      <Field label="Your name" error={fields.name}>
+                        <input className="field" value={name} maxLength={60} autoComplete="name" aria-invalid={Boolean(fields.name)} onChange={(event) => { setName(event.target.value); forget('name'); }} />
+                      </Field>
+                    )}
+                    <Field label={employeeAuth ? 'Company email' : 'Email'} error={fields.email} hint={employeeAuth ? companyEmailHint(employeeAuth.allowedDomains) : undefined}>
+                      <input type="email" className="field" value={email} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(fields.email)} onChange={(event) => { setEmail(event.target.value); forget('email'); }} />
+                    </Field>
+                    {!employeeRegistration && (
+                      <Field label="Password" error={fields.password} hint={mode === 'up' ? 'At least 8 characters, with a letter and a number.' : undefined}>
+                        <input
+                          type="password"
+                          className="field"
+                          value={password}
+                          maxLength={128}
+                          autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                          aria-invalid={Boolean(fields.password)}
+                          onChange={(event) => { setPassword(event.target.value); forget('password'); }}
+                        />
+                      </Field>
+                    )}
+                    <Button variant="primary" type="submit" busy={busy === 'form'} disabled={busy !== null} className="w-full">
+                      {mode === 'in' ? 'Sign in' : employeeAuth ? 'Send verification email' : 'Create account'}
+                    </Button>
+                  </form>
+
+                  {allowSignup ? (
+                    <p className="mt-4 text-center text-sm text-fg-soft">
+                      {mode === 'in' ? 'New here?' : 'Already have an account?'}{' '}
+                      <button type="button" className="rounded font-semibold text-accent-text hover:underline disabled:cursor-not-allowed disabled:opacity-60" disabled={busy !== null || !config} onClick={() => switchMode(mode === 'in' ? 'up' : 'in')}>
+                        {mode === 'in' ? 'Create an account' : 'Sign in'}
+                      </button>
+                    </p>
+                  ) : (
+                    <p className="mt-4 text-center text-sm text-fg-mute">{employeeAuth ? 'Registration is currently unavailable. Contact a workspace admin for help.' : 'Sign-up is turned off. Ask a workspace admin to create your account.'}</p>
+                  )}
+                </>
               )}
             </div>
           )}
 
-          {config && config.demoLogins.length > 0 && (
+          {!verification && !employeeAuth && config && config.demoLogins.length > 0 && (
             <section aria-labelledby="demo-title" className="mt-4 rounded-2xl border border-line bg-bg p-5">
               <h2 id="demo-title" className="text-sm font-bold">
                 Try the demo

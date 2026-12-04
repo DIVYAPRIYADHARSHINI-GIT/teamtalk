@@ -215,6 +215,8 @@ export type WorkspaceDto = {
   name: string;
   demoMode: boolean;
   allowSignup: boolean;
+  /** Present only in verified company-email mode. Demo access is disabled in that mode. */
+  employeeAuth?: { allowedDomains: string[]; verificationRequired: true };
 };
 
 // ---- requests and responses ---------------------------------------------------
@@ -235,6 +237,10 @@ export type PublicConfigResponse = {
 };
 
 export type AuthResponse = { token: string; expiresAt: string; user: MeDto };
+/** No session is issued until ownership verification and a subsequent password sign-in. */
+export type EmailVerificationResponse = { verificationRequired: true; message: string };
+export type SignupResponse = AuthResponse | EmailVerificationResponse;
+export type EmailVerifiedResponse = { verified: true; message: string };
 
 export type BootstrapResponse = {
   me: MeDto;
@@ -352,7 +358,8 @@ export type PasswordResetResponse = { temporaryPassword: string };
 // ---- request bodies ------------------------------------------------------------------
 
 export type LoginRequest = { email: string; password: string };
-export type SignupRequest = { name: string; email: string; password: string };
+export type SignupRequest = { name: string; email: string; password?: string };
+export type VerifyEmailRequest = { token: string; password: string };
 export type ChangePasswordRequest = { currentPassword: string; newPassword: string };
 export type ProfileRequest = { name?: string; title?: string };
 export type CreateChannelRequest = { name: string; visibility: Visibility; description?: string; isAnnouncement?: boolean; memberIds?: number[] };

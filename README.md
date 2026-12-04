@@ -10,6 +10,12 @@ Verified on 4 December 2026: live smoke **12/12**, genuine 21-minute Render idle
 
 ## Features
 
+**Employee-access update:** company-domain registration with mandatory email verification is implemented
+and verified locally (186 backend, 50 frontend, 5 tool, 255 existing-browser and 53 employee-browser
+checks passed). Live activation is pending a verified mail sender and the administrator's
+own mailbox verification; the existing public demo has not been silently switched. See
+[EMPLOYEE_ACCESS.md](EMPLOYEE_ACCESS.md) and [the update report](reports/Employee_Authentication_Update.md).
+
 - Public/private channels, membership, topics, descriptions and archiving.
 - Direct messages and small group conversations.
 - WebSocket delivery, typing indicators, presence, unread counts and paginated history.

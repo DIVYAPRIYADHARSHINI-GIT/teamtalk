@@ -444,3 +444,45 @@ no unexpected browser errors. This is not a fixed wake-latency guarantee.
 The final local-only rerun also passed: 91 backend, 50 frontend, 5 tools, typecheck/build, 13 script
 syntax checks, browser **256/256** (`20261204-112222`, 11:25:59), and 184 accessibility views with zero
 axe violations. NR-01 remains **not reproduced** and lint remains **not configured**.
+
+## Employee-only authentication update — 4 Dec 2026, afternoon
+
+The owner chose exact company-domain registration and confirmed the initial admin mailbox. The new
+employee mode is local work pending an approved/verified real email sender; no production employee
+activation or real verification-email delivery is claimed by these tests.
+
+### AUTH-BUG-01 (fixed locally): same-tab verification links were not always scrubbed
+
+- Found by `e2e/employee.mjs`, run `20261204-142555`, at the repeated owner-link check (30/31 passed).
+- Opening the first link scrubbed its fragment. Reopening a link on the same mounted route did not
+  run the mount-only layout effect, leaving the secret in the browser address fragment.
+- Fix: consume/scrub native hash changes and router-location changes, retain the token only in memory,
+  and ignore a prior link's stale completion response. No GET/page-load activates an account.
+- Evidence: local `screenshots/employee/20261204-142555/FAIL-31-owner.png` and matching result JSON.
+  Page screenshots exclude the browser address bar; the automated state assertion, not the image,
+  establishes that the fragment remained. This was caught before live rollout.
+- The complete rerun passed, including the same-tab case, password confirmation and explicit login.
+
+### AUTH-BUG-02 (fixed locally): queued legacy messages missed the employee-email rule
+
+- A new regression at 14:48:46 failed: a message queued in legacy mode by an allowed-domain but
+  unverified account was sent after employee mode was enabled. Direct REST/WSS/file access was already
+  blocked, but the scheduler checked only activation/channel permission.
+- Fix: use `employeeMayAuthenticate` in the scheduled sender too. The old queue item remains in the
+  database as failed. Valid verified employees can still schedule a message, delivered exactly once.
+- Evidence: `screenshots/bugs/employee-auth/AUTH-BUG-02-unverified-scheduled-message.txt` and PNG,
+  generated from the real failing output before the fix. This was an isolated local database, not
+  a production message. Both denial and legitimate-delivery regression checks were added.
+
+### Additional test/process notes
+
+- A new test initially used an unavailable Vitest `.sequential` helper; ordinary declaration-ordered
+  tests fixed the type error without removing assertions.
+- The first new browser probe expected the old `Create account` button instead of `Send verification
+  email`; the corrected probe uses actual employee-mode labels. Evidence is retained under `142315`.
+- A dark-theme audit initially did not assert its theme wait succeeded. It now starts a new document
+  under the emulated dark preference and explicitly asserts the real dark class before auditing.
+- Provider-failure UI checks ensure a failed email operation is neither silently retried nor described
+  as a successful delivery. No verification token/password/API key is logged or saved in test results.
+- See `Employee_Authentication_Update.md` for current counts and the mail-setup blocker. NR-01 remains
+  not reproduced; lint remains unconfigured. Neither is claimed fixed by the authentication change.

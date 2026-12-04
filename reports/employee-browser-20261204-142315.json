@@ -1,0 +1,37 @@
+{
+  "runId": "20261204-142315",
+  "mode": "employee-auth-local",
+  "passed": 4,
+  "failed": 1,
+  "success": false,
+  "apiStarted": true,
+  "checks": [
+    {
+      "name": "Production frontend builds for the isolated employee API",
+      "pass": true
+    },
+    {
+      "name": "Employee sign-in exposes no shared demo buttons",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: employee sign-in desktop light has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "Direct conversation URL stays behind the sign-in gate",
+      "pass": true
+    },
+    {
+      "name": "Direct conversation URL stays behind the sign-in gate",
+      "pass": false,
+      "diagnostic": "Error"
+    }
+  ],
+  "issues": [],
+  "realEmailsSent": 0,
+  "mailTransport": "in-process test only",
+  "screenshots": "reports/screenshots/employee/20261204-142315/",
+  "appMode": "employee",
+  "dataRetainedUnderIgnoredTmp": true
+}

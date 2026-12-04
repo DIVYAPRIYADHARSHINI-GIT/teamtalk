@@ -17,6 +17,8 @@ import type {
   CreateChannelRequest,
   CreatePollRequest,
   DeleteMessageResponse,
+  EmailVerificationResponse,
+  EmailVerifiedResponse,
   FileDto,
   FileTokenDto,
   LimitsDto,
@@ -34,6 +36,7 @@ import type {
   ServerEvent,
   SettingsDto,
   SettingsResponse,
+  SignupResponse,
   ThreadResponse,
   UpdateChannelRequest,
   WorkspaceDto,
@@ -313,7 +316,12 @@ async function loadWorkspace(): Promise<void> {
 }
 
 let bootStarted = false;
-export async function boot(): Promise<void> {
+export async function boot({ restoreSession = true }: { restoreSession?: boolean } = {}): Promise<void> {
+  // Public verification uses the saved theme, but must not open a previous person's workspace.
+  if (!restoreSession) {
+    applyTheme();
+    return;
+  }
   if (bootStarted) return;
   bootStarted = true;
   applyTheme();
@@ -336,9 +344,21 @@ function acceptSession(auth: AuthResponse): Promise<void> {
 export async function signIn(email: string, password: string): Promise<void> {
   await acceptSession(await api.post<AuthResponse>('/api/auth/login', { email, password }, { anonymous: true }));
 }
-export async function signUp(name: string, email: string, password: string): Promise<void> {
-  await acceptSession(await api.post<AuthResponse>('/api/auth/signup', { name, email, password }, { anonymous: true }));
+export async function signUp(name: string, email: string, password?: string): Promise<EmailVerificationResponse | null> {
+  const body = password === undefined ? { name, email } : { name, email, password };
+  // Verification operations are not replayed automatically: provider failure can occur after
+  // a durable send reservation, and successful completion consumes a one-use mailbox link.
+  const response = await api.post<SignupResponse>('/api/auth/signup', body, { anonymous: true, ...(password === undefined ? { patienceMs: 0 } : {}) });
+  if ('verificationRequired' in response) return response;
+  await acceptSession(response);
+  return null;
 }
+
+export const resendEmailVerification = (email: string): Promise<EmailVerificationResponse> =>
+  api.post<EmailVerificationResponse>('/api/auth/verification/resend', { email }, { anonymous: true, patienceMs: 0 });
+
+export const completeEmailVerification = (token: string, password: string): Promise<EmailVerifiedResponse> =>
+  api.post<EmailVerifiedResponse>('/api/auth/verification/complete', { token, password }, { anonymous: true, patienceMs: 0 });
 
 function clearSession(notice: string | null): void {
   socket.stop();
@@ -359,11 +379,15 @@ export function forceSignOut(notice: string): void {
 }
 
 export async function signOut(): Promise<void> {
+  // A public verification page does not boot the saved session. On an explicit sign-out only,
+  // make its token available to the existing logout request without loading any workspace data.
+  const token = get().token ?? stored(TOKEN_KEY);
+  if (token && token !== get().token) set({ token });
   // Other tabs of this browser follow at once: they see the session disappear from the shared storage.
   store(TOKEN_KEY, null);
   socket.stop();
   // Tell the server so the session is really ended; if it cannot be reached, sign out here anyway.
-  await api.post('/api/auth/logout', undefined, { patienceMs: 3000 }).catch(() => undefined);
+  if (token) await api.post('/api/auth/logout', undefined, { patienceMs: 3000 }).catch(() => undefined);
   clearSession(null);
 }
 

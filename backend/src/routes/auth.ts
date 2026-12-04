@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AuthResponse, BootstrapResponse, FileTokenDto, MeResponse, PublicConfigResponse, SettingsResponse } from '../api.ts';
 import { me, requireAuth } from '../auth/middleware.ts';
+import { isCompanyEmail } from '../auth/employee-policy.ts';
 import { dummyHash, hashPassword, needsRehash, PASSWORD_MAX, passwordProblem, verifyPassword } from '../auth/password.ts';
 import { createSession, forgetUser, revokeSession, revokeUserSessions } from '../auth/tokens.ts';
 import { cfg, hub, VERSION } from '../context.ts';
@@ -13,6 +14,7 @@ import { channelDtosFor, membershipDtos, meDto, settingsDto, unreadNotifications
 import { pendingCount } from '../services/scheduler.ts';
 import { availableDemoLogins } from '../services/seed.ts';
 import { announceUser, createUser } from '../services/users.ts';
+import { completeEmailVerification, requestEmailVerification } from '../services/email-verification.ts';
 import { fileTokenFor, limitsDto, workspaceDto } from './shared.ts';
 
 const SIGNUP_LOCK = 727_402;
@@ -20,6 +22,8 @@ const SIGNUP_LOCK = 727_402;
 const zPassword = z.string({ error: 'Password is required' }).min(1, 'Password is required').max(PASSWORD_MAX, `Password must be at most ${PASSWORD_MAX} characters`);
 const loginSchema = z.object({ email: zEmail, password: zPassword });
 const signupSchema = z.object({ name: zLine('Name', 2, 60), email: zEmail, password: zPassword });
+const employeeSignupSchema = z.object({ name: zLine('Name', 2, 60), email: zEmail });
+const verificationSchema = z.object({ token: z.string().min(1).max(200), password: zPassword });
 const passwordSchema = z.object({ currentPassword: zPassword, newPassword: zPassword });
 const profileSchema = z.object({ name: zLine('Name', 2, 60).optional(), title: zLine('Title', 0, 60).optional() });
 const minutes = z.number({ error: 'must be a time of day' }).int().min(0).max(1439);
@@ -35,6 +39,8 @@ export function authRoutes(): Router {
   const loginLimit = limiter({ windowMs: 15 * 60_000, max: 10, failedOnly: true, message: 'Too many failed sign-in attempts. Please wait 15 minutes and try again.' });
   const signupLimit = limiter({ windowMs: 60 * 60_000, max: 10, message: 'Too many accounts were created from this network. Please try again in an hour.' });
   const passwordLimit = limiter({ windowMs: 15 * 60_000, max: 10, by: 'user', message: 'Too many attempts. Please wait 15 minutes and try again.' });
+  const verificationSendLimit = limiter({ windowMs: 60 * 60_000, max: 10, message: 'Too many verification requests. Please try again later.' });
+  const verificationCompleteLimit = limiter({ windowMs: 15 * 60_000, max: 20, message: 'Too many verification attempts. Please try again later.' });
 
   r.get(
     '/config',
@@ -49,6 +55,11 @@ export function authRoutes(): Router {
     signupLimit,
     h(async (req, res) => {
       if (!cfg().allowSignup) throw forbidden('Sign-up is turned off for this workspace. Ask an admin to create your account.');
+      if (cfg().employeeAuth.enabled) {
+        const input = parse(employeeSignupSchema, req.body);
+        res.status(202).json(await requestEmailVerification(input.email, input.name));
+        return;
+      }
       const input = parse(signupSchema, req.body);
       const problem = passwordProblem(input.password);
       if (problem) throw new HttpError(400, 'validation', problem, { password: problem });
@@ -66,6 +77,18 @@ export function authRoutes(): Router {
     }),
   );
 
+  r.post('/auth/verification/resend', verificationSendLimit, h(async (req, res) => {
+    const input = parse(z.object({ email: zEmail }), req.body);
+    res.status(202).json(await requestEmailVerification(input.email));
+  }));
+
+  r.post('/auth/verification/complete', verificationCompleteLimit, h(async (req, res) => {
+    const input = parse(verificationSchema, req.body);
+    const problem = passwordProblem(input.password);
+    if (problem) throw new HttpError(400, 'validation', problem, { password: problem });
+    res.json(await completeEmailVerification(input.token, input.password));
+  }));
+
   r.post(
     '/auth/login',
     loginLimit,
@@ -75,6 +98,10 @@ export function authRoutes(): Router {
       // An unknown email is checked against a dummy hash so it takes as long as a wrong password.
       const ok = await verifyPassword(input.password, row?.password_hash ?? (await dummyHash()));
       if (!row || !ok) throw new HttpError(401, 'invalid_credentials', 'That email and password do not match.');
+      if (cfg().employeeAuth.enabled) {
+        if (row.is_demo || !isCompanyEmail(row.email, cfg().employeeAuth.allowedDomains)) throw new HttpError(401, 'invalid_credentials', 'That email and password do not match.');
+        if (row.is_active && !row.email_verified_at) throw new HttpError(403, 'email_verification_required', 'Verify your company email before signing in. Request a verification link to choose your password.');
+      }
       if (!row.is_active) throw new HttpError(403, 'deactivated', 'This account has been deactivated. Ask a workspace admin for help.');
       if (!row.is_demo && needsRehash(row.password_hash)) {
         await db.query('update users set password_hash = $2 where id = $1', [row.id, await hashPassword(input.password)]);

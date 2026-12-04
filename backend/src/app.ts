@@ -19,6 +19,7 @@ import { fileRoutes } from './routes/files.ts';
 import { inboxRoutes } from './routes/inbox.ts';
 import { messageRoutes } from './routes/messages.ts';
 import { startCleanup, stopCleanup } from './services/cleanup.ts';
+import { enforceEmployeeAccess } from './services/email-verification.ts';
 import { queueLinkPreviews } from './services/previews.ts';
 import { startScheduler, stopScheduler } from './services/scheduler.ts';
 import { seedIfEmpty, syncDemoCredentials } from './services/seed.ts';
@@ -158,6 +159,7 @@ export async function start(config: Config, log: (line: string) => void = consol
   const hub = new Hub(config.corsOrigins);
   setCtx({ config, hub, startedAt: new Date() });
 
+  await enforceEmployeeAccess();
   const seeded = await seedIfEmpty(config.seedDemo);
   await syncDemoCredentials();
   if (seeded) {

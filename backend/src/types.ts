@@ -14,6 +14,7 @@ export type UserRow = {
   avatar_color: number;
   is_active: boolean;
   is_demo: boolean;
+  email_verified_at: Date | null;
   notify_mode: NotifyMode;
   dnd_enabled: boolean;
   dnd_start: number;

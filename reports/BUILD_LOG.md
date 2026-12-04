@@ -248,3 +248,35 @@ formatting warning, not an application failure or an unreviewed source change.
 - Three selected privacy-redacted live screenshots were reviewed and copied to `reports/evidence/deployment/`.
   The final report distinguishes observed operation from account-tier information not inspected by the
   agent. No connection string, password, token, payment detail or private profile is published.
+
+## Employee email-access request — 4 Dec 2026, afternoon
+
+- The owner requested individual employee email login instead of shared demo access, selected
+  company-domain registration, confirmed `softage.ai`, and confirmed the initial administrator's real
+  work mailbox. The address is to be configured privately, not exposed in public config.
+- Implemented an opt-in employee policy, additive migration, hashed/single-use mailbox links, password
+  selection after proof, explicit sign-in, exact-domain checks and authoritative REST/WSS/file gates.
+  Activation preserves stored data but deactivates non-company/demo accounts and revokes invalid
+  sessions. A persistent marker prevents accidental reopening as a public demo afterwards.
+- Added Resend HTTPS delivery with no dependency installation, in-process-only local test mail,
+  durable free-tier send limits and fail-closed provider errors. No real message was sent by tests and
+  no provider account/API key was obtained. An unanswered sender-setup prompt was not treated as access.
+- Added the frontend registration/check-email/verification flow and kept the legacy local test mode.
+  The browser suite found/fixed AUTH-BUG-01 (same-tab secret fragment handling). A later access review
+  added/fixed AUTH-BUG-02 (scheduled-message verification at delivery time). Both have retained evidence.
+- The new backend integration suite covers existing-data migration, token/session boundaries,
+  concurrency, owner-role assignment, delivery failures and quotas. Existing test assertions remain.
+  The new employee browser suite exercises real local UI/API/Postgres and no external mailbox.
+- The original deployed application has not been switched into employee mode. Real sender/domain
+  verification, private Render environment configuration, administrator verification and live
+  employee acceptance must precede any claim of successful activation. Setup is in EMPLOYEE_ACCESS.md.
+
+- Final authentication verification: typecheck/build passed; backend186/186 (95 employee cases),
+  frontend50/50, tools5/5, existing browser255/255 (`20261204-145124`, 14:55:00 IST), employee
+  browser53/53 (`20261204-145500`). Both denial and permitted scheduled-delivery cases pass.
+  The new browser run explicitly asserts the dark theme and honest provider-failure behavior.
+  The existing audit has184 views/zero axe violations; the new route audits have7/zero violations.
+- Reviewed final sign-in/phone-verification screenshots were copied into `reports/evidence/employee/`.
+  Publication-safety scan found no embedded credentials or private workstation paths. Work is saved
+  locally only; no commit from this employee-access update is pushed or activated without resolving
+  the real sender setup. No token, connection string, mailbox code or payment detail was requested.

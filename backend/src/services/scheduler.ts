@@ -8,7 +8,8 @@
 //
 // Nothing can be sent while the computer is asleep or the server is stopped (free hosting stops an idle
 // server). Messages that came due in the meantime go out when it is awake again, or at start-up.
-import { hub } from '../context.ts';
+import { cfg, hub } from '../context.ts';
+import { employeeMayAuthenticate } from '../auth/employee-policy.ts';
 import { db, isTransientDbError, safeDbMessage, tx } from '../db.ts';
 import { HttpError } from '../http.ts';
 import type { Role } from '../types.ts';
@@ -49,13 +50,14 @@ async function sendOne(id: number, now: Date): Promise<Outcome | null> {
       [id, now],
     );
     if (!row) return null;
-    const user = await t.one<{ id: number; role: Role; is_active: boolean }>('select id, role, is_active from users where id = $1', [row.user_id]);
+    const user = await t.one<{ id: number; role: Role; is_active: boolean; email: string; is_demo: boolean; email_verified_at: Date | null }>('select id, role, is_active, email, is_demo, email_verified_at from users where id = $1', [row.user_id]);
 
     let created: Created | null = null;
     let reason: string | null = null;
     await t.query('savepoint sending');
     try {
       if (!user || !user.is_active) throw new HttpError(403, 'inactive', 'Your account was deactivated before this message was due.');
+      if (cfg().employeeAuth.enabled && !employeeMayAuthenticate(user, cfg().employeeAuth.allowedDomains)) throw new HttpError(403, 'employee_verification_required', 'Your company email must be verified before a scheduled message can be sent.');
       const access = await requireRead(t, row.channel_id, user);
       created = await insertMessage(t, access, user, { channelId: row.channel_id, body: row.body });
       await t.query('release savepoint sending');

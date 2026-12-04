@@ -59,6 +59,8 @@ export const zId = z.coerce.number({ error: 'must be a number' }).int('must be a
 export const zEmail = z
   .string({ error: 'Email is required' })
   .trim()
+  // Reject Unicode domain lookalikes before lowercasing (for example Kelvin-sign -> ASCII k).
+  .refine((value) => /^[\x21-\x7e]+$/.test(value.slice(value.lastIndexOf('@') + 1)), 'Use an ASCII email domain')
   .toLowerCase()
   .pipe(z.email('Enter a valid email address').max(254, 'Email is too long'));
 

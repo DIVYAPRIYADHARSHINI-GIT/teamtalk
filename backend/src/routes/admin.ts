@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AdminChannelDto, AdminChannelsResponse, AdminOverviewDto, AdminUserDto, AdminUserResponse, AdminUsersResponse, ChannelResponse, CreatedUserResponse, PasswordResetResponse } from '../api.ts';
 import { me, requireAdmin, requireAuth } from '../auth/middleware.ts';
+import { employeeMayAuthenticate } from '../auth/employee-policy.ts';
 import { hashPassword } from '../auth/password.ts';
 import { forgetAllSessions, forgetUser, revokeUserSessions } from '../auth/tokens.ts';
 import { cfg, getCtx, hub, VERSION } from '../context.ts';
@@ -95,6 +96,7 @@ export function adminRoutes(): Router {
   r.post(
     '/users',
     h(async (req, res) => {
+      if (cfg().employeeAuth.enabled) throw forbidden('Employees must register and verify their own company mailbox before joining.');
       const input = parse(createSchema, req.body);
       const password = temporaryPassword(randomBytes);
       const passwordHash = await hashPassword(password);
@@ -117,6 +119,9 @@ export function adminRoutes(): Router {
         if (!current) throw notFound('That person does not exist.');
         const roleChange = input.role !== undefined && input.role !== current.role;
         const statusChange = input.isActive !== undefined && input.isActive !== current.is_active;
+        if (cfg().employeeAuth.enabled && ((roleChange && input.role === 'admin') || (statusChange && input.isActive === true)) && !employeeMayAuthenticate(current, cfg().employeeAuth.allowedDomains)) {
+          throw forbidden('Only a verified employee account can be activated or promoted.');
+        }
         if (current.is_demo && (roleChange || statusChange || input.name !== undefined || input.title !== undefined)) throw forbidden(DEMO_LOCKED);
         if (id === admin.id && roleChange) throw forbidden('You cannot change your own role. Ask another admin.');
         if (id === admin.id && statusChange) throw forbidden('You cannot deactivate your own account.');

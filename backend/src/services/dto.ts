@@ -12,7 +12,7 @@ const isoOrNull = (d: Date | null) => (d ? d.toISOString() : null);
 
 export type PublicUserRow = Omit<UserRow, 'password_hash'>;
 export const USER_COLUMNS =
-  'id, email, handle, name, title, role, avatar_color, is_active, is_demo, notify_mode, dnd_enabled, dnd_start, dnd_end, last_seen_at, created_at';
+  'id, email, handle, name, title, role, avatar_color, is_active, is_demo, email_verified_at, notify_mode, dnd_enabled, dnd_start, dnd_end, last_seen_at, created_at';
 
 export function userDto(u: PublicUserRow): UserDto {
   return {

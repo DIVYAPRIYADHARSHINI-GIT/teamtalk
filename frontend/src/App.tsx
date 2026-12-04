@@ -2,7 +2,7 @@
 // banner, pop-up messages and dialogs.
 import { CircleAlert, CircleCheck, Info, Menu, RefreshCw, WifiOff, X } from 'lucide-react';
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { AdminPage } from './components/AdminPage.tsx';
 import { AuthPage } from './components/AuthPage.tsx';
 import { ChannelView } from './components/ChannelView.tsx';
@@ -10,6 +10,7 @@ import { ConfirmDialog, ModalHost } from './components/modals.tsx';
 import { SidePanel } from './components/panels.tsx';
 import { Sidebar } from './components/Sidebar.tsx';
 import { ThreadPanel } from './components/ThreadPanel.tsx';
+import { VerifyEmailPage } from './components/VerifyEmailPage.tsx';
 import { Button, cx, Empty, IconButton, Spinner, trapTab, useDialogFocus, useMedia } from './components/ui.tsx';
 import { setDrawer } from './store/drawer.ts';
 import { boot, dismissToast, homeChannelId, reconnectNow, retryBoot, setEditing, setModal, setNavigator, setPanel, signOut, startBackground, useApp } from './store/store.ts';
@@ -414,24 +415,39 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-export function App() {
+function SessionApp() {
   const phase = useApp((s) => s.phase);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    setNavigator((to, options) => void navigate(to, options));
-  }, [navigate]);
   useEffect(() => {
     startBackground();
     void boot();
   }, []);
 
   return (
-    <ErrorBoundary>
+    <>
       {phase === 'boot' || phase === 'loading' ? <Loading /> : phase === 'failed' ? <Failed /> : phase === 'signedOut' ? <AuthPage /> : <Workspace />}
       <ModalHost />
       <ConfirmDialog />
       <Toasts />
+    </>
+  );
+}
+
+export function App() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    setNavigator((to, options) => {
+      // Background session events must not dismiss the public verification screen. That page
+      // navigates directly only after the person explicitly chooses to continue to sign-in.
+      if (!matchPath('/verify-email', window.location.pathname)) void navigate(to, options);
+    });
+  }, [navigate]);
+
+  return (
+    <ErrorBoundary>
+      <Routes>
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="*" element={<SessionApp />} />
+      </Routes>
     </ErrorBoundary>
   );
 }

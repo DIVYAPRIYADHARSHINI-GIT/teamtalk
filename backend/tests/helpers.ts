@@ -16,6 +16,8 @@ const databasePassword = encodeURIComponent(inject('databasePassword'));
 export const DATABASE_URL = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_test`;
 /** A second, separate database for the tests that need an empty workspace. */
 export const DATABASE_URL_2 = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_test2`;
+/** Dedicated database for employee-authentication/migration tests; existing suites remain isolated. */
+export const EMPLOYEE_DATABASE_URL = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_employee_test`;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Reply = { status: number; body: any; headers: Headers };

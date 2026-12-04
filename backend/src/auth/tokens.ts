@@ -2,6 +2,8 @@
 // Every request checks the row, so sign-out, deactivation and password changes take effect at once.
 import { randomUUID } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
+import { cfg } from '../context.ts';
+import { employeeMayAuthenticate } from './employee-policy.ts';
 import { one, query } from '../db.ts';
 import type { AuthUser, Role } from '../types.ts';
 
@@ -47,6 +49,7 @@ type SessionRow = {
   name: string;
   role: Role;
   is_demo: boolean;
+  email_verified_at: Date | null;
   expires_at: Date;
   last_used_at: Date;
 };
@@ -64,12 +67,12 @@ export async function sessionUser(sessionId: string, userId: number): Promise<Au
   if (hit && Date.now() - hit.at < CACHE_MS && hit.user.id === userId) return hit.user;
 
   const row = await one<SessionRow>(
-    `select u.id, u.email, u.handle, u.name, u.role, u.is_demo, s.expires_at, s.last_used_at
+    `select u.id, u.email, u.handle, u.name, u.role, u.is_demo, u.email_verified_at, s.expires_at, s.last_used_at
        from sessions s join users u on u.id = s.user_id
       where s.id = $1 and s.user_id = $2 and s.revoked_at is null and s.expires_at > now() and u.is_active`,
     [sessionId, userId],
   );
-  if (!row) {
+  if (!row || (cfg().employeeAuth.enabled && !employeeMayAuthenticate(row, cfg().employeeAuth.allowedDomains))) {
     cache.delete(sessionId);
     return null;
   }

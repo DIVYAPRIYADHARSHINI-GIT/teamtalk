@@ -219,6 +219,7 @@ function MembersTab() {
   const meId = useApp((s) => s.me?.id ?? 0);
   const online = useApp((s) => s.online);
   const demoMode = useApp((s) => s.workspace?.demoMode === true);
+  const employeeAuth = useApp((s) => s.workspace?.employeeAuth);
   const now = useNow();
   // Loaded again when an account is added, renamed, promoted or switched off anywhere, so the open list stays true.
   const people = useApp((s) => Object.values(s.users).map((u) => `${u.id}:${u.name}:${u.role}:${u.isActive ? 1 : 0}`).join('|'));
@@ -269,10 +270,17 @@ function MembersTab() {
     <div>
       <div data-keep-clear className="mb-3 flex flex-wrap items-center gap-2">
         <input type="search" className="field min-w-0 flex-1 sm:max-w-xs" placeholder="Find a member" aria-label="Find a member" value={filter} onChange={(event) => setFilter(event.target.value)} />
-        <Button variant="primary" className="ml-auto" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setAdding(true)}>
-          Add member
-        </Button>
+        {!employeeAuth && (
+          <Button variant="primary" className="ml-auto" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setAdding(true)}>
+            Add member
+          </Button>
+        )}
       </div>
+      {employeeAuth && (
+        <Notice className="mb-3">
+          Employees register with their own company email ({employeeAuth.allowedDomains.map((domain) => `@${domain}`).join(', ')}) and verify their mailbox before accessing chat. Admins cannot create employee accounts here. You can still manage roles, deactivate accounts and reset passwords below; a password reset does not replace email verification.
+        </Notice>
+      )}
       {demoMode && (
         <Notice className="mb-3">
           Demo mode: the email addresses of people who are not demo logins are partly hidden, because the demo admin login is public. The three demo logins cannot be changed.
@@ -370,7 +378,7 @@ function MembersTab() {
           {list.length === 0 && <p className="px-4 py-8 text-center text-sm text-fg-mute">Nobody matches "{filter.trim()}".</p>}
         </div>
       )}
-      {adding && (
+      {adding && !employeeAuth && (
         <AddMemberDialog
           onClose={() => setAdding(false)}
           onCreated={(res) => {
