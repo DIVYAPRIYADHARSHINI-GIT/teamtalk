@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "run": "20261204-111320-aad9ed8d",
+  "mode": "sleep",
+  "webOrigin": "https://teamtalk-iota.vercel.app",
+  "apiOrigin": "https://teamtalk-api-xe2q.onrender.com",
+  "wssOrigin": "wss://teamtalk-api-xe2q.onrender.com",
+  "startedIst": "04 Dec 2026, 11:13:20 IST",
+  "status": "failed",
+  "checks": [
+    {
+      "name": "sleep/passed-safe-warm-result-precondition",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:13:20 IST",
+      "durationMs": 4
+    },
+    {
+      "name": "health-and-cors",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:13:20 IST",
+      "durationMs": 330
+    },
+    {
+      "name": "public-demo-config-in-memory",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:13:20 IST",
+      "durationMs": 350
+    },
+    {
+      "name": "two-independent-browser-ui-logins",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:13:29 IST",
+      "durationMs": 9021
+    },
+    {
+      "name": "sleep/confirm-warm-message-and-file-persistence",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:13:36 IST",
+      "durationMs": 6960
+    },
+    {
+      "name": "sleep/zero-online-precondition-and-final-health-baseline",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:13:55 IST",
+      "durationMs": 18323
+    },
+    {
+      "name": "sleep/real-21-minute-no-own-traffic-window",
+      "pass": false,
+      "atIst": "04 Dec 2026, 11:25:22 IST",
+      "code": "OWN_BACKEND_TRAFFIC_DURING_IDLE",
+      "classification": "TEST_FAILURE_PENDING_INVESTIGATION"
+    },
+    {
+      "name": "all-launched-browsers-closed",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:25:22 IST",
+      "remainingBrowsers": 0
+    },
+    {
+      "name": "no-unexpected-browser-errors",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:25:22 IST",
+      "unexpectedCount": 0
+    }
+  ],
+  "issues": [
+    {
+      "who": "A",
+      "launch": 1,
+      "kind": "request",
+      "code": "ERR_ABORTED",
+      "phase": "normal",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 2,
+      "firstIst": "04 Dec 2026, 11:13:22 IST"
+    },
+    {
+      "who": "B",
+      "launch": 2,
+      "kind": "request",
+      "code": "ERR_ABORTED",
+      "phase": "normal",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 2,
+      "firstIst": "04 Dec 2026, 11:13:26 IST"
+    },
+    {
+      "who": "A",
+      "launch": 1,
+      "kind": "console",
+      "code": "EXPECTED_TRANSPORT_CONSOLE",
+      "phase": "offline",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 1,
+      "firstIst": "04 Dec 2026, 11:25:22 IST"
+    },
+    {
+      "who": "A",
+      "launch": 1,
+      "kind": "request",
+      "code": "ERR_INTERNET_DISCONNECTED",
+      "phase": "offline",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 1,
+      "firstIst": "04 Dec 2026, 11:25:22 IST"
+    }
+  ],
+  "screenshots": [
+    {
+      "who": "A",
+      "purpose": "pre-idle-offline",
+      "classification": "PRIVACY_REDACTED_UI_EVIDENCE",
+      "atIst": "04 Dec 2026, 11:13:54 IST",
+      "pass": true,
+      "path": "reports/screenshots/live/20261204-111320-aad9ed8d/001-pre-idle-offline-A-1.png"
+    },
+    {
+      "who": "A",
+      "purpose": "failure",
+      "classification": "TEST_FAILURE_PENDING_INVESTIGATION",
+      "atIst": "04 Dec 2026, 11:25:22 IST",
+      "pass": true,
+      "path": "reports/screenshots/live/20261204-111320-aad9ed8d/002-failure-A-1.png"
+    }
+  ],
+  "health": {
+    "initial": {
+      "atIst": "04 Dec 2026, 11:13:20 IST",
+      "uptimeSeconds": 955
+    },
+    "baseline": {
+      "atIst": "04 Dec 2026, 11:13:55 IST",
+      "uptimeSeconds": 990
+    }
+  },
+  "deliveries": [],
+  "createdMessages": [],
+  "nodeRequests": 8,
+  "warmRun": "20261204-110603-267fdfb0",
+  "fixtures": {
+    "conversationId": 9,
+    "messages": [
+      {
+        "id": 194,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm A-to-B."
+      },
+      {
+        "id": 195,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm B-to-A."
+      },
+      {
+        "id": 196,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm image A-to-B."
+      },
+      {
+        "id": 197,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm offline B-to-A."
+      }
+    ],
+    "file": {
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "messageId": 196
+    }
+  },
+  "independentSessions": {
+    "browserCount": 2,
+    "separateProcesses": true,
+    "separateProfiles": true,
+    "distinctDemoIdentities": true,
+    "uiLogins": 2
+  },
+  "fileReads": [
+    {
+      "who": "A",
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "atIst": "04 Dec 2026, 11:13:33 IST"
+    },
+    {
+      "who": "B",
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "atIst": "04 Dec 2026, 11:13:36 IST"
+    }
+  ],
+  "offlineEvidence": [
+    {
+      "who": "A",
+      "atIst": "04 Dec 2026, 11:13:37 IST",
+      "navigatorOffline": true,
+      "offlineBanner": true,
+      "currentDocumentEpoch": 1,
+      "currentOpenSockets": 0,
+      "newlyObservedCloseEvents": 1,
+      "socketHistory": [
+        {
+          "documentEpoch": 1,
+          "currentDocument": true,
+          "open": false,
+          "ready": true,
+          "closed": true
+        }
+      ]
+    }
+  ],
+  "precondition": {
+    "onlineUserCount": 0,
+    "browserAOffline": true,
+    "browserBClosed": true,
+    "drainObservations": [
+      {
+        "elapsedMs": 564,
+        "onlineUserCount": 2
+      },
+      {
+        "elapsedMs": 5896,
+        "onlineUserCount": 2
+      },
+      {
+        "elapsedMs": 11215,
+        "onlineUserCount": 0
+      }
+    ]
+  },
+  "idleWindow": {
+    "startedIst": "04 Dec 2026, 11:13:55 IST",
+    "expectedWakeIst": "04 Dec 2026, 11:34:55 IST",
+    "requiredIdleMs": 1260000,
+    "completed": false,
+    "endedIst": "04 Dec 2026, 11:25:22 IST",
+    "elapsedMs": 687278,
+    "nodeCalls": 0,
+    "browserHttpAttempts": 2,
+    "browserHttpResponses": 1,
+    "browserWsAttempts": 0,
+    "browserWsResponses": 0,
+    "browserWsFramesSent": 0,
+    "browserWsFramesReceived": 0
+  },
+  "finishedIst": "04 Dec 2026, 11:25:22 IST",
+  "durationMs": 722533,
+  "wss": [
+    {
+      "who": "A",
+      "launch": 1,
+      "origin": "wss://teamtalk-api-xe2q.onrender.com",
+      "path": "/ws",
+      "handshakes101": 1,
+      "readyFrames": 1,
+      "closedSockets": 1,
+      "events": [
+        {
+          "t": "ready"
+        },
+        {
+          "t": "presence"
+        },
+        {
+          "t": "presence"
+        }
+      ],
+      "httpRequests": 16,
+      "httpResponses": 15,
+      "httpFailures": 1,
+      "loginPosts": 1
+    },
+    {
+      "who": "B",
+      "launch": 2,
+      "origin": "wss://teamtalk-api-xe2q.onrender.com",
+      "path": "/ws",
+      "handshakes101": 1,
+      "readyFrames": 1,
+      "closedSockets": 0,
+      "events": [
+        {
+          "t": "ready"
+        },
+        {
+          "t": "presence"
+        }
+      ],
+      "httpRequests": 14,
+      "httpResponses": 14,
+      "httpFailures": 0,
+      "loginPosts": 1
+    }
+  ]
+}

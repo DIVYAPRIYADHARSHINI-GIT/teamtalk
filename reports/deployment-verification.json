@@ -2,16 +2,21 @@
   "project": "TeamTalk",
   "date": "2026-12-04",
   "timezone": "Asia/Kolkata",
-  "stage": "deployment_preparation",
+  "stage": "deployed_and_live_acceptance_verified",
   "baselineCommit": "345cffaf175dc7b344d877b48b51d133f5cbb31d",
-  "scope": "Local verification only. No live deployment is claimed by this record.",
+  "deploymentConfigurationCommit": "5298c42ea08f7e093784a0c5a7584bb3987fbc56",
+  "publicCorsCommit": "21fad47",
+  "scope": "Local full-suite verification plus measured live Vercel/Render browser acceptance. No confidential account configuration was inspected.",
+  "model": "Designer AI agent; exact underlying model identifier is not exposed in this session",
+  "gitIdentity": "Divya Priyadharshini <divyapriyadharshini@softage.ai>",
   "changes": [
     "Vercel static-frontend build/output configuration and SPA rewrites",
     "One explicitly free Render Node web service Blueprint",
     "Credential-free backend/frontend env templates",
     "Optional public VITE_WS_URL in client configuration and CSP",
     "CORS_ORIGIN alias with existing CORS_ORIGINS precedence and exact-origin validation",
-    "Additive environment/CSP tests and DEPLOY.md"
+    "Both public CORS values pinned to the actual canonical frontend",
+    "Additive environment/CSP tests, live acceptance tooling and deployment documentation/report"
   ],
   "retainedImplementations": [
     "PostgreSQL database and local embedded-Postgres workflow",
@@ -26,14 +31,16 @@
     "backend": { "existing": 85, "added": 6, "passed": 91, "failed": 0 },
     "frontend": { "existing": 43, "added": 7, "passed": 50, "failed": 0 },
     "credentialTools": { "passed": 5, "failed": 0 },
+    "scriptSyntax": { "passed": 13, "failed": 0, "note": "Revised live harness syntax checked again before the final successful live idle run." },
     "productionBuild": "passed",
     "browser": {
-      "runId": "20261204-093322",
-      "finishedIST": "2026-12-04 09:37:12",
+      "runId": "20261204-112222",
+      "finishedIST": "2026-12-04 11:25:59",
       "passed": 256,
       "failed": 0,
-      "reportedSeconds": 228,
-      "note": "The existing same-day scheduling shortcut is offered before 13:00, adding one check to the 255-check evening suite."
+      "reportedSeconds": 215,
+      "earlierPreparationRun": "20261204-093322: 256/256",
+      "note": "The existing same-day scheduling shortcut before 13:00 adds one check to the 255-check evening suite."
     },
     "accessibility": {
       "screenViews": 184,
@@ -45,30 +52,74 @@
     },
     "lint": "not_configured"
   },
-  "preparationIssue": {
-    "id": "TEST-01",
-    "classification": "Test-helper authoring mistake, not an application bug",
-    "description": "New CSP test invoked a typed Vite hook without its receiver; typecheck caught TS2684.",
-    "resolution": "Supplied the typed receiver; assertions unchanged; complete pipeline rerun passed.",
-    "evidence": "Local ignored reports/screenshots/bugs/deploy-20261204/TEST-01-csp-hook-typecheck.png"
+  "liveVerification": {
+    "warm": {
+      "runId": "20261204-110603-267fdfb0",
+      "passed": 12,
+      "total": 12,
+      "finishedIST": "2026-12-04 11:06:51",
+      "result": "reports/live/20261204-110603-267fdfb0-warm.json",
+      "covers": ["Two independent browser UI logins", "Both message directions with exact WSS message.created evidence and no recipient reload", "Real image upload and authenticated original-byte hash readback", "Authenticated deep-link refresh", "In-page offline/reconnect resynchronization, not claimed as Render sleep", "No unexpected browser errors; all browser processes closed"]
+    },
+    "sleepWake": {
+      "runId": "20261204-113443-3444fecf",
+      "passed": 16,
+      "total": 16,
+      "finishedIST": "2026-12-04 11:57:04",
+      "result": "reports/live/20261204-113443-3444fecf-sleep.json",
+      "method": "Both Chrome processes closed for the full real idle interval, then the same authenticated profiles reopened. No backend pre-warming or fabricated latency.",
+      "zeroOnlineIdentitiesBeforeIdle": true,
+      "idleStartedIST": "2026-12-04 11:35:17",
+      "idleEndedIST": "2026-12-04 11:56:17",
+      "idleMilliseconds": 1260031,
+      "ownNodeCallsDuringIdle": 0,
+      "ownHttpAttemptsDuringIdle": 0,
+      "ownHttpResponsesDuringIdle": 0,
+      "ownWsAttemptsDuringIdle": 0,
+      "ownWsResponsesDuringIdle": 0,
+      "ownWsFramesDuringIdle": 0,
+      "preIdleUptimeSeconds": 2272,
+      "postWakeUptimeSeconds": 11,
+      "wakingUiCaptured": true,
+      "wakingUiObservedIST": "2026-12-04 11:56:23",
+      "browserAReadyMilliseconds": 31885,
+      "browserBReadyMilliseconds": 32932,
+      "reauthenticationRequests": 0,
+      "newReadyFramesPerBrowser": 1,
+      "savedMessagesAndFilePersisted": true,
+      "postWakeTwoWayDeliveryExactlyOnce": true,
+      "unexpectedBrowserErrors": 0,
+      "remainingBrowsers": 0,
+      "limitations": "Timing is measured for this run, not a guarantee. Own traffic/process exit/uptime were observed; unrelated visitors or an externally forced restart cannot be independently excluded."
+    },
+    "uploadedFile": { "bytes": 41619, "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b", "checkedBeforeAndAfterSleep": true }
   },
+  "issuesRetained": [
+    { "id": "TEST-01", "classification": "Test-authoring mistake", "description": "New CSP helper lacked Vite's typed receiver; corrected without changing assertions." },
+    { "id": "DEPLOY-01", "classification": "Provider API request mistake", "description": "Vercel project creation rejected nodeVersion; unsupported creation field omitted; default26.x verified." },
+    { "id": "DEPLOY-02", "classification": "Deployment configuration", "description": "Backend initially allowed localhost, not the production origin. Both public CORS names made consistent; actual live preflights and browser actions passed." },
+    { "id": "TEST-02", "classification": "Probe mistake", "description": "Initial endpoint probe read theme.js, not the application module; correct module and CSP verified." },
+    { "id": "TEST-03", "classification": "Live harness bookkeeping", "result": "reports/live/20261204-110107-7e6df8a5-warm.json", "description": "Historical pre-reload CDP socket was counted as current; document-scoped tracking corrected while retaining real close/resync checks; full warm rerun passed." },
+    { "id": "LIVE-PRECONDITION-01", "classification": "Idle precondition, not app failure", "result": "reports/live/20261204-110751-2cb9ed7a-sleep.json", "description": "Presence had not drained. Stopped before idle; allow up to75s before still requiring zero online identities." },
+    { "id": "LIVE-PRECONDITION-02", "classification": "Test isolation", "result": "reports/live/20261204-111320-aad9ed8d-sleep.json", "description": "Offline-emulated browser produced an HTTP response after687278ms; guard aborted. Not counted as passed. Final method closed both processes and repeated the full21min successfully." }
+  ],
   "accountChecks": {
     "github": "DIVYAPRIYADHARSHINI-GIT authenticated",
-    "vercel": "divya-6411 scope reports Hobby",
-    "render": "Dashboard access required; no CLI installed",
-    "neon": "Dashboard access required; no CLI installed"
+    "vercel": "divya-6411 scope reports Hobby; static project linked to GitHub main",
+    "render": "Owner provisioned; Blueprint explicitly plan:free and actual idle restart/wake observed. Private dashboard billing configuration not inspected by agent.",
+    "neon": "Owner-provisioned Neon Free target; Postgres connectivity/persistence verified through API. Private database connection string and billing account not inspected by agent.",
+    "paidResourcesOrPaymentDetailsAddedByAgent": false
   },
-  "liveVerification": "not_started",
   "publicUrls": {
-    "frontend": null,
-    "backend": null,
+    "frontend": "https://teamtalk-iota.vercel.app",
+    "backend": "https://teamtalk-api-xe2q.onrender.com",
+    "websocket": "wss://teamtalk-api-xe2q.onrender.com/ws",
     "github": "https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk"
   },
   "openItems": [
-    "Neon and Render login/permission and free-resource setup",
-    "Live frontend/backend deployment and acceptance checks",
     "NR-01 not reproduced, still open",
     "Lint not configured",
-    "Final deployment report and live URLs pending"
+    "Free-tier wake latency/quotas are not an always-on guarantee",
+    "Automated browser/accessibility checks are not security or assistive-technology certification"
   ]
 }

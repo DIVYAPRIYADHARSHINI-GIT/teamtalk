@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "run": "20261204-110603-267fdfb0",
+  "mode": "warm",
+  "webOrigin": "https://teamtalk-iota.vercel.app",
+  "apiOrigin": "https://teamtalk-api-xe2q.onrender.com",
+  "wssOrigin": "wss://teamtalk-api-xe2q.onrender.com",
+  "startedIst": "04 Dec 2026, 11:06:03 IST",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "health-and-cors",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:04 IST",
+      "durationMs": 440
+    },
+    {
+      "name": "public-demo-config-in-memory",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:04 IST",
+      "durationMs": 292
+    },
+    {
+      "name": "two-independent-browser-ui-logins",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:13 IST",
+      "durationMs": 9612
+    },
+    {
+      "name": "open-demo-direct-conversation",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:19 IST",
+      "durationMs": 5531
+    },
+    {
+      "name": "warm/message-A-to-B",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:24 IST",
+      "durationMs": 5172
+    },
+    {
+      "name": "warm/message-B-to-A",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:29 IST",
+      "durationMs": 5111
+    },
+    {
+      "name": "warm/upload-ui-image-and-authenticated-original",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:38 IST",
+      "durationMs": 8433
+    },
+    {
+      "name": "warm/authenticated-conversation-deep-link-reload",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:43 IST",
+      "durationMs": 5377
+    },
+    {
+      "name": "warm/browser-offline-resync-NOT-render-sleep",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:51 IST",
+      "durationMs": 7623
+    },
+    {
+      "name": "warm/clean-ui-evidence",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:51 IST",
+      "durationMs": 155
+    },
+    {
+      "name": "all-launched-browsers-closed",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:51 IST",
+      "remainingBrowsers": 0
+    },
+    {
+      "name": "no-unexpected-browser-errors",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:06:51 IST",
+      "unexpectedCount": 0
+    }
+  ],
+  "issues": [
+    {
+      "who": "A",
+      "launch": 1,
+      "kind": "request",
+      "code": "ERR_ABORTED",
+      "phase": "normal",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 1,
+      "firstIst": "04 Dec 2026, 11:06:09 IST"
+    },
+    {
+      "who": "B",
+      "launch": 2,
+      "kind": "request",
+      "code": "ERR_ABORTED",
+      "phase": "normal",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 2,
+      "firstIst": "04 Dec 2026, 11:06:10 IST"
+    }
+  ],
+  "screenshots": [
+    {
+      "who": "A",
+      "purpose": "offline",
+      "classification": "PRIVACY_REDACTED_UI_EVIDENCE",
+      "atIst": "04 Dec 2026, 11:06:46 IST",
+      "pass": true,
+      "path": "reports/screenshots/live/20261204-110603-267fdfb0/001-offline-A-1.png"
+    },
+    {
+      "who": "A",
+      "purpose": "warm",
+      "classification": "PRIVACY_REDACTED_UI_EVIDENCE",
+      "atIst": "04 Dec 2026, 11:06:51 IST",
+      "pass": true,
+      "path": "reports/screenshots/live/20261204-110603-267fdfb0/002-warm-A-1.png"
+    },
+    {
+      "who": "B",
+      "purpose": "warm",
+      "classification": "PRIVACY_REDACTED_UI_EVIDENCE",
+      "atIst": "04 Dec 2026, 11:06:51 IST",
+      "pass": true,
+      "path": "reports/screenshots/live/20261204-110603-267fdfb0/003-warm-B-2.png"
+    }
+  ],
+  "health": {
+    "initial": {
+      "atIst": "04 Dec 2026, 11:06:03 IST",
+      "uptimeSeconds": 518
+    }
+  },
+  "deliveries": [
+    {
+      "from": "A",
+      "to": "B",
+      "messageId": 194,
+      "receiverCount": 1,
+      "senderCount": 1,
+      "receiverMessageId": 194,
+      "wsMessageCreatedCount": 1,
+      "receiverNavigations": 0,
+      "observationMs": 2000
+    },
+    {
+      "from": "B",
+      "to": "A",
+      "messageId": 195,
+      "receiverCount": 1,
+      "senderCount": 1,
+      "receiverMessageId": 195,
+      "wsMessageCreatedCount": 1,
+      "receiverNavigations": 0,
+      "observationMs": 2000
+    },
+    {
+      "from": "A",
+      "to": "B",
+      "messageId": 196,
+      "receiverCount": 1,
+      "senderCount": 1,
+      "receiverMessageId": 196,
+      "wsMessageCreatedCount": 1,
+      "receiverNavigations": 0,
+      "observationMs": 2000
+    }
+  ],
+  "createdMessages": [
+    {
+      "id": 194,
+      "text": "Deployment verification QA 20261204-110603-267fdfb0: warm A-to-B."
+    },
+    {
+      "id": 195,
+      "text": "Deployment verification QA 20261204-110603-267fdfb0: warm B-to-A."
+    },
+    {
+      "id": 196,
+      "text": "Deployment verification QA 20261204-110603-267fdfb0: warm image A-to-B."
+    },
+    {
+      "id": 197,
+      "text": "Deployment verification QA 20261204-110603-267fdfb0: warm offline B-to-A."
+    }
+  ],
+  "nodeRequests": 4,
+  "independentSessions": {
+    "browserCount": 2,
+    "separateProcesses": true,
+    "separateProfiles": true,
+    "distinctDemoIdentities": true,
+    "uiLogins": 2
+  },
+  "fixtures": {
+    "conversationId": 9,
+    "messages": [
+      {
+        "id": 194,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm A-to-B."
+      },
+      {
+        "id": 195,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm B-to-A."
+      },
+      {
+        "id": 196,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm image A-to-B."
+      },
+      {
+        "id": 197,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm offline B-to-A."
+      }
+    ],
+    "file": {
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "messageId": 196
+    }
+  },
+  "fileReads": [
+    {
+      "who": "B",
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "atIst": "04 Dec 2026, 11:06:38 IST"
+    },
+    {
+      "who": "A",
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "atIst": "04 Dec 2026, 11:06:42 IST"
+    },
+    {
+      "who": "B",
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "atIst": "04 Dec 2026, 11:06:43 IST"
+    }
+  ],
+  "offlineEvidence": [
+    {
+      "who": "A",
+      "atIst": "04 Dec 2026, 11:06:43 IST",
+      "navigatorOffline": true,
+      "offlineBanner": true,
+      "currentDocumentEpoch": 2,
+      "currentOpenSockets": 0,
+      "newlyObservedCloseEvents": 1,
+      "socketHistory": [
+        {
+          "documentEpoch": 1,
+          "currentDocument": false,
+          "open": true,
+          "ready": true,
+          "closed": false
+        },
+        {
+          "documentEpoch": 2,
+          "currentDocument": true,
+          "open": false,
+          "ready": true,
+          "closed": true
+        }
+      ]
+    }
+  ],
+  "browserNetworkCheck": {
+    "receiverCount": 1,
+    "senderCount": 1,
+    "receiverMessageId": 197,
+    "receiverNavigations": 0,
+    "newReadyFrames": 1,
+    "resyncBootstrapResponses": 1,
+    "bReconnects": 0,
+    "bClosedSockets": 0,
+    "missingMessageId": 197,
+    "renderSleepTest": false
+  },
+  "finishedIst": "04 Dec 2026, 11:06:51 IST",
+  "durationMs": 47842,
+  "wss": [
+    {
+      "who": "A",
+      "launch": 1,
+      "origin": "wss://teamtalk-api-xe2q.onrender.com",
+      "path": "/ws",
+      "handshakes101": 3,
+      "readyFrames": 3,
+      "closedSockets": 1,
+      "events": [
+        {
+          "t": "ready"
+        },
+        {
+          "t": "presence"
+        },
+        {
+          "t": "presence"
+        },
+        {
+          "t": "channel.joined"
+        },
+        {
+          "t": "message.created",
+          "id": 194
+        },
+        {
+          "t": "typing"
+        },
+        {
+          "t": "message.created",
+          "id": 195
+        },
+        {
+          "t": "other"
+        },
+        {
+          "t": "message.created",
+          "id": 196
+        },
+        {
+          "t": "pong"
+        },
+        {
+          "t": "ready"
+        },
+        {
+          "t": "ready"
+        },
+        {
+          "t": "other"
+        }
+      ],
+      "httpRequests": 36,
+      "httpResponses": 36,
+      "httpFailures": 0,
+      "loginPosts": 1
+    },
+    {
+      "who": "B",
+      "launch": 2,
+      "origin": "wss://teamtalk-api-xe2q.onrender.com",
+      "path": "/ws",
+      "handshakes101": 1,
+      "readyFrames": 1,
+      "closedSockets": 0,
+      "events": [
+        {
+          "t": "ready"
+        },
+        {
+          "t": "presence"
+        },
+        {
+          "t": "channel.joined"
+        },
+        {
+          "t": "typing"
+        },
+        {
+          "t": "message.created",
+          "id": 194
+        },
+        {
+          "t": "other"
+        },
+        {
+          "t": "message.created",
+          "id": 195
+        },
+        {
+          "t": "typing"
+        },
+        {
+          "t": "message.created",
+          "id": 196
+        },
+        {
+          "t": "other"
+        },
+        {
+          "t": "pong"
+        },
+        {
+          "t": "message.created",
+          "id": 197
+        }
+      ],
+      "httpRequests": 26,
+      "httpResponses": 26,
+      "httpFailures": 0,
+      "loginPosts": 1
+    }
+  ]
+}

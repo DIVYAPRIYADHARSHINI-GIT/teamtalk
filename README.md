@@ -2,7 +2,11 @@
 
 A lightweight team communication app: channels, direct messages and live conversations in a responsive three-pane workspace.
 
-**Status:** built and tested locally; free-plan deployment configuration prepared on 4 December 2026. Repository: [DIVYAPRIYADHARSHINI-GIT/teamtalk](https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk). No live endpoints have been verified yet. See [DEPLOY.md](DEPLOY.md) for the exact Vercel Hobby + Render Free + Neon Free setup. This is a demonstration project, not a security certification or a claim of production readiness.
+**Live demo:** [teamtalk-iota.vercel.app](https://teamtalk-iota.vercel.app) · **API:** [teamtalk-api-xe2q.onrender.com](https://teamtalk-api-xe2q.onrender.com) · **Source:** [GitHub](https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk).
+
+Deployment and live verification are recorded in [the report](reports/TeamTalk_Deployment_Report.md); setup is documented in [DEPLOY.md](DEPLOY.md). This is a public demonstration project, not a security certification or a claim of production readiness. Use the canonical frontend link above; other Vercel aliases are not automatically allowed by CORS.
+
+Verified on 4 December 2026: live smoke **12/12**, genuine 21-minute Render idle/wake **16/16**, final local browser suite **256/256**, backend **91/91**, frontend **50/50**, tools **5/5**. The waking UI was captured and both saved sessions reconnected in about 32–33 seconds in that run; this is not a latency guarantee. See the [PDF report](reports/TeamTalk_Deployment_Report.pdf) for the measured results and limitations.
 
 ## Features
 
@@ -106,7 +110,7 @@ See `reports/BUG_LOG.md` for individual fixes and evidence, `reports/BUILD_LOG.m
 - PDF export replaces unsupported glyphs, including Tamil and emoji, with a visible replacement mark. CSV preserves Unicode text.
 - The scheduler runs only while the backend is awake; overdue messages are sent after it wakes. It is not an always-on delivery guarantee.
 - Demo access is public. JWT authentication, hashed passwords, access rules and upload checks do not make a public demo suitable for confidential business data. Upload validation is not antivirus scanning.
-- The hosting split is a static frontend on Vercel Hobby, a WebSocket backend on Render Free and PostgreSQL on Neon Free. Configuration and dated quota references are in `DEPLOY.md`; live deployment/verification remains pending. Do not upgrade or add payment details.
+- The hosting split is a static frontend on Vercel Hobby, a WebSocket backend on Render (Blueprint specifies Free) and the owner-provisioned PostgreSQL/Neon Free setup. Configuration, measured verification and dated quota references are in `DEPLOY.md` and the deployment report. The private database connection/billing account was not inspected by the agent. Do not upgrade or add payment details.
 - The owner authorized this free-tier deployment on 4 December 2026. Stop for login or repository-access permissions. Do not infer permission for paid services, destructive changes or unrelated projects from the presence of build scripts.
 
 The PDF fonts and their licence are in `backend/assets/fonts/`. Other runtime dependencies and their versions are listed in the three package manifests/lockfiles.

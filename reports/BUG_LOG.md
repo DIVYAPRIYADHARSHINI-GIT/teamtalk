@@ -369,5 +369,78 @@ wildcard hostnames in allowed-origin settings. Existing tests were retained; con
   at 09:37:12, including 184 accessibility views with zero axe violations and zero unresolved measured
   review findings. The extra browser check is the existing time-sensitive same-day scheduling shortcut.
 
-No application failure was observed in that local run. Live verification has not happened yet.
+No application failure was observed in that local preparation run. Live verification is recorded below.
 NR-01 remains **not reproduced**, and lint remains **not configured**.
+
+## Live deployment and acceptance — 4 Dec 2026
+
+### DEPLOY-01 (resolved): unsupported project-creation field
+
+The first Vercel `POST /v11/projects` request included `nodeVersion`, which that creation endpoint
+rejected with HTTP 400. This was a provider-request mistake, not an app failure. The request was
+corrected after checking no duplicate project existed; Vercel assigned Node 26.x. The static frontend
+then deployed from commit `5298c42`. Evidence is the local
+`screenshots/bugs/deploy-20261204/DEPLOY-01-vercel-project-field.txt` and matching PNG. The note states
+when the response was saved; it is not presented as a photograph of a failed application screen.
+
+### DEPLOY-02 (resolved): the live backend still allowed localhost
+
+The frontend deployed at `https://teamtalk-iota.vercel.app`, but initial health/preflight probes returned
+no allow-origin header for that URL and did allow `http://localhost:5310`. Backend health and the
+database were fine. Both public CORS names were made consistent; commit `21fad47` pins them in the
+Blueprint without changing database/signing-secret entries. A code deployment is not the same as a
+Blueprint environment sync for a manually configured service. The live health and both browser
+preflight checks subsequently passed for the exact canonical frontend. No CORS bypass was added.
+
+### TEST-02 (fixed): the endpoint probe inspected the theme bootstrap
+
+One preliminary asset probe selected the first script (`/theme.js`) instead of the application module,
+so it could not find the compiled API address. Selecting the `type="module"` script confirmed both
+public HTTPS/WSS values and the CSP. No deployed code changed for this probe correction.
+
+### TEST-03 (fixed): a historical WebSocket was counted after a hard reload
+
+Live run `20261204-110107-7e6df8a5` passed login, both message directions, file upload/hash readback and
+deep-link reload, then failed its offline-isolation check. The screenshot shows the real offline
+banner. CDP had retained a socket from the destroyed pre-reload document without a close event.
+The harness now tracks full document epochs (not same-document router navigation) and keeps historical
+evidence separately. It still requires the current document's socket to close, the offline UI and
+successful resynchronization. The complete warm rerun `20261204-110603-267fdfb0` passed **12 of 12** at
+11:06:51 IST. Its diagnostics show the old-document record and the genuinely closed current socket.
+The original failed JSON/screenshots remain intact. This was a test-only fix, not an app change.
+
+### LIVE-PRECONDITION-01: presence drainage before the real idle window
+
+Run `20261204-110751-2cb9ed7a` stopped **before** starting its idle timer because the server still
+reported two online identities shortly after the test browsers disconnected. A later read reported
+zero. The harness now allows up to 75 seconds for remote half-open connections to drain (the server
+has 25-second heartbeats and a four-second offline grace), but still demands zero before starting
+the full 21-minute interval. It does not log out other people or reset the app. The next run,
+`20261204-111320-aad9ed8d`, established zero and began its genuine interval at 11:13:55 IST.
+The final idle/wake outcome belongs in the deployment report, not inferred from these prerequisites.
+
+### LIVE-PRECONDITION-02 (guarded and rerun): emulated-offline browser produced an HTTP response
+
+The interval in `20261204-111320-aad9ed8d` was aborted at 11:25:22 after 687,278 ms because its
+supposedly offline browser produced two HTTP attempts and one response. No WSS traffic or Node call
+was recorded in that interval. The guard correctly refused to count an incomplete/non-isolated
+window as a sleep test. This is a test-isolation issue; the record does not establish an application
+failure. No failing result was suppressed or changed to a pass.
+
+The final method closes **both** Chrome processes after preserving their signed-in profiles, waits
+for zero server-side online identities, then starts a fresh full 21-minute interval. It reopens those
+profiles afterwards and forbids reauthentication. In-page offline/reconnect is still checked in the
+separate warm run. No feature logic, browser clock or server response was mocked to manufacture sleep.
+
+### Final live outcome
+
+`20261204-113443-3444fecf`: **16 of 16** passed, completed 11:57:04 IST. Real idle interval:
+11:35:17–11:56:17, 1,260,031 ms, zero own HTTP/WSS/Node traffic. Process uptime changed from 2,272 s
+to 11 s. The waking message was observed/captured at 11:56:23; both saved sessions reached live WSS
+within about 32–33 s without logging in again. The original message/file contents survived, SHA-256
+matched, and both post-wake message directions arrived once without recipient refresh. Browsers closed;
+no unexpected browser errors. This is not a fixed wake-latency guarantee.
+
+The final local-only rerun also passed: 91 backend, 50 frontend, 5 tools, typecheck/build, 13 script
+syntax checks, browser **256/256** (`20261204-112222`, 11:25:59), and 184 accessibility views with zero
+axe violations. NR-01 remains **not reproduced** and lint remains **not configured**.

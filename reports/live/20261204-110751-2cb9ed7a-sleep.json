@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "run": "20261204-110751-2cb9ed7a",
+  "mode": "sleep",
+  "webOrigin": "https://teamtalk-iota.vercel.app",
+  "apiOrigin": "https://teamtalk-api-xe2q.onrender.com",
+  "wssOrigin": "wss://teamtalk-api-xe2q.onrender.com",
+  "startedIst": "04 Dec 2026, 11:07:51 IST",
+  "status": "failed",
+  "checks": [
+    {
+      "name": "sleep/passed-safe-warm-result-precondition",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:07:51 IST",
+      "durationMs": 5
+    },
+    {
+      "name": "health-and-cors",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:07:51 IST",
+      "durationMs": 343
+    },
+    {
+      "name": "public-demo-config-in-memory",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:07:52 IST",
+      "durationMs": 328
+    },
+    {
+      "name": "two-independent-browser-ui-logins",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:08:00 IST",
+      "durationMs": 8686
+    },
+    {
+      "name": "sleep/confirm-warm-message-and-file-persistence",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:08:08 IST",
+      "durationMs": 7389
+    },
+    {
+      "name": "sleep/zero-online-precondition-and-final-health-baseline",
+      "pass": false,
+      "atIst": "04 Dec 2026, 11:08:15 IST",
+      "code": "OTHER_APP_SESSIONS_PRESENT",
+      "classification": "PRECONDITION"
+    },
+    {
+      "name": "all-launched-browsers-closed",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:08:15 IST",
+      "remainingBrowsers": 0
+    },
+    {
+      "name": "no-unexpected-browser-errors",
+      "pass": true,
+      "atIst": "04 Dec 2026, 11:08:15 IST",
+      "unexpectedCount": 0
+    }
+  ],
+  "issues": [
+    {
+      "who": "A",
+      "launch": 1,
+      "kind": "request",
+      "code": "ERR_ABORTED",
+      "phase": "normal",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 2,
+      "firstIst": "04 Dec 2026, 11:07:53 IST"
+    },
+    {
+      "who": "B",
+      "launch": 2,
+      "kind": "request",
+      "code": "ERR_ABORTED",
+      "phase": "normal",
+      "expected": true,
+      "classification": "EXPECTED_TRANSPORT",
+      "count": 2,
+      "firstIst": "04 Dec 2026, 11:07:57 IST"
+    }
+  ],
+  "screenshots": [
+    {
+      "who": "A",
+      "purpose": "failure",
+      "classification": "TEST_FAILURE_PENDING_INVESTIGATION",
+      "atIst": "04 Dec 2026, 11:08:15 IST",
+      "pass": true,
+      "path": "reports/screenshots/live/20261204-110751-2cb9ed7a/001-failure-A-1.png"
+    }
+  ],
+  "health": {
+    "initial": {
+      "atIst": "04 Dec 2026, 11:07:51 IST",
+      "uptimeSeconds": 626
+    }
+  },
+  "deliveries": [],
+  "createdMessages": [],
+  "nodeRequests": 5,
+  "warmRun": "20261204-110603-267fdfb0",
+  "fixtures": {
+    "conversationId": 9,
+    "messages": [
+      {
+        "id": 194,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm A-to-B."
+      },
+      {
+        "id": 195,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm B-to-A."
+      },
+      {
+        "id": 196,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm image A-to-B."
+      },
+      {
+        "id": 197,
+        "text": "Deployment verification QA 20261204-110603-267fdfb0: warm offline B-to-A."
+      }
+    ],
+    "file": {
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "messageId": 196
+    }
+  },
+  "independentSessions": {
+    "browserCount": 2,
+    "separateProcesses": true,
+    "separateProfiles": true,
+    "distinctDemoIdentities": true,
+    "uiLogins": 2
+  },
+  "fileReads": [
+    {
+      "who": "A",
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "atIst": "04 Dec 2026, 11:08:04 IST"
+    },
+    {
+      "who": "B",
+      "id": 7,
+      "name": "deployment-verification-20261204-110603-267fdfb0.png",
+      "sha256": "865ec64d299a1c9f372d7d27a4b77a5b484a6052b1964fb4de12d167d1e7999b",
+      "bytes": 41619,
+      "atIst": "04 Dec 2026, 11:08:08 IST"
+    }
+  ],
+  "offlineEvidence": [
+    {
+      "who": "A",
+      "atIst": "04 Dec 2026, 11:08:08 IST",
+      "navigatorOffline": true,
+      "offlineBanner": true,
+      "currentDocumentEpoch": 1,
+      "currentOpenSockets": 0,
+      "newlyObservedCloseEvents": 1,
+      "socketHistory": [
+        {
+          "documentEpoch": 1,
+          "currentDocument": true,
+          "open": false,
+          "ready": true,
+          "closed": true
+        }
+      ]
+    }
+  ],
+  "precondition": {
+    "onlineUserCount": 2,
+    "browserAOffline": true,
+    "browserBClosed": true
+  },
+  "finishedIst": "04 Dec 2026, 11:08:15 IST",
+  "durationMs": 24215,
+  "wss": [
+    {
+      "who": "A",
+      "launch": 1,
+      "origin": "wss://teamtalk-api-xe2q.onrender.com",
+      "path": "/ws",
+      "handshakes101": 1,
+      "readyFrames": 1,
+      "closedSockets": 1,
+      "events": [
+        {
+          "t": "ready"
+        },
+        {
+          "t": "presence"
+        },
+        {
+          "t": "presence"
+        }
+      ],
+      "httpRequests": 14,
+      "httpResponses": 14,
+      "httpFailures": 0,
+      "loginPosts": 1
+    },
+    {
+      "who": "B",
+      "launch": 2,
+      "origin": "wss://teamtalk-api-xe2q.onrender.com",
+      "path": "/ws",
+      "handshakes101": 1,
+      "readyFrames": 1,
+      "closedSockets": 0,
+      "events": [
+        {
+          "t": "ready"
+        },
+        {
+          "t": "presence"
+        }
+      ],
+      "httpRequests": 14,
+      "httpResponses": 14,
+      "httpFailures": 0,
+      "loginPosts": 1
+    }
+  ]
+}

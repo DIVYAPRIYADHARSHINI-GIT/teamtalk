@@ -205,3 +205,46 @@ formatting warning, not an application failure or an unreviewed source change.
   before the first host deployment. Verified URLs and the final report follow live acceptance tests.
 - No hosting resource has been created by these preparation steps. NR-01 remains open/not reproduced;
   lint remains unconfigured. Existing raw evidence remains local and ignored.
+
+## Hosting and live acceptance — 4 Dec 2026
+
+- The owner supplied `https://teamtalk-api-xe2q.onrender.com` and reported healthy startup. An actual
+  `/health` request confirmed HTTP 200, `ok: true` and `db: ok`; no private database URL was requested.
+- Confirmed the existing Vercel `divya-6411` scope is Hobby. Created the static `teamtalk` project,
+  linked it to GitHub `main`, and set only public production `VITE_API_URL` and `VITE_WS_URL` values.
+  The latter includes the required `/ws`. A rejected extra API creation field was corrected (DEPLOY-01).
+- Vercel production deployment `dpl_24mfbBg17D3JxTHjpAHqSBVJJzFA` became Ready from commit `5298c42`;
+  canonical alias `https://teamtalk-iota.vercel.app`. Root, deep-link HTML and the real module/CSP
+  endpoint values were verified. No Functions/backend was added to Vercel.
+- Guided the owner through exact Render CORS values. Initial probes still allowed localhost; both
+  public names were pinned in `render.yaml` and pushed in `21fad47`. Database and generated-secret
+  declarations were retained unchanged. Live CORS health/preflight checks then passed.
+- Added `e2e/live.mjs` without changing app features or existing tests. It uses independent Chrome
+  profiles and keeps credentials/auth frames out of reports. Generated QA messages/uploads remain
+  clearly labelled; no existing data is reset or deleted.
+- The first warm run exposed test-only historical-socket accounting after reload, not a confirmed
+  application bug. After correcting the document-scoped observation, live warm run
+  `20261204-110603-267fdfb0` passed 12/12 at 11:06:51 IST, including exact WSS delivery, upload SHA256,
+  authenticated deep-link reload and offline resynchronization. Browsers closed cleanly.
+- The first sleep attempt stopped before idle while presence was still draining. The guard was made
+  patient enough for the server heartbeats, without removing the zero-online requirement. Run
+  `20261204-111320-aad9ed8d` began its real 21-minute no-own-traffic interval at 11:13:55 IST; expected
+  wake attempt 11:34:55 IST. No backend probes or Git pushes are allowed during that interval.
+- Report preparation and repeat local-only checks run during the interval. The PDF builder blocks
+  external requests. Actual sleep/wake outcome and final publication are recorded after completion.
+
+- The 11:13:55 idle attempt was aborted at 11:25:22 because Chromium's emulated-offline browser still
+  produced an HTTP response. The guard refused to call that a pass. The final test closes both browser
+  processes, retains their private authenticated profiles and begins a new full 21-minute interval
+  only after server presence reaches zero. No application code changed for this isolation correction.
+- Final sleep run `20261204-113443-3444fecf`: **16/16**, completed 11:57:04 IST. Its real interval ran
+  11:35:17–11:56:17 (1,260,031 ms) with zero own Node/HTTP/WSS traffic and no Git pushes/deployments.
+  The backend uptime reset from 2,272 to 11 seconds. Both browsers captured the waking UI at 11:56:23,
+  resumed their saved sessions/live sockets within about 32–33 s with no login request, and verified
+  persisted messages/file hashes plus both post-wake message directions. All browser processes closed.
+- Final local-only verification, completed 11:25:59: 13 script syntax checks, typecheck, backend91/91,
+  frontend50/50, tools5/5, production build and full browser256/256 (`20261204-112222`). The existing
+  tests were neither skipped nor weakened. The audit still reported184 views and zero axe violations.
+- Three selected privacy-redacted live screenshots were reviewed and copied to `reports/evidence/deployment/`.
+  The final report distinguishes observed operation from account-tier information not inspected by the
+  agent. No connection string, password, token, payment detail or private profile is published.
