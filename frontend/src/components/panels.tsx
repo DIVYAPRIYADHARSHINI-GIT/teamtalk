@@ -162,6 +162,7 @@ function MembersTab({ channel }: { channel: ChannelDto }) {
   const ids = useApp((s) => s.members[channel.id]);
   const users = useApp((s) => s.users);
   const online = useApp((s) => s.online);
+  const connected = useApp((s) => s.conn === 'online');
   const meId = useApp((s) => s.me?.id ?? 0);
   const member = useApp((s) => s.memberships[channel.id] !== undefined);
   const sync = useApp((s) => s.rev.sync);
@@ -199,7 +200,7 @@ function MembersTab({ channel }: { channel: ChannelDto }) {
       {ids && (
         <>
           <p className="mb-2 text-xs font-semibold text-fg-mute">
-            {plural(ids.length, 'member')} · {ids.filter((id) => online[id]).length} online
+            {plural(ids.length, 'member')} · {connected ? `${ids.filter((id) => online[id]).length} online` : 'Live status unavailable'}
           </p>
           <ul className="space-y-1">
             {people.map((user) => (

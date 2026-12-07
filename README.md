@@ -6,15 +6,37 @@ A lightweight team communication app: channels, direct messages and live convers
 
 Deployment and live verification are recorded in [the report](reports/TeamTalk_Deployment_Report.md); setup is documented in [DEPLOY.md](DEPLOY.md). This is a public demonstration project, not a security certification or a claim of production readiness. Use the canonical frontend link above; other Vercel aliases are not automatically allowed by CORS.
 
-Verified on 4 December 2026: live smoke **12/12**, genuine 21-minute Render idle/wake **16/16**, final local browser suite **256/256**, backend **91/91**, frontend **50/50**, tools **5/5**. The waking UI was captured and both saved sessions reconnected in about 32–33 seconds in that run; this is not a latency guarantee. See the [PDF report](reports/TeamTalk_Deployment_Report.pdf) for the measured results and limitations.
+Historical demo evidence, carrying **4 December 2026 runner timestamps**: live smoke **12 of 12**, genuine 21-minute Render idle/wake **16 of 16**, local browser **256 of 256**, backend **91 of 91**, frontend **50 of 50**, tools **5 of 5**. This is not acceptance evidence for the newer OTP/calling source. The waking UI was captured and both saved sessions reconnected in about 32–33 seconds in that run, not a latency guarantee. The [historical PDF](reports/TeamTalk_Deployment_Report.pdf) remains unchanged. Later session metadata/current work is dated **7 December 2026 IST**; older raw evidence is not silently relabelled.
 
 ## Features
 
-**Employee-access update:** company-domain registration with mandatory email verification is implemented
-and verified locally (186 backend, 50 frontend, 5 tool, 255 existing-browser and 53 employee-browser
-checks passed). Live activation is pending a verified mail sender and the administrator's
-own mailbox verification; the existing public demo has not been silently switched. See
+**Partial release: OTP is disabled in this release. Existing accounts keep normal email/password sign-in.**
+
+The partial release preserves all uploads by default (`PURGE_UNUSED_UPLOADS=false`) and does not reseed
+the existing database. Deployment status and the refreshed preservation-check acceptance are recorded
+in [BUILD_LOG](reports/BUILD_LOG.md); a source change alone does not update the hosted site.
+
+**Optional employee-access mode (OFF):** implements exact-domain registration using a **six-digit
+numeric email OTP**, then password setup and explicit password sign-in. It is not enabled by this
+partial demo release. Activation still requires proven delivery and separate employee-rollout approval.
+The current public-demo signup/sign-in behavior remains. Details and limitations are in
 [EMPLOYEE_ACCESS.md](EMPLOYEE_ACCESS.md) and [the update report](reports/Employee_Authentication_Update.md).
+
+**Partial build contents:** password show/hide buttons, live availability choices, red Offline
+indicators, native 1:1 WebRTC voice/video and two-person meeting invitations/calendar export.
+Direct-media tests do not certify restrictive networks without TURN. See [COLLABORATION.md](COLLABORATION.md)
+for usage, limitations and the distinction between local and live verification.
+
+**Partial-release local acceptance, 7 December 2026 at 15:54 IST:**
+**3 of 3 consecutive full pipelines passed**, including the upload-preservation safeguard, on one
+unchanged source fingerprint: backend 363 of 363, frontend 183 of 183, tools 5 of 5, original browser 255 of 255,
+link 54 of 54 and OTP 33 of 33 in both production and development-StrictMode, collaboration 43 of 43.
+Syntax/typecheck/build passed; **lint is not configured** and **NR-01 remains open/not reproduced**.
+See the [exact acceptance record](reports/acceptance-20261207100040-8ab85ee8.json).
+
+**Hosting gate:** [Vercel Hobby](https://vercel.com/docs/plans/hobby) is personal/non-commercial. Its
+suitability for workplace production cannot be assumed; no paid upgrade or alternative host has been
+silently provisioned. Keep confidential employee data out of the public demo.
 
 - Public/private channels, membership, topics, descriptions and archiving.
 - Direct messages and small group conversations.

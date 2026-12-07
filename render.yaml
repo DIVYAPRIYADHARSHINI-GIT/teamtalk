@@ -34,7 +34,24 @@ services:
       - key: DEMO_MODE
         value: "true"
       - key: SEED_DEMO
+        value: "false"
+      # Approved partial release: current accounts keep password sign-in; no mail/OTP activation.
+      - key: EMPLOYEE_AUTH
+        value: "false"
+      - key: EMAIL_PROVIDER
+        value: disabled
+      - key: PUBLIC_APP_URL
+        value: https://teamtalk-iota.vercel.app
+      # Preserve even abandoned uploads. Do not enable purging without a separate retention decision.
+      - key: PURGE_UNUSED_UPLOADS
+        value: "false"
+      - key: CALLS_ENABLED
         value: "true"
+      - key: CALL_STUN_URLS
+        value: stun:stun.cloudflare.com:3478
+      - key: CALL_MAX_SECONDS
+        value: "3600"
+      # TURN remains unconfigured. No relay, paid resource or sender is provisioned here.
       - key: ALLOW_SIGNUP
         value: "true"
       - key: WORKSPACE_NAME

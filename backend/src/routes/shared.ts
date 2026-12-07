@@ -9,7 +9,10 @@ import type { AuthUser } from '../types.ts';
 export function workspaceDto(): WorkspaceDto {
   const c = cfg();
   return { name: c.workspaceName, demoMode: c.demoMode, allowSignup: c.allowSignup,
-    ...(c.employeeAuth.enabled ? { employeeAuth: { allowedDomains: c.employeeAuth.allowedDomains, verificationRequired: true as const } } : {}),
+    ...(c.employeeAuth.enabled ? { employeeAuth: {
+      allowedDomains: c.employeeAuth.allowedDomains, verificationRequired: true as const,
+      ...(c.employeeAuth.verificationMethod === 'otp' ? { verificationMethod: 'otp' as const } : {}),
+    } } : {}),
   };
 }
 

@@ -1,0 +1,16 @@
+{
+  "runId": "20261204-201101",
+  "passed": 0,
+  "failed": 1,
+  "success": false,
+  "checks": [
+    {
+      "label": "Production frontend builds for isolated OTP verification",
+      "pass": false
+    }
+  ],
+  "errors": [],
+  "realEmailsSent": 0,
+  "mailTransport": "in-process test only",
+  "screenshots": "reports/screenshots/otp/20261204-201101/"
+}

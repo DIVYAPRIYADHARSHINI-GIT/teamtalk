@@ -5,6 +5,7 @@ import { Navigate } from 'react-router';
 import { api, ApiError, errorMessage } from '../lib/api.ts';
 import { formatBytes, formatFull, formatShortDate, plural, relativeTime, startOfLocalDay } from '../lib/format.ts';
 import { copyText, saveBlob } from '../lib/images.ts';
+import { effectivePresence, presenceConnection, presenceLabel } from '../lib/presence.ts';
 import { setDrawer } from '../store/drawer.ts';
 import { askConfirm, attempt, go, setArchived, setModal, toast, useApp } from '../store/store.ts';
 import type {
@@ -218,6 +219,8 @@ function AddMemberDialog({ onClose, onCreated }: { onClose: () => void; onCreate
 function MembersTab() {
   const meId = useApp((s) => s.me?.id ?? 0);
   const online = useApp((s) => s.online);
+  const connected = useApp((s) => s.conn === 'online');
+  const livePeople = useApp((s) => s.users);
   const demoMode = useApp((s) => s.workspace?.demoMode === true);
   const employeeAuth = useApp((s) => s.workspace?.employeeAuth);
   const now = useNow();
@@ -317,7 +320,9 @@ function MembersTab() {
               {list.map((user) => {
                 const self = user.id === meId;
                 const locked = user.isDemo;
-                const isOnline = online[user.id] === true;
+                const connection = presenceConnection({ connected, online: online[user.id] === true, self, active: user.isActive });
+                const availability = livePeople[user.id]?.availability ?? user.availability;
+                const presence = effectivePresence(connection, availability);
                 return (
                   <tr key={user.id} className="border-b border-line last:border-0">
                     <th scope="row" className={cx(cell, 'text-left font-normal')}>
@@ -351,8 +356,8 @@ function MembersTab() {
                     <td className={cell}>
                       {user.isActive ? (
                         <span className="inline-flex items-center gap-1.5">
-                          <PresenceDot online={isOnline} />
-                          <span title={user.lastSeenAt ? formatFull(user.lastSeenAt) : undefined}>{isOnline ? 'Online' : user.lastSeenAt ? `Seen ${relativeTime(user.lastSeenAt, now)}` : 'Not seen yet'}</span>
+                          <PresenceDot online={connection === 'online'} unknown={connection === 'unknown'} availability={availability} decorative />
+                          <span title={user.lastSeenAt ? formatFull(user.lastSeenAt) : undefined}>{presence === 'offline' && user.lastSeenAt ? `Offline · Seen ${relativeTime(user.lastSeenAt, now)}` : presenceLabel(presence)}</span>
                         </span>
                       ) : (
                         <Tag tone="danger">Deactivated</Tag>

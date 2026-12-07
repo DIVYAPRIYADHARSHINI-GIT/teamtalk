@@ -144,7 +144,7 @@ export async function startStack({ limitSeconds = 900 } = {}) {
   // 1. Build the web app the same way it is built for hosting.
   const webDir = path.join(scratch, 'web');
   const vite = path.join(root, 'frontend', 'node_modules', 'vite', 'bin', 'vite.js');
-  const build = spawnSync(process.execPath, [vite, 'build', '--outDir', webDir, '--emptyOutDir'], { cwd: path.join(root, 'frontend'), env: { ...process.env, VITE_API_URL: API }, encoding: 'utf8' });
+  const build = spawnSync(process.execPath, [vite, 'build', '--outDir', webDir, '--emptyOutDir'], { cwd: path.join(root, 'frontend'), env: { ...process.env, NODE_ENV: 'production', VITE_API_URL: API }, encoding: 'utf8' });
   if (build.status !== 0) throw new Error(`The web app did not build:\n${build.stdout}\n${build.stderr}`);
 
   // 2. The database and the API, in a helper process that stops itself if this one dies.
@@ -511,7 +511,9 @@ const FIND = String.raw`
       if (direct) return direct;
       for (const lab of scope.querySelectorAll('label')) {
         if (primary(lab) !== label) continue;
-        const field = lab.querySelector('input, textarea, select');
+        // Supports both implicit labels and the explicit htmlFor/id association used when a
+        // password input has a separate show/hide button (the button must not sit in its label).
+        const field = lab.control ?? lab.querySelector('input, textarea, select');
         if (field && visible(field)) return field;
       }
     }

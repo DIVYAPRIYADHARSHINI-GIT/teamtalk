@@ -18,6 +18,9 @@ export const DATABASE_URL = `postgresql://teamtalk:${databasePassword}@localhost
 export const DATABASE_URL_2 = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_test2`;
 /** Dedicated database for employee-authentication/migration tests; existing suites remain isolated. */
 export const EMPLOYEE_DATABASE_URL = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_employee_test`;
+export const PRESENCE_DATABASE_URL = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_presence_test`;
+export const CALLS_DATABASE_URL = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_calls_test`;
+export const OTP_DATABASE_URL = `postgresql://teamtalk:${databasePassword}@localhost:54310/teamtalk_otp_test`;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Reply = { status: number; body: any; headers: Headers };

@@ -3,7 +3,8 @@ import { LoaderCircle, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { avatarColor, initials } from '../lib/format.ts';
-import type { UserDto } from '../types.ts';
+import { effectivePresence, presenceLabel } from '../lib/presence.ts';
+import type { Availability, UserDto } from '../types.ts';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -99,11 +100,36 @@ export function Avatar({ user, size = 36, className }: { user: Pick<UserDto, 'na
   );
 }
 
-/** Filled green when online, a hollow ring when not. `surface` is the colour of what is behind it. */
-export function PresenceDot({ online, surface = 'bg-bg', className }: { online: boolean; surface?: string; className?: string }) {
+/** Connectivity wins over the saved choice. `decorative` is for a status already labelled in text. */
+export function PresenceDot({ online, availability, unknown = false, decorative = false, surface = 'bg-bg', className }: {
+  online: boolean;
+  availability?: Availability;
+  unknown?: boolean;
+  decorative?: boolean;
+  surface?: string;
+  className?: string;
+}) {
+  const presence = effectivePresence(unknown ? 'unknown' : online ? 'online' : 'offline', availability);
+  const label = presenceLabel(presence);
+  const colors = {
+    available: 'bg-online',
+    away: 'bg-presence-away',
+    dnd: 'bg-presence-dnd',
+    in_meeting: 'bg-presence-meeting',
+    offline: 'bg-presence-offline',
+    unknown: 'border-[1.5px] border-dashed border-presence-unknown',
+  };
   return (
-    <span aria-hidden="true" className={cx('inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full', surface, className)}>
-      <span className={cx('h-2 w-2 rounded-full', online ? 'bg-online' : 'border-[1.5px] border-line-strong')} />
+    <span
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : label}
+      aria-hidden={decorative || undefined}
+      title={label}
+      className={cx('inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full', surface, className)}
+    >
+      <span aria-hidden="true" className={cx('inline-flex h-2 w-2 items-center justify-center rounded-full', colors[presence])}>
+        {presence === 'dnd' && <span className={cx('h-[1.5px] w-1 rounded-full', surface)} />}
+      </span>
     </span>
   );
 }
@@ -168,7 +194,7 @@ export function Dialog({ title, onClose, children, footer, wide = false, top = f
         // The height leaves room above the dialog, where pop-up messages are shown while it is open.
         className={cx('anim-pop safe-bottom flex max-h-[max(70dvh,calc(100dvh-6rem))] w-full flex-col rounded-t-2xl bg-bg text-fg shadow-pop outline-none sm:max-h-[max(70dvh,calc(100dvh-12rem))] sm:rounded-2xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3 pl-5 pr-3">
+        <header role="presentation" className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3 pl-5 pr-3">
           <h2 id={titleId} className="min-w-0 truncate text-base font-bold">
             {title}
           </h2>
@@ -177,7 +203,7 @@ export function Dialog({ title, onClose, children, footer, wide = false, top = f
           </IconButton>
         </header>
         <div className="scroll min-h-0 flex-1 px-5 py-4">{children}</div>
-        {footer && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
+        {footer && <footer role="presentation" className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
       </div>
     </div>
   );

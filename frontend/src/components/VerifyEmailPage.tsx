@@ -1,27 +1,17 @@
-// Public email verification. The link secret is retained only in React state, never as a session.
+// Public email verification. Mailbox secrets stay in React state, never as a session.
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { api, ApiError, errorMessage } from '../lib/api.ts';
 import { API_CONFIGURED } from '../lib/config.ts';
+import { companyEmailHint, companyEmailProblem } from '../lib/company-email.ts';
+import { acceptablePassword, PASSWORD_RULE } from '../lib/password-policy.ts';
 import { boot, completeEmailVerification, resendEmailVerification, signOut, useApp } from '../store/store.ts';
-import type { PublicConfigResponse } from '../types.ts';
+import type { EmailVerificationResponse, PublicConfigResponse } from '../types.ts';
+import { OtpVerificationForm } from './OtpVerificationForm.tsx';
+import { PasswordField } from './PasswordField.tsx';
 import { Button, Field, Notice, Spinner, useFieldErrors } from './ui.tsx';
 
-export function companyEmailProblem(email: string, allowedDomains?: string[]): string | null {
-  const address = email.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'Enter a valid company email address.';
-  const domain = address.slice(address.lastIndexOf('@') + 1).toLowerCase();
-  if (allowedDomains?.length && !allowedDomains.some((allowed) => allowed.toLowerCase() === domain)) {
-    return `Use your company email at ${allowedDomains.join(', ')}. Subdomains are not accepted.`;
-  }
-  return null; // This is a hint only; the server decides which addresses can register.
-}
-
-export function companyEmailHint(allowedDomains?: string[]): string {
-  return allowedDomains?.length
-    ? `Company email only: ${allowedDomains.map((domain) => `@${domain}`).join(', ')}. Subdomains are not accepted.`
-    : 'Use the company email address you registered with.';
-}
+export { companyEmailHint, companyEmailProblem } from '../lib/company-email.ts';
 
 /** Shared by signup, unverified sign-in, and recovery from an invalid or expired link. */
 export function VerificationLinkForm({
@@ -30,6 +20,7 @@ export function VerificationLinkForm({
   initialCooldown = false,
   allowedDomains,
   onSignIn,
+  onMethodChanged,
   signingOut = false,
   disabled = false,
 }: {
@@ -38,6 +29,7 @@ export function VerificationLinkForm({
   initialCooldown?: boolean;
   allowedDomains?: string[];
   onSignIn: () => void;
+  onMethodChanged?: (email: string, response: EmailVerificationResponse) => void;
   signingOut?: boolean;
   disabled?: boolean;
 }) {
@@ -74,7 +66,8 @@ export function VerificationLinkForm({
     try {
       const response = await resendEmailVerification(email.trim());
       // Only an accepted response shows this generic message, including for unknown/verified emails.
-      setMessage(response.message);
+      if (response.method === 'otp' && onMethodChanged) onMethodChanged(email.trim(), response);
+      else setMessage(response.message);
     } catch (err) {
       const emailProblem = err instanceof ApiError ? err.fields.email : undefined;
       setFields(emailProblem ? { email: emailProblem } : {});
@@ -127,8 +120,6 @@ function tokenFromFragment(): string | null {
   return params.getAll('token').length === 1 && token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
 }
 
-const PASSWORD_RULE = 'Use 8–128 characters, with a letter and a number.';
-
 export function VerifyEmailPage() {
   // Keep this initializer read-only: StrictMode can call it twice before the first commit.
   const [token, setToken] = useState(tokenFromFragment);
@@ -139,6 +130,10 @@ export function VerifyEmailPage() {
   const [error, setError] = useState<string | null>(token ? null : 'This verification link is missing or invalid. Request a new link below.');
   const [fields, setFields, forget] = useFieldErrors();
   const [allowedDomains, setAllowedDomains] = useState<string[] | undefined>();
+  const [verificationMethod, setVerificationMethod] = useState<'otp' | 'link' | null>(null);
+  const [recovery, setRecovery] = useState<{ email: string; message: string } | null>(null);
+  const [configFailed, setConfigFailed] = useState(false);
+  const [configAttempt, setConfigAttempt] = useState(0);
   const waking = useApp((s) => s.apiWaking);
   const navigate = useNavigate();
   const location = useLocation();
@@ -149,7 +144,7 @@ export function VerifyEmailPage() {
       // A new fragment can arrive on this same mounted route. Read it before scrubbing; StrictMode
       // effect replay sees the already-clean address and must NOT clear the in-memory token.
       if (window.location.hash) {
-        const nextToken = tokenFromFragment();
+        const nextToken = verificationMethod === 'otp' ? null : tokenFromFragment();
         linkRevision.current += 1;
         setToken(nextToken);
         setVerified(false);
@@ -166,24 +161,35 @@ export function VerifyEmailPage() {
     // snapshot still contains it. Listen directly too; router navigation is covered by the deps.
     window.addEventListener('hashchange', consumeFragment);
     return () => window.removeEventListener('hashchange', consumeFragment);
-  }, [location.key, location.hash]);
+  }, [location.key, location.hash, verificationMethod]);
 
   useEffect(() => {
     void boot({ restoreSession: false });
     if (!API_CONFIGURED) return;
     let current = true;
+    setConfigFailed(false);
     api.get<PublicConfigResponse>('/api/config', undefined, { anonymous: true }).then(
-      (config) => { if (current) setAllowedDomains(config.workspace.employeeAuth?.allowedDomains); },
-      () => undefined, // Config is only a domain hint; verification still relies on the server.
+      (config) => {
+        if (!current) return;
+        const method = config.workspace.employeeAuth?.verificationMethod === 'otp' ? 'otp' : 'link';
+        setAllowedDomains(config.workspace.employeeAuth?.allowedDomains);
+        setVerificationMethod(method);
+        if (method === 'otp') {
+          // A legacy/unsolicited fragment is not an OTP proof. Never show password fields for it.
+          linkRevision.current += 1;
+          setToken(null); setPassword(''); setConfirmation(''); setError(null); setFields({});
+        }
+      },
+      () => { if (current) setConfigFailed(true); },
     );
     return () => { current = false; };
-  }, []);
+  }, [configAttempt]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!token || busy || !API_CONFIGURED) return;
+    if (!token || busy || !API_CONFIGURED || verificationMethod !== 'link') return;
     const problems: Record<string, string> = {};
-    if (password.length < 8 || password.length > 128 || !/\p{L}/u.test(password) || !/\d/.test(password)) problems.password = PASSWORD_RULE;
+    if (!acceptablePassword(password)) problems.password = PASSWORD_RULE;
     if (!confirmation || confirmation !== password) problems.confirmation = 'Enter the same password again.';
     setFields(problems);
     setError(null);
@@ -204,6 +210,8 @@ export function VerifyEmailPage() {
         setError('Too many attempts. Please wait before trying again.');
       } else if (err instanceof ApiError && err.fields.password) {
         setFields({ password: PASSWORD_RULE });
+      } else if (err instanceof ApiError && err.status === 409) {
+        setError('Another account update happened at the same time. Try completing verification again.');
       } else if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
         setToken(null);
         setPassword('');
@@ -227,6 +235,13 @@ export function VerifyEmailPage() {
     navigate('/', { replace: true });
   };
 
+  const methodChanged = (email: string, response: EmailVerificationResponse) => {
+    linkRevision.current += 1;
+    setToken(null); setPassword(''); setConfirmation(''); setVerified(false); setError(null); setFields({});
+    setRecovery({ email, message: response.message });
+    setVerificationMethod(response.method ?? 'link');
+  };
+
   return (
     <div className="scroll flex h-full flex-col bg-soft px-4 py-8 text-fg">
       <main className="mx-auto w-full max-w-md md:my-auto">
@@ -234,14 +249,19 @@ export function VerifyEmailPage() {
           <img src="/favicon.svg" alt="" width={40} height={40} className="rounded-xl" /> TeamTalk
         </p>
         <div className="rounded-2xl border border-line bg-bg p-6 shadow-sm">
-          <h1 className="text-xl font-bold">{verified ? 'Email verified' : token ? 'Verify your company email' : 'Request a new verification link'}</h1>
+          <h1 className="text-xl font-bold">{verificationMethod !== 'link' ? 'Verify your company email' : verified ? 'Email verified' : token ? 'Verify your company email' : 'Request a new verification link'}</h1>
           {!API_CONFIGURED && <Notice tone="warn" className="mt-4"><span role="alert">This site is not connected to a TeamTalk server. Verification is unavailable until the site is connected.</span></Notice>}
           {waking && <Notice tone="warn" className="mt-4"><span role="status" className="flex items-start gap-2"><Spinner size={16} className="mt-0.5" /><span>Contacting the server. On free hosting this can take up to a minute.</span></span></Notice>}
-          {error && <Notice tone="danger" className="mt-4"><span role="alert">{error}</span></Notice>}
+          {configFailed && <Notice tone="danger" className="mt-4"><span role="alert">Verification settings could not be loaded. <button type="button" className="font-semibold underline" onClick={() => setConfigAttempt((attempt) => attempt + 1)}>Try again</button></span></Notice>}
+          {verificationMethod === 'link' && error && <Notice tone="danger" className="mt-4"><span role="alert">{error}</span></Notice>}
           <div role="status" aria-live="polite">
             {busy && <p className="mt-3 text-sm text-fg-soft">{busy === 'verify' ? 'Verifying your email…' : 'Clearing any saved browser login…'}</p>}
           </div>
-          {verified ? (
+          {verificationMethod === null ? (
+            API_CONFIGURED && !configFailed && <p role="status" className="mt-4 text-sm text-fg-soft">Loading verification settings…</p>
+          ) : verificationMethod === 'otp' ? (
+            <OtpVerificationForm initialEmail={recovery?.email} initialMessage={recovery?.message} initialCooldown={Boolean(recovery)} allowedDomains={allowedDomains} disabled={!API_CONFIGURED} signingOut={busy === 'signin'} onSignIn={() => void continueToSignIn()} onMethodChanged={methodChanged} />
+          ) : verified ? (
             <>
               <Notice tone="success" className="mt-4"><p role="status">Your email is verified and your password is set. Sign in with your company email and new password to continue.</p></Notice>
               <Button variant="primary" className="mt-4 w-full" busy={busy === 'signin'} disabled={busy !== null} onClick={() => void continueToSignIn()}>Sign in</Button>
@@ -250,19 +270,34 @@ export function VerifyEmailPage() {
             <>
               <p className="mt-2 text-sm text-fg-soft">Choose your own password to finish verifying email ownership. Opening this page does not verify your email or sign you in.</p>
               <form onSubmit={(event) => void submit(event)} className="mt-4 space-y-4" noValidate aria-busy={busy === 'verify'}>
-                <Field label="New password" error={fields.password} hint={`${PASSWORD_RULE} A long, unique password is best.`}>
-                  <input type="password" className="field" value={password} maxLength={128} autoComplete="new-password" disabled={busy !== null || !API_CONFIGURED} aria-invalid={Boolean(fields.password)} onChange={(event) => { setPassword(event.target.value); forget('password'); forget('confirmation'); }} />
-                </Field>
-                <Field label="Confirm password" error={fields.confirmation}>
-                  <input type="password" className="field" value={confirmation} maxLength={128} autoComplete="new-password" disabled={busy !== null || !API_CONFIGURED} aria-invalid={Boolean(fields.confirmation)} onChange={(event) => { setConfirmation(event.target.value); forget('confirmation'); }} />
-                </Field>
+                <PasswordField
+                  label="New password"
+                  error={fields.password}
+                  hint={`${PASSWORD_RULE} A long, unique password is best.`}
+                  value={password}
+                  maxLength={128}
+                  autoComplete="new-password"
+                  disabled={busy !== null || !API_CONFIGURED}
+                  aria-invalid={Boolean(fields.password)}
+                  onChange={(event) => { setPassword(event.target.value); forget('password'); forget('confirmation'); }}
+                />
+                <PasswordField
+                  label="Confirm password"
+                  error={fields.confirmation}
+                  value={confirmation}
+                  maxLength={128}
+                  autoComplete="new-password"
+                  disabled={busy !== null || !API_CONFIGURED}
+                  aria-invalid={Boolean(fields.confirmation)}
+                  onChange={(event) => { setConfirmation(event.target.value); forget('confirmation'); }}
+                />
                 <Button variant="primary" type="submit" className="w-full" busy={busy === 'verify'} disabled={busy !== null || !API_CONFIGURED}>Verify email and set password</Button>
               </form>
               <Button className="mt-4 w-full" disabled={busy !== null} onClick={() => { setToken(null); setPassword(''); setConfirmation(''); setFields({}); setError(null); }}>Request a new link instead</Button>
               <Button variant="ghost" className="mt-2 w-full" busy={busy === 'signin'} disabled={busy !== null} onClick={() => void continueToSignIn()}>Back to sign in</Button>
             </>
           ) : (
-            <VerificationLinkForm allowedDomains={allowedDomains} disabled={!API_CONFIGURED} signingOut={busy === 'signin'} onSignIn={() => void continueToSignIn()} />
+            <VerificationLinkForm initialEmail={recovery?.email} initialMessage={recovery?.message} initialCooldown={Boolean(recovery)} allowedDomains={allowedDomains} disabled={!API_CONFIGURED} signingOut={busy === 'signin'} onSignIn={() => void continueToSignIn()} onMethodChanged={methodChanged} />
           )}
         </div>
         <p className="mt-4 text-center text-xs text-fg-mute">Choosing Sign in clears any account saved in this browser. Verification never signs you in automatically.</p>

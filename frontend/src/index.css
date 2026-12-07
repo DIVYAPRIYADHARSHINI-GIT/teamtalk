@@ -38,6 +38,12 @@
   --me-fg: #6b4100;
   --code-bg: #f1f2f6;
   --online: #1f9d55;
+  /* Presence shapes (not text): at least 3:1 on the background/sidebar rings. */
+  --presence-away: #a66b00;
+  --presence-dnd: #c13584;
+  --presence-meeting: #8b5cf6;
+  --presence-offline: #d92d20;
+  --presence-unknown: #7f8795;
   --mark: #ffe58a;
   --flash: #fff6d6;
   --overlay: rgb(15 16 25 / 0.55);
@@ -83,6 +89,11 @@
   --me-fg: #ffe08a;
   --code-bg: #1f2129;
   --online: #34c77b;
+  --presence-away: #e5b34b;
+  --presence-dnd: #f472b6;
+  --presence-meeting: #b396fa;
+  --presence-offline: #ff7066;
+  --presence-unknown: #9ca3af;
   --mark: #6b5200;
   --flash: #3a3210;
   --overlay: rgb(0 0 0 / 0.65);
@@ -129,6 +140,11 @@
   --color-me-fg: var(--me-fg);
   --color-code-bg: var(--code-bg);
   --color-online: var(--online);
+  --color-presence-away: var(--presence-away);
+  --color-presence-dnd: var(--presence-dnd);
+  --color-presence-meeting: var(--presence-meeting);
+  --color-presence-offline: var(--presence-offline);
+  --color-presence-unknown: var(--presence-unknown);
   --color-mark: var(--mark);
   --color-flash: var(--flash);
   --color-overlay: var(--overlay);

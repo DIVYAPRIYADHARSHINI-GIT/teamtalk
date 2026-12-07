@@ -399,6 +399,10 @@ export function applyEvent(state: Live, event: ServerEvent, now: number): Partia
 
     // 'demo.reset' is handled by the store (it signs the person out); 'pong' and 'error' by the socket.
     case 'demo.reset':
+    // Call SDP/ICE is handled by the ephemeral collaboration controller, never chat history.
+    case 'call.updated':
+    case 'call.signal':
+    case 'meeting.updated':
     case 'pong':
     case 'error':
       return null;

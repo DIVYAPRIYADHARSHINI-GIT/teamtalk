@@ -18,6 +18,10 @@ import { channelRoutes } from './routes/channels.ts';
 import { fileRoutes } from './routes/files.ts';
 import { inboxRoutes } from './routes/inbox.ts';
 import { messageRoutes } from './routes/messages.ts';
+import { presenceRoutes } from './routes/presence.ts';
+import { callRoutes } from './routes/calls.ts';
+import { meetingRoutes } from './routes/meetings.ts';
+import { startCallMaintenance, stopCallMaintenance } from './services/calls.ts';
 import { startCleanup, stopCleanup } from './services/cleanup.ts';
 import { enforceEmployeeAccess } from './services/email-verification.ts';
 import { queueLinkPreviews } from './services/previews.ts';
@@ -101,6 +105,9 @@ export function createApp(): Express {
   // Order matters: the first two decide per route who may call them; everything after needs a signed-in user.
   api.use(authRoutes());
   api.use(fileRoutes());
+  api.use(presenceRoutes());
+  api.use(callRoutes());
+  api.use(meetingRoutes());
   api.use(channelRoutes());
   api.use(messageRoutes());
   api.use(inboxRoutes());
@@ -167,6 +174,7 @@ export async function start(config: Config, log: (line: string) => void = consol
     if (config.linkPreviews) for (const m of seeded.links) queueLinkPreviews(m.id, m.body);
   }
 
+  await startCallMaintenance();
   const app = createApp();
   const server = http.createServer(app);
   // Longer than the usual 60 second idle timeout of hosting proxies, so they never reuse a closed connection.
@@ -188,6 +196,7 @@ export async function start(config: Config, log: (line: string) => void = consol
     closing ??= (async () => {
       stopScheduler();
       stopCleanup();
+      await stopCallMaintenance();
       hub.close();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());

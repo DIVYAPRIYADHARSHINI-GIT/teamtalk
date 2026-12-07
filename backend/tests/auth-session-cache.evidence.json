@@ -1,0 +1,161 @@
+{
+  "name": "auth-session-cache",
+  "scope": {
+    "local_postgresql": true,
+    "local_http": true,
+    "dedicated_throwaway_database": true,
+    "actual_query_gates": true,
+    "fake_authentication": false,
+    "secret_free_names_booleans_counts_only": true
+  },
+  "baseline": {
+    "captured_before_production_edits": true,
+    "tokens_source_unchanged_between_runs": true,
+    "runs": 2,
+    "files_per_run": 1,
+    "tests_per_run": 26,
+    "passed_per_run": 7,
+    "failed_per_run": 19,
+    "gate_timeouts": 0,
+    "typecheck": {
+      "initial_new_test_type_errors": 3,
+      "test_gate_type_annotation_corrected": true,
+      "runtime_assertions_changed": false,
+      "passed_before_production_edits": true
+    },
+    "failed_scenarios": [
+      "logout_precommit_refill",
+      "logout_late_snapshot",
+      "direct_revokeUserSessions_late_snapshot",
+      "admin_reset_postcommit_forgetUser",
+      "password_change_other_session_late_snapshot",
+      "role_demotion_late_snapshot",
+      "deactivation_late_snapshot",
+      "activation_stale_negative_read",
+      "rename_stale_profile",
+      "unverified_late_snapshot",
+      "outside_domain_late_snapshot",
+      "demo_eligibility_late_snapshot",
+      "forgetAllSessions_late_snapshot",
+      "initTokens_late_snapshot",
+      "initTokens_signing_key_rotation",
+      "expiry_hit_at_boundary",
+      "expiry_hit_after_boundary",
+      "expiry_during_query",
+      "transient_revalidation_failure"
+    ],
+    "passing_controls": [
+      "cache_ttl_refresh",
+      "shared_tabs_and_independent_login_cache_hits",
+      "unrelated_user_invalidation_isolation",
+      "same_user_single_session_revocation_isolation",
+      "subject_binding_and_malformed_identity",
+      "transient_read_failure_recovery",
+      "failed_revocation_preserves_session"
+    ],
+    "observations": {
+      "committed_revocations_returned_authorized": true,
+      "revoked_sessions_repopulated_cache": true,
+      "demoted_member_retained_cached_admin_access": true,
+      "stale_negative_read_falsely_signed_out_activated_user": true,
+      "warm_hit_ignored_database_expiry": true,
+      "old_signing_key_request_survived_reinitialization": true
+    }
+  },
+  "final": {
+    "completed": true,
+    "test_assertions_unchanged_from_confirmed_baseline": true,
+    "runs": [
+      {
+        "name": "standalone_session_cache",
+        "files": 1,
+        "tests": 26,
+        "passed": 26,
+        "failed": 0,
+        "succeeded": true
+      },
+      {
+        "name": "session_cache_and_account_races",
+        "files": 2,
+        "tests": 59,
+        "passed": 59,
+        "failed": 0,
+        "succeeded": true,
+        "per_file": [
+          { "name": "auth-session-cache.test.ts", "passed": 26, "failed": 0 },
+          { "name": "auth-account-races.test.ts", "passed": 33, "failed": 0 }
+        ]
+      }
+    ],
+    "unique_tests_passed": 59,
+    "new_tests_passed": 26,
+    "existing_tests_passed": 33,
+    "gate_timeouts": 0,
+    "backend_typecheck_passed": true,
+    "whitespace_check_passed": true,
+    "shared_same_origin_session_controls_passed": true,
+    "same_user_and_unrelated_user_controls_passed": true,
+    "transient_database_failure_recovery_passed": true
+  },
+  "implementation": {
+    "name": "active_read_invalidation",
+    "user_session_and_global_invalidation": true,
+    "invalidated_positive_and_negative_reads_retried": true,
+    "revocation_invalidates_after_successful_database_write": true,
+    "session_expiry_checked_on_hit_and_query_completion": true,
+    "signing_key_rechecked_after_authentication_awaits": true,
+    "ordinary_cache_hits_preserved": true,
+    "cache_permanently_disabled": false,
+    "database_read_on_every_request": false,
+    "preexisting_transaction_hooks_preserved": true,
+    "metadata_bounds_code_review": {
+      "cache_entry_limit": 5000,
+      "cache_ttl_milliseconds": 15000,
+      "markers_per_active_miss": 1,
+      "historical_invalidation_records": 0,
+      "markers_released_in_finally": true,
+      "heap_or_capacity_load_test_performed": false
+    }
+  },
+  "preservation": {
+    "checked_existing_file_count": 6,
+    "checked_existing_file_versions_unchanged": true,
+    "checked_existing_file_names": [
+      "backend/src/routes/auth.ts",
+      "backend/src/routes/admin.ts",
+      "backend/src/auth/account-mutations.ts",
+      "backend/tests/auth-account-races.test.ts",
+      "backend/tests/global-setup.ts",
+      "backend/tests/helpers.ts"
+    ],
+    "changed_file_names": [
+      "backend/src/auth/tokens.ts",
+      "backend/tests/auth-session-cache.test.ts",
+      "backend/tests/auth-session-cache.evidence.json"
+    ]
+  },
+  "caveats": {
+    "process_local_invalidation": true,
+    "distributed_invalidation_tested": false,
+    "cross_process_or_out_of_band_writes_can_remain_stale_until_ttl": true,
+    "already_authorized_requests_are_not_canceled": true,
+    "expiry_uses_controlled_application_clock": true,
+    "postgres_transient_sqlstate_injection": true,
+    "physical_database_network_outage_tested": false,
+    "full_security_certification": false
+  },
+  "boundaries": {
+    "local_throwaway_databases_only": true,
+    "fixture_rows_deleted_or_truncated": false,
+    "resetDemo_called": false,
+    "scratch_cleanup_owned_by_existing_global_setup": true,
+    "frontend_changed": false,
+    "existing_tests_or_docs_changed": false,
+    "package_config_or_environment_files_changed": false,
+    "root_build_browser_or_full_pipeline_run": false,
+    "dependencies_installed": false,
+    "providers_contacted": false,
+    "deployment_or_live_environment_changed": false,
+    "commit_or_push": false
+  }
+}

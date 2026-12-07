@@ -1,0 +1,29 @@
+{
+  "stage": "before HTTP-client session-scope correction",
+  "task": "t1",
+  "observedSessionDateIst": "2026-12-07",
+  "runnerStartTimeIst": "12:59:33",
+  "command": "npm test --prefix frontend -- tests/api-session.test.ts",
+  "passed": 4,
+  "failed": 8,
+  "total": 12,
+  "exitCode": 1,
+  "failedChecks": [
+    "GET retry crossed to a new signed-in account",
+    "PUT retry crossed to a new signed-in account",
+    "Signed-out request was retried",
+    "Late request 401 notified the new account as unauthorized",
+    "Late download 401 notified the new account as unauthorized",
+    "Successful stale-account response was returned",
+    "Response-body completion did not recheck the account",
+    "Already-aborted request was still sent"
+  ],
+  "passingControls": [
+    "Current-session 401 still signs out",
+    "Safe same-session wake retry works",
+    "Anonymous verification sends no saved authentication",
+    "One-use verification failure remains one request"
+  ],
+  "method": "Real frontend HTTP-client code; fetch boundary and timers mocked. Assertions use booleans and counts only.",
+  "limitations": "Not a live request, browser integration test, or security certification. Synthetic identity strings only; no real auth material retained."
+}

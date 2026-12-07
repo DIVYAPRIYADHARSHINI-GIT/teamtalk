@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AdminChannelDto, AdminChannelsResponse, AdminOverviewDto, AdminUserDto, AdminUserResponse, AdminUsersResponse, ChannelResponse, CreatedUserResponse, PasswordResetResponse } from '../api.ts';
+import { accountMayAuthenticate, lockAdminMutation } from '../auth/account-mutations.ts';
 import { me, requireAdmin, requireAuth } from '../auth/middleware.ts';
 import { employeeMayAuthenticate } from '../auth/employee-policy.ts';
 import { hashPassword } from '../auth/password.ts';
@@ -100,7 +101,10 @@ export function adminRoutes(): Router {
       const input = parse(createSchema, req.body);
       const password = temporaryPassword(randomBytes);
       const passwordHash = await hashPassword(password);
-      const created = await tx((t) => createUser(t, { name: input.name, email: input.email, password: '', passwordHash, role: input.role, title: input.title }));
+      const created = await tx(async (t) => {
+        await lockAdminMutation(t, me(req));
+        return createUser(t, { name: input.name, email: input.email, password: '', passwordHash, role: input.role, title: input.title });
+      });
       await announceUser(created);
       const body: CreatedUserResponse = { user: await adminUser(created.user.id), temporaryPassword: password };
       res.status(201).json(body);
@@ -115,6 +119,7 @@ export function adminRoutes(): Router {
       const id = paramId(req, 'id');
       const input = parse(updateSchema, req.body);
       const result = await tx(async (t) => {
+        await lockAdminMutation(t, admin);
         const current = await t.one<PublicUserRow>(`select ${USER_COLUMNS} from users where id = $1 for update`, [id]);
         if (!current) throw notFound('That person does not exist.');
         const roleChange = input.role !== undefined && input.role !== current.role;
@@ -125,11 +130,11 @@ export function adminRoutes(): Router {
         if (current.is_demo && (roleChange || statusChange || input.name !== undefined || input.title !== undefined)) throw forbidden(DEMO_LOCKED);
         if (id === admin.id && roleChange) throw forbidden('You cannot change your own role. Ask another admin.');
         if (id === admin.id && statusChange) throw forbidden('You cannot deactivate your own account.');
-        const losesAdmin = current.role === 'admin' && current.is_active && ((roleChange && input.role === 'member') || (statusChange && input.isActive === false));
+        const losesAdmin = current.role === 'admin' && accountMayAuthenticate(current) && ((roleChange && input.role === 'member') || (statusChange && input.isActive === false));
         if (losesAdmin) {
-          // Lock the admins so two changes at the same moment cannot remove the last one.
-          const admins = await t.many<{ id: number }>(`select id from users where role = 'admin' and is_active order by id for update`);
-          if (admins.length <= 1) throw forbidden('A workspace needs at least one admin. Make someone else an admin first.');
+          // The mutation lock serializes removals; do not acquire a conflicting set of admin row locks.
+          const admins = await t.many<PublicUserRow>(`select ${USER_COLUMNS} from users where role = 'admin' and is_active`);
+          if (admins.filter(accountMayAuthenticate).length <= 1) throw forbidden('A workspace needs at least one admin. Make someone else an admin first.');
         }
         const updated = await t.one<PublicUserRow>(
           `update users set name = coalesce($2, name), title = coalesce($3, title), role = coalesce($4, role), is_active = coalesce($5, is_active)
@@ -137,6 +142,7 @@ export function adminRoutes(): Router {
           [id, input.name ?? null, input.title ?? null, input.role ?? null, input.isActive ?? null],
         );
         if (!updated) throw notFound('That person does not exist.');
+        if (!updated.is_active) await revokeUserSessions(id, undefined, t);
         const channels = statusChange ? (await t.many<{ channel_id: number }>(`select cm.channel_id from channel_members cm join channels c on c.id = cm.channel_id where cm.user_id = $1 and c.kind = 'channel'`, [id])).map((c) => c.channel_id) : [];
         if (statusChange && !updated.is_active) await t.query(`update scheduled_messages set status = 'failed', error = 'Your account was deactivated before this message was due.', updated_at = now() where user_id = $1 and status = 'pending'`, [id]);
         return { updated, statusChange, channels };
@@ -146,7 +152,6 @@ export function adminRoutes(): Router {
       forgetUser(id);
       const send = hub();
       if (!updated.is_active) {
-        await revokeUserSessions(id);
         send.disconnectUser(id);
         rearmScheduler();
       } else {
@@ -169,14 +174,20 @@ export function adminRoutes(): Router {
   r.post(
     '/users/:id/reset-password',
     h(async (req, res) => {
+      const admin = me(req);
       const id = paramId(req, 'id');
-      const target = await db.one<{ is_demo: boolean }>('select is_demo from users where id = $1', [id]);
-      if (!target) throw notFound('That person does not exist.');
-      if (target.is_demo) throw forbidden(DEMO_LOCKED);
-      if (id === me(req).id) throw badRequest('To change your own password, use your profile settings.');
       const password = temporaryPassword(randomBytes);
-      await db.query('update users set password_hash = $2 where id = $1', [id, await hashPassword(password)]);
-      await revokeUserSessions(id);
+      const passwordHash = await hashPassword(password);
+      await tx(async (t) => {
+        await lockAdminMutation(t, admin);
+        const target = await t.one<{ is_demo: boolean }>('select is_demo from users where id = $1 for update', [id]);
+        if (!target) throw notFound('That person does not exist.');
+        if (target.is_demo) throw forbidden(DEMO_LOCKED);
+        if (id === admin.id) throw badRequest('To change your own password, use your profile settings.');
+        await t.query('update users set password_hash = $2 where id = $1', [id, passwordHash]);
+        await revokeUserSessions(id, undefined, t);
+      });
+      forgetUser(id);
       hub().disconnectUser(id);
       const body: PasswordResetResponse = { temporaryPassword: password };
       res.json(body);

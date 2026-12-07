@@ -3,11 +3,13 @@ import { Archive, Bell, BellOff, Check, Info, Menu, Pin, Search, Upload, Users }
 import { useEffect, useState, type DragEvent } from 'react';
 import { useParams } from 'react-router';
 import { dmPeers, effectiveNotify, plural, postBlocker } from '../lib/format.ts';
+import { effectivePresence, presenceConnection, presenceLabel } from '../lib/presence.ts';
 import { setDrawer } from '../store/drawer.ts';
 import { askComposer, attempt, draftKey, enterChannel, go, homeChannelId, joinChannel, leaveChannelView, setModal, setNotify, setPanel, useApp } from '../store/store.ts';
 import type { ChannelDto, ChannelNotify } from '../types.ts';
 import { ConversationMark, useChannelLabel } from './common.tsx';
 import { Composer } from './Composer.tsx';
+import { CallActions } from './Collaboration.tsx';
 import { MessageList } from './MessageList.tsx';
 import { Button, cx, Empty, IconButton, MenuItem, Popover } from './ui.tsx';
 
@@ -47,14 +49,16 @@ function Header({ channel }: { channel: ChannelDto }) {
   const users = useApp((s) => s.users);
   const meId = useApp((s) => s.me?.id ?? 0);
   const online = useApp((s) => s.online);
+  const connected = useApp((s) => s.conn === 'online');
   const [bell, setBell] = useState<HTMLElement | null>(null);
 
   const peer = channel.kind === 'dm' ? dmPeers(channel, users, meId)[0] : undefined;
+  const connection = peer ? presenceConnection({ connected, online: online[peer.id] === true, active: peer.isActive }) : 'unknown';
   const subtitle =
     channel.kind === 'channel'
       ? channel.topic || channel.description
       : channel.kind === 'dm'
-        ? [peer?.title, peer && !peer.isActive ? 'Deactivated' : peer && online[peer.id] ? 'Online' : 'Offline'].filter(Boolean).join(' · ')
+        ? [peer?.title, peer && !peer.isActive ? 'Deactivated' : presenceLabel(effectivePresence(connection, peer?.availability))].filter(Boolean).join(' · ')
         : plural(channel.memberIds?.length ?? 0, 'person', 'people');
   const notify = membership ? effectiveNotify(membership.notify, mode) : 'all';
 
@@ -64,7 +68,7 @@ function Header({ channel }: { channel: ChannelDto }) {
         <Menu size={20} />
       </IconButton>
       <button type="button" onClick={() => setPanel({ kind: 'details', tab: 'about' })} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 py-1 text-left hover:bg-soft" title="Show details">
-        <ConversationMark channel={channel} size={22} iconClass="text-fg-soft" />
+        <ConversationMark channel={channel} size={22} iconClass="text-fg-soft" presenceLabelled />
         <span className="min-w-0">
           <span className="flex items-center gap-2">
             <h1 className="truncate text-[15px] font-bold">{label}</h1>
@@ -85,6 +89,7 @@ function Header({ channel }: { channel: ChannelDto }) {
           <span className="tabular-nums">{channel.memberCount}</span>
         </button>
       )}
+      <CallActions channel={channel} />
       <IconButton label="Pinned messages" className="hidden sm:inline-flex" onClick={() => setPanel({ kind: 'details', tab: 'pins' })}>
         <Pin size={18} />
       </IconButton>

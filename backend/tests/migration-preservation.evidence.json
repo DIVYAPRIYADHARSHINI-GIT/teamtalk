@@ -1,0 +1,113 @@
+{
+  "purpose": "Standalone SQL migration preservation regression using the actual current runner and checked-out migrations, not an authentication-mode transition on an already-current schema.",
+  "files_added_by_this_task": [
+    "backend/tests/migration-preservation.test.ts",
+    "backend/tests/migration-preservation.evidence.json"
+  ],
+  "existing_files_edited_by_this_task": [],
+  "database_scope": {
+    "dedicated_databases_created_in_passing_run": 1,
+    "database_name": "teamtalk_migration_preservation_test",
+    "test_owned_schemas": ["pre002_upgrade", "pre002_rollback", "pre005_links"],
+    "server": "Existing backend test global-setup throwaway PostgreSQL, localhost:54310",
+    "safety_guards": [
+      "Connection derives from the existing helper's globally injected, run-specific test password, never an environment database URL.",
+      "Checks test environment, loopback host, fixed test port, test control database and username before connecting.",
+      "Checks the server's actual data_directory against the global setup's .tmp/test-pg directory before creating the dedicated database.",
+      "CREATE DATABASE and CREATE SCHEMA fail on collisions; no existing database or schema is cleared or reused.",
+      "Each runner connection verifies its dedicated database and test schema after setting search_path."
+    ],
+    "application_startup": false,
+    "reset_demo_called": false,
+    "demo_seed_called": false,
+    "test_authored_row_deletes_or_truncations": false,
+    "test_authored_database_or_schema_drops": false,
+    "cleanup": "Close connections only; the unchanged global setup owns the disposable cluster lifecycle. The rollback case removes only its own temporary CHECK constraint."
+  },
+  "fixtures": {
+    "per_populated_pre002_case": {
+      "users": 4,
+      "sessions": 4,
+      "channels": 3,
+      "channel_members": 8,
+      "messages": 5,
+      "files": 3,
+      "total_rows": 27,
+      "other_001_tables": "9 tables remain empty and are also compared."
+    },
+    "populated_pre002_cases": 2,
+    "pre005_link_challenges": 3,
+    "total_fixture_rows_across_cases_excluding_migration_ledgers": 57,
+    "final_migration_ledger_rows_per_schema": 5,
+    "coverage": [
+      "Active admin/member, inactive outside-domain member and demo admin; real random passwords and scrypt hashes.",
+      "Unrevoked, expired and revoked session fixtures with original UUIDs and timestamps.",
+      "Public announcement/default channel, archived private channel and direct conversation.",
+      "Membership notification settings, hidden flags, read markers and join timestamps.",
+      "Unicode/multiline text, thread relationship/count, system JSON, mentions, preview JSON, pin and edit metadata, client IDs and generated search vectors.",
+      "Attached UTF-8 document, attached image with thumbnail, and unattached binary document containing every byte value; SHA-256 computed from actual buffers.",
+      "Unsent, sent-unused and consumed legacy link challenges; SHA-256 computed from random in-memory tokens."
+    ],
+    "diagnostics": "Sensitive row comparisons, password verification, bytea/thumbnail equality and hash comparisons assert booleans. Unexpected database write/migration errors are reduced to SQLSTATE rather than raw row details. No credential, token, password hash or fixture byte dump is included here."
+  },
+  "cases": [
+    {
+      "schema": "pre002_upgrade",
+      "baseline": "Executes actual 001_init.sql plus the current runner-equivalent ledger definition, records only 001 with a fixed historical applied_at, then commits 27 fixture rows before migrate(). Asserts post-001 table set and absence of email_verified_at/availability.",
+      "runner_applied": ["002_employee_email_verification.sql", "003_user_availability.sql", "004_calls_and_meetings.sql", "005_email_otp.sql"],
+      "assertions": "All original columns and IDs in all 15 legacy tables preserved; password hashes still verify; full file bytea and thumbnails preserved with matching SHA-256; identity sequences unchanged; original ledger timestamp preserved; all 4 accounts remain unverified and default to available; all 5 newly added tables empty.",
+      "subsequent_runner_result": { "applied": [], "total": 5 },
+      "no_op_checks": "Every current table value including all ledger timestamps, table set, columns, constraints, indexes and identity sequence state unchanged."
+    },
+    {
+      "schema": "pre002_rollback",
+      "baseline": "Independently reconstructs and populates actual 001 with the same 27-row fixture shape.",
+      "failure": "A test-owned schema_migrations CHECK rejects the 005 ledger insert with SQLSTATE 23514 after actual 005 SQL has executed. No runner, SQL file, filesystem or transaction mock is used.",
+      "rollback_assertions": "Ledger still contains only 001; all 27 fixtures remain intact; complete pre-attempt catalog and sequence state retained; no pending DDL or ledger write survives.",
+      "recovery": "Remove only that CHECK constraint, invoke the unchanged runner again, and verify pending-only 002 through 005, preserved data, unverified accounts and availability defaults.",
+      "subsequent_runner_result": { "applied": [], "total": 5 }
+    },
+    {
+      "schema": "pre005_links",
+      "baseline": "Executes actual 001 through 004 and equivalent historical ledger entries, proves OTP columns absent, then commits 3 link challenges before running 005.",
+      "runner_applied": ["005_email_otp.sql"],
+      "assertions": "Legacy IDs, content, token hashes, created/expiry/sent/used timestamps unchanged; all challenges retain verification_method=link and otp_attempts=0; otp_hash, otp_expires_at, otp_verified_at, otp_proof_hash and otp_proof_expires_at remain null; original 4 ledger entries unchanged.",
+      "subsequent_runner_result": { "applied": [], "total": 5 }
+    }
+  ],
+  "verification": {
+    "working_directory": "backend",
+    "focused_command": "npm test -- tests/migration-preservation.test.ts --reporter=verbose",
+    "focused_run_started_ist": "2026-12-07T12:54:36+05:30",
+    "focused_exit_code": 0,
+    "test_files_passed": 1,
+    "tests_passed": 3,
+    "tests_failed": 0,
+    "runner_reported_duration_seconds": 5.18,
+    "backend_typecheck_command": "npm run typecheck",
+    "backend_typecheck_exit_code": 0,
+    "iteration_note": "Initial focused collection and typecheck rejected describe.sequential, which this installed Vitest does not expose; no test cases ran in that attempt. Replaced it with ordinary serial describe, matching the existing suite convention. The next focused run passed all 3 cases and backend typecheck passed.",
+    "not_run": ["root tests", "full backend test suite", "frontend tests", "build", "E2E", "production/live checks"]
+  },
+  "provenance_and_limits": [
+    "Earlier employee-auth tests start the application (and current migrations) before inserting their fixtures, then test an employee-auth mode transition. Their passing results are not evidence of a populated pre-002 SQL upgrade.",
+    "This regression reconstructs historical schema from the actual checked-out SQL files, including current uncommitted migration files; it does not restore or inspect a production backup.",
+    "Only the synthetic fixture shapes and deterministic migration failure described here were exercised; this is not full production backup/recovery validation, crash/network-failure coverage, concurrency certification or security certification.",
+    "No production or normal local application database was accessed. Existing code, helpers, global setup, SQL, configuration and docs were not edited by this task. No dependencies/install, build, Git commit or push was performed."
+  ],
+  "source_sha256_observed_after_passing_run": {
+    "backend/src/migrate.ts": "840aefe444f4612fcba73844508433ab3245fa04fd7d990918a6a461fcce6d2c",
+    "backend/src/db.ts": "431fe15060c7a302d572bee4b7fe8b73e0bc1a63a72b2988b44b57bf831d48be",
+    "backend/src/auth/password.ts": "666c5a645a7545ff9cf1d793a37bbe98addadda922ff64ac91232e495757426d",
+    "backend/tests/helpers.ts": "d7783b9cfa9217bcefbea8f0b2a7abfc1abc4792e8dab3eb70e78197f1382419",
+    "backend/tests/global-setup.ts": "a0d78be6e2367987cd6e017f0435d457e4b45edd94da3b304624c294184ba231",
+    "backend/vitest.config.ts": "223c4e6d5756e222475b8f6723c6eb60128634f19e0679294681a4c2ae943fa2",
+    "backend/tsconfig.json": "2df5ff4301c49778d929ca700365eef81b53b8ea05373fba658b4599b4770015",
+    "backend/migrations/001_init.sql": "e0164e1d61f39fce01e20ec9be706d793d98735acd92429bc25064076fc7bb6a",
+    "backend/migrations/002_employee_email_verification.sql": "3038ed15d1f57e2f5cd375f73175fc7c15137e0a30435f3fe9adaec7fe740f9c",
+    "backend/migrations/003_user_availability.sql": "981927dbe29661aebb1c51dbf507a193d38ff28c2538b631a116560e5360d621",
+    "backend/migrations/004_calls_and_meetings.sql": "859f96aecfba191fb6bf05fb6c9825ee52e64f9e4a390165bdafc8aa42c17a6c",
+    "backend/migrations/005_email_otp.sql": "0d732d773eda89aecaa2fe1aaebf62d1a012758a014e64b85aeae0a41bb90ad2",
+    "backend/tests/migration-preservation.test.ts": "a5d95435915b375db158e7ef6b132ef787a561ae62cc8669c545431add691204"
+  }
+}

@@ -44,6 +44,7 @@ const schema = z.object({
   WORKSPACE_NAME: z.string().trim().min(1).max(40).default('Sunbird Studio'),
   MAX_FILE_MB: int(5, 1, 20),
   STORAGE_LIMIT_MB: int(250, 1, 2000),
+  PURGE_UNUSED_UPLOADS: flag(false),
   LINK_PREVIEWS: flag(true),
   LINK_PREVIEW_ALLOW_PRIVATE: flag(false),
   RATE_LIMITS: flag(true),
@@ -53,10 +54,16 @@ const schema = z.object({
   ALLOWED_EMAIL_DOMAINS: z.string().default(''),
   INITIAL_ADMIN_EMAIL: z.string().trim().toLowerCase().default(''),
   PUBLIC_APP_URL: z.string().trim().default(''),
+  EMAIL_VERIFICATION_METHOD: z.enum(['otp', 'link']).default('otp'),
   EMAIL_PROVIDER: z.enum(['disabled', 'resend', 'test']).default('disabled'),
   EMAIL_FROM: z.string().trim().default(''),
   RESEND_API_KEY: z.string().default(''),
   VERIFICATION_EMAILS_PER_DAY: int(75, 1, 100),
+  CALLS_ENABLED: flag(true),
+  CALL_STUN_URLS: z.string().default('stun:stun.cloudflare.com:3478'),
+  CALL_TURN_URLS: z.string().default(''),
+  CALL_TURN_SHARED_SECRET: z.string().default(''),
+  CALL_MAX_SECONDS: int(3600, 60, 14400),
 });
 
 export type Config = {
@@ -76,6 +83,8 @@ export type Config = {
   workspaceName: string;
   maxFileBytes: number;
   storageLimitBytes: number;
+  /** Opt-in cleanup of unattached uploads older than 24 hours; defaults to false. */
+  purgeUnusedUploads: boolean;
   linkPreviews: boolean;
   linkPreviewAllowPrivate: boolean;
   rateLimits: boolean;
@@ -86,11 +95,13 @@ export type Config = {
     allowedDomains: string[];
     initialAdminEmail: string;
     publicAppUrl: string;
+    verificationMethod: 'otp' | 'link';
     emailProvider: 'disabled' | 'resend' | 'test';
     emailFrom: string;
     resendApiKey: string;
     emailsPerDay: number;
   };
+  calling: { enabled: boolean; stunUrls: string[]; turnUrls: string[]; turnSharedSecret: string; maxSeconds: number };
 };
 
 export class ConfigError extends Error {}
@@ -103,6 +114,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   const e = parsed.data;
   const production = e.NODE_ENV === 'production';
+  const iceUrls = (value: string, kind: 'stun' | 'turn') => {
+    const urls = value.split(',').map((s) => s.trim()).filter(Boolean);
+    const pattern = kind === 'stun' ? /^stuns?:[a-z0-9.\[\]:-]+(?:\?transport=(?:udp|tcp))?$/i : /^turns?:[a-z0-9.\[\]:-]+(?:\?transport=(?:udp|tcp))?$/i;
+    if (urls.length > 6 || urls.some((url) => url.length > 300 || !pattern.test(url))) throw new ConfigError(`CALL_${kind.toUpperCase()}_URLS must contain at most six valid ICE server URLs without embedded credentials.`);
+    return urls;
+  };
+  const stunUrls = iceUrls(e.CALL_STUN_URLS, 'stun');
+  const turnUrls = iceUrls(e.CALL_TURN_URLS, 'turn');
+  if (turnUrls.length > 0 && e.CALL_TURN_SHARED_SECRET.length < 32) throw new ConfigError('CALL_TURN_SHARED_SECRET must be at least 32 characters when TURN URLs are configured.');
   let allowedDomains: string[];
   try { allowedDomains = parseCompanyDomains(e.ALLOWED_EMAIL_DOMAINS); }
   catch { throw new ConfigError('ALLOWED_EMAIL_DOMAINS must contain exact DNS domains only.'); }
@@ -158,6 +178,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     workspaceName: e.WORKSPACE_NAME,
     maxFileBytes: e.MAX_FILE_MB * 1024 * 1024,
     storageLimitBytes: e.STORAGE_LIMIT_MB * 1024 * 1024,
+    purgeUnusedUploads: e.PURGE_UNUSED_UPLOADS,
     linkPreviews: e.LINK_PREVIEWS,
     // These two switches exist for the automated tests only; production always ignores them.
     linkPreviewAllowPrivate: production ? false : e.LINK_PREVIEW_ALLOW_PRIVATE,
@@ -167,7 +188,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     employeeAuth: {
       enabled: e.EMPLOYEE_AUTH, allowedDomains, initialAdminEmail: e.INITIAL_ADMIN_EMAIL,
       publicAppUrl: e.PUBLIC_APP_URL.replace(/\/+$/, ''), emailProvider: e.EMAIL_PROVIDER,
+      verificationMethod: e.EMAIL_VERIFICATION_METHOD,
       emailFrom: e.EMAIL_FROM, resendApiKey: e.RESEND_API_KEY, emailsPerDay: e.VERIFICATION_EMAILS_PER_DAY,
     },
+    calling: { enabled: e.CALLS_ENABLED, stunUrls, turnUrls, turnSharedSecret: e.CALL_TURN_SHARED_SECRET, maxSeconds: e.CALL_MAX_SECONDS },
   };
 }

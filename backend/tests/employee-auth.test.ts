@@ -34,6 +34,7 @@ function employeeEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     DATABASE_URL: EMPLOYEE_DATABASE_URL, JWT_SECRET,
     EMPLOYEE_AUTH: 'true', ALLOWED_EMAIL_DOMAINS: DOMAINS.join(','),
     INITIAL_ADMIN_EMAIL: OWNER_EMAIL, PUBLIC_APP_URL,
+    EMAIL_VERIFICATION_METHOD: 'link',
     EMAIL_PROVIDER: 'test', EMAIL_FROM: 'verification@company.test', RESEND_API_KEY: '',
     // Deliberately hostile host flags: employee mode must override BOTH of these.
     DEMO_MODE: 'true', SEED_DEMO: 'true', ALLOW_SIGNUP: 'true',

@@ -1,0 +1,15 @@
+{
+  "stage": "before bounded call-duration-aligned TURN credential lifetime",
+  "task": "t3",
+  "observedSessionDateIst": "2026-12-07",
+  "runnerStartTimeIst": "13:02:49",
+  "command": "npm test --prefix backend -- tests/calls-meetings.test.ts -t configured four-hour",
+  "passed": 0,
+  "failed": 1,
+  "selected": 1,
+  "notSelected": 56,
+  "exitCode": 1,
+  "failure": "Generated credential expiry failed the configured 14,400-second call plus 120-to-600-second setup/skew margin bound.",
+  "method": "Real local API/PostgreSQL; synthetic relay configuration ending in .invalid. No TURN server was contacted and no credentials were retained.",
+  "limits": "This demonstrates a lifetime-policy mismatch, not a reproduced internet media disconnection or relay-provider entitlement."
+}

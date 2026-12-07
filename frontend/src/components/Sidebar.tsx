@@ -1,12 +1,15 @@
 // The left pane: the workspace, quick links, channels, direct messages and the signed-in person.
-import { AtSign, BellOff, Bookmark, CalendarClock, ChevronDown, Compass, LogOut, Monitor, Moon, Plus, Search, Settings, ShieldCheck, Sun, X } from 'lucide-react';
+import { AtSign, BellOff, Bookmark, CalendarClock, Check, ChevronDown, Compass, LogOut, Monitor, Moon, Plus, Search, Settings, ShieldCheck, Sun, X } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
+import { api } from '../lib/api.ts';
 import { channelLabel } from '../lib/format.ts';
+import { AVAILABILITY_OPTIONS, availabilityLabel } from '../lib/presence.ts';
 import { setDrawer, useDrawer } from '../store/drawer.ts';
 import { attempt, hideDm, setModal, setPanel, setPrefs, signOut, useApp, type Panel, type Theme } from '../store/store.ts';
-import type { ChannelDto, MembershipDto } from '../types.ts';
+import type { Availability, ChannelDto, MembershipDto, MeResponse } from '../types.ts';
 import { ConversationMark } from './common.tsx';
+import { openMeetings } from './Collaboration.tsx';
 import { Avatar, CountBadge, cx, IconButton, MenuItem, Popover, PresenceDot, useDialogFocus, useMedia } from './ui.tsx';
 
 const ROW = 'flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm';
@@ -89,7 +92,7 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
   const channels = useApp((s) => s.channels);
   const memberships = useApp((s) => s.memberships);
   const users = useApp((s) => s.users);
-  const online = useApp((s) => s.online);
+  const connected = useApp((s) => s.conn === 'online');
   const activeId = useApp((s) => s.activeChannelId);
   const panel = useApp((s) => s.panel);
   const notificationsUnread = useApp((s) => s.notificationsUnread);
@@ -98,7 +101,34 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
   const onAdmin = useLocation().pathname.startsWith('/admin');
   const [channelMenu, setChannelMenu] = useState<HTMLElement | null>(null);
   const [userMenu, setUserMenu] = useState<HTMLElement | null>(null);
+  const [availabilityBusy, setAvailabilityBusy] = useState(false);
+  const availabilityPending = useRef(false);
   const meId = me?.id ?? 0;
+  const chosenAvailability = me?.availability ?? 'available';
+  const chosenLabel = availabilityLabel(chosenAvailability);
+
+  const chooseAvailability = async (availability: Availability) => {
+    const before = useApp.getState();
+    if (availabilityPending.current || !before.me || before.conn !== 'online' || (before.me.availability ?? 'available') === availability) return;
+    const id = before.me.id;
+    availabilityPending.current = true;
+    setAvailabilityBusy(true);
+    try {
+      await attempt((async () => {
+        // One attempt: do not queue an old choice for automatic retries across a sign-out/sign-in.
+        const result = await api.put<MeResponse>('/api/me/availability', { availability }, { patienceMs: 0 });
+        useApp.setState((current) => {
+          if (current.token !== before.token || current.me?.id !== id) return current;
+          const saved = result.user.availability ?? 'available';
+          // Only merge this field; another settings/profile update may have arrived meanwhile.
+          return { me: { ...current.me, availability: saved }, users: { ...current.users, [id]: { ...(current.users[id] ?? current.me), availability: saved } } };
+        });
+      })(), 'Your availability could not be changed. Please try again.');
+    } finally {
+      availabilityPending.current = false;
+      setAvailabilityBusy(false);
+    }
+  };
 
   const lists = useMemo(() => {
     const all = Object.values(channels);
@@ -142,6 +172,7 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
           <QuickLink icon={<AtSign size={16} />} label="Mentions and replies" active={panel?.kind === 'activity'} count={notificationsUnread} onClick={() => openPanel({ kind: 'activity' })} />
           <QuickLink icon={<Bookmark size={16} />} label="Saved messages" active={panel?.kind === 'saved'} onClick={() => openPanel({ kind: 'saved' })} />
           <QuickLink icon={<CalendarClock size={16} />} label="Scheduled messages" active={panel?.kind === 'scheduled'} plainCount={scheduledPending} onClick={() => openPanel({ kind: 'scheduled' })} />
+          <QuickLink icon={<CalendarClock size={16} />} label="Meetings" active={false} onClick={() => { openMeetings(); onNavigate(); }} />
           {me?.role === 'admin' && (
             <li>
               <Link to="/admin" onClick={onNavigate} aria-current={onAdmin ? 'page' : undefined} className={cx(ROW, onAdmin ? 'bg-side-active font-medium text-white' : IDLE)}>
@@ -215,11 +246,14 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
         >
           <span className="relative inline-flex shrink-0">
             <Avatar user={me ?? undefined} size={34} />
-            <PresenceDot online={online[meId] === true} surface="bg-side" className="absolute -bottom-1 -right-1" />
+            <PresenceDot online={connected} availability={chosenAvailability} decorative surface="bg-side" className="absolute -bottom-1 -right-1" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{me?.name}</span>
             <span className="block truncate text-xs text-side-mute">{me?.title || `@${me?.handle ?? ''}`}</span>
+            <span className="block text-xs text-side-mute" title={`Chosen availability: ${chosenLabel}${connected ? '' : '. You are offline.'}`}>
+              {connected ? chosenLabel : `Offline · Chosen: ${chosenLabel}`}
+            </span>
             {/* The spoken name is what is written on the button, followed by what it opens. */}
             <span className="sr-only">, account menu</span>
           </span>
@@ -238,10 +272,36 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
         </Popover>
       )}
       {userMenu && (
-        <Popover anchor={userMenu} onClose={() => setUserMenu(null)} label="Account" align="start" className="w-64 p-1">
+        <Popover anchor={userMenu} onClose={() => setUserMenu(null)} label="Account" align="start" className="scroll max-h-[calc(100dvh-1rem)] w-64 p-1">
           <MenuItem icon={<Settings size={16} />} onClick={() => openModal({ kind: 'settings', tab: 'profile' })}>
             Profile and settings
           </MenuItem>
+          <p id="account-availability-title" className="px-2.5 pb-1 pt-2 text-xs font-semibold text-fg-mute">
+            Availability
+          </p>
+          <div role="group" aria-labelledby="account-availability-title" aria-busy={availabilityBusy}>
+            {AVAILABILITY_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={chosenAvailability === option.value}
+                disabled={availabilityBusy || !connected}
+                onClick={() => void chooseAvailability(option.value)}
+                className={cx('flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm disabled:cursor-not-allowed', chosenAvailability === option.value ? 'bg-accent-soft font-semibold text-accent-text' : 'hover:bg-mute')}
+              >
+                <PresenceDot online availability={option.value} decorative />
+                <span className="min-w-0 flex-1">{option.label}</span>
+                {chosenAvailability === option.value && (
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs" aria-hidden="true">
+                    <Check size={14} /> Selected
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          <p role="status" className="px-2.5 py-1 text-xs text-fg-mute">
+            {availabilityBusy ? 'Saving availability…' : !connected ? 'Reconnect to change your availability.' : 'Your choice is saved. Offline is shown when disconnected.'}
+          </p>
           <p id="account-theme-title" className="px-2.5 pb-1 pt-2 text-xs font-semibold text-fg-mute">
             Theme
           </p>

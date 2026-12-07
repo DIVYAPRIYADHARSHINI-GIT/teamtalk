@@ -1,0 +1,67 @@
+{
+  "scope": "Frontend calling controller regression baseline, before any implementation edits in this task",
+  "localRunDate": "2026-12-07",
+  "timeZone": "Asia/Calcutta",
+  "workingDirectory": "frontend",
+  "command": "npm test -- tests/calling.test.ts --reporter=verbose",
+  "exitCode": 1,
+  "testFiles": 1,
+  "tests": { "total": 38, "passed": 10, "failed": 28 },
+  "initialTypecheck": { "command": "npm run typecheck", "exitCode": 0 },
+  "failureGroups": [
+    { "group": "Attempt cancellation and ownership", "failed": 8, "observations": [
+      "Late create after unmount was not ended using the originating session.",
+      "A socket update resurrected a cancelled pending create.",
+      "An outbound capture request continued after a different incoming call arrived.",
+      "A losing tab still posted acceptance after another tab won during capture.",
+      "A losing tab retained captured media until its accept HTTP response settled.",
+      "An unrelated old terminal event cleared a newer attempt's preparing flag.",
+      "A live snapshot revived a locally cancelled call after unconfirmed hang-up.",
+      "A stale failed-create recovery query ended a newer call."
+    ] },
+    { "group": "Session teardown, page exit and shared-tab signout", "failed": 6, "observations": [
+      "Forced signout did not synchronously release capture without React cleanup.",
+      "Explicit logout waited for HTTP before local session/media cleanup.",
+      "An old logout completion cleared a newer sign-in.",
+      "Receiving shared-token removal did not synchronously release capture.",
+      "Receiving shared-token replacement did not synchronously release capture.",
+      "Pagehide cancelled capture but left preparing set."
+    ] },
+    { "group": "Stale HTTP and native continuations", "failed": 7, "observations": [
+      "An older null current-call response cleared a newly-created call.",
+      "An earlier session's pending hang-up blocked cleanup of a new call.",
+      "An old hang-up failure erased a newer call in the same session.",
+      "A connected acknowledgment changed state after its peer was retired.",
+      "Queued ICE was sent after local cancellation.",
+      "A late native answer still set a local description after teardown.",
+      "An old remote-description continuation drained the newer peer's ICE queue."
+    ] },
+    { "group": "Capture loss and fresh connection config", "failed": 7, "observations": [
+      "Local audio capture ending did not terminate the call.",
+      "Local video capture ending did not terminate the call.",
+      "Devicechange exposing an ended capture track did not terminate the call.",
+      "A new peer reused login-time ICE configuration.",
+      "Peer construction did not wait for cancellable fresh configuration.",
+      "Unavailable configuration refresh did not prevent stale configuration use.",
+      "Disabled configuration refresh did not prevent stale configuration use."
+    ] }
+  ],
+  "passingControls": [
+    "No capture merely from an invitation/session setup.",
+    "Native connection event gates media-connected state; offer traverses the signaling boundary.",
+    "Audio-only answer requests no camera and adds a recvonly video transceiver.",
+    "Mute/camera-off and unrelated devicechange are not capture loss.",
+    "Shared token is unchanged; document media UUID is not persisted.",
+    "Cancel during getUserMedia stops the late stream without posting create.",
+    "Explicit controller unmount releases media and ignores saved native callbacks.",
+    "A newer same-call socket update survives an older create response.",
+    "A cancelled old capture cannot replace a new session's local stream.",
+    "Saved closed-peer callbacks do not control a later peer."
+  ],
+  "limits": [
+    "Node Vitest with deterministic deferred promises, fake timers and mocked browser/HTTP boundaries; not browser-native integration evidence.",
+    "No real credentials, tokens, SDP, ICE candidates, user identifiers, device labels, media or relay secrets are included in this summary.",
+    "No backend, root, build, browser/E2E, deployment, provider or physical-device tests were run.",
+    "This baseline is not security certification or evidence of physical microphone/camera, NAT traversal, TURN relay or long-duration call reliability."
+  ]
+}

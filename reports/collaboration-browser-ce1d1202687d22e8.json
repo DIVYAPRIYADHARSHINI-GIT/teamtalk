@@ -1,0 +1,289 @@
+{
+  "run": "ce1d1202687d22e8",
+  "mode": "collaboration-local-synthetic-direct",
+  "success": false,
+  "classification": "pending_investigation",
+  "elapsedSeconds": 19,
+  "plannedJourneyChecks": 42,
+  "journeyChecksRun": 17,
+  "notRunJourneyChecks": 25,
+  "passed": 17,
+  "failed": 1,
+  "checks": [
+    {
+      "name": "01 isolated paths, free ports and local production build",
+      "pass": true
+    },
+    {
+      "name": "02 fresh PostgreSQL and demo API with all ICE servers and email disabled",
+      "pass": true
+    },
+    {
+      "name": "03 two independent headless Chrome processes with only synthetic devices",
+      "pass": true
+    },
+    {
+      "name": "04 sign-in password defaults masked with explicit label and 44px non-submit eye",
+      "pass": true
+    },
+    {
+      "name": "05 sign-in eye changes masked/text/masked without submission, value loss or session",
+      "pass": true
+    },
+    {
+      "name": "06 ordinary signup eye works without creating a user or sending mail",
+      "pass": true
+    },
+    {
+      "name": "07 both demo actors sign in through the real form and receive authenticated WS ready",
+      "pass": true
+    },
+    {
+      "name": "08 real one-to-one DM and authenticated call configuration have no STUN or TURN",
+      "pass": true
+    },
+    {
+      "name": "09 default Available remains Online green and account menu has exactly four choices",
+      "pass": true
+    },
+    {
+      "name": "10 Away persists through PUT and reaches the other DM header over live WS",
+      "pass": true
+    },
+    {
+      "name": "11 Do not disturb updates live and disables both caller actions",
+      "pass": true
+    },
+    {
+      "name": "12 In a meeting updates live and disables both caller actions",
+      "pass": true
+    },
+    {
+      "name": "13 Available restores call eligibility without refreshing either document",
+      "pass": true
+    },
+    {
+      "name": "14 genuine Arjun network disconnect makes self and peer Offline red, not Available",
+      "pass": true
+    },
+    {
+      "name": "15 reconnect obtains a new WS ready and truthful Online status",
+      "pass": true
+    },
+    {
+      "name": "16 voice invite rings without callee capture or auto-accept",
+      "pass": true
+    },
+    {
+      "name": "17 explicit voice acceptance connects native RTP audio in both directions",
+      "pass": false,
+      "code": "AXE_AUDIT_FAILED",
+      "classification": "pending_investigation"
+    },
+    {
+      "name": "43 browsers, API, static server and private PostgreSQL shut down",
+      "pass": true
+    }
+  ],
+  "failure": {
+    "check": "17 explicit voice acceptance connects native RTP audio in both directions",
+    "code": "AXE_AUDIT_FAILED",
+    "name": "HarnessFailure",
+    "classification": "pending_investigation"
+  },
+  "issues": [],
+  "counts": {
+    "nodeNetworkBlocked": 0,
+    "serverInfo": 0,
+    "serverWarnings": 2,
+    "serverErrors": 0,
+    "expectedTransport": 0
+  },
+  "actors": [
+    {
+      "actor": "maya",
+      "counts": {
+        "requests": 58,
+        "responses": 58,
+        "login": 1,
+        "signup": 0,
+        "availability": 4,
+        "callCreate": 1,
+        "calendar": 0,
+        "runtime": 0,
+        "console": 0,
+        "requestFailures": 0,
+        "httpFailures": 0,
+        "outside": 0,
+        "wsErrors": 0
+      },
+      "receivedEventCounts": {
+        "ready": 1,
+        "presence": 4,
+        "userUpdated": 4,
+        "meetingUpdated": 0,
+        "callUpdated": 4,
+        "closed": 0
+      },
+      "completedDownloads": 0
+    },
+    {
+      "actor": "arjun",
+      "counts": {
+        "requests": 45,
+        "responses": 45,
+        "login": 1,
+        "signup": 0,
+        "availability": 0,
+        "callCreate": 0,
+        "calendar": 0,
+        "runtime": 0,
+        "console": 0,
+        "requestFailures": 0,
+        "httpFailures": 0,
+        "outside": 0,
+        "wsErrors": 0
+      },
+      "receivedEventCounts": {
+        "ready": 2,
+        "presence": 2,
+        "userUpdated": 4,
+        "meetingUpdated": 0,
+        "callUpdated": 4,
+        "closed": 1
+      },
+      "completedDownloads": 0
+    }
+  ],
+  "media": [
+    {
+      "label": "direct-voice",
+      "kind": "voice",
+      "serverActiveBoth": true,
+      "nativeConnectedBoth": true,
+      "syntheticDevices": true,
+      "iceServers": 0,
+      "participants": [
+        {
+          "actor": "maya",
+          "audio": {
+            "rxPackets": 11,
+            "rxBytes": 412,
+            "txPackets": 10,
+            "txBytes": 522
+          }
+        },
+        {
+          "actor": "arjun",
+          "audio": {
+            "rxPackets": 10,
+            "rxBytes": 522,
+            "txPackets": 11,
+            "txBytes": 412
+          }
+        }
+      ]
+    }
+  ],
+  "accessibility": [
+    {
+      "actor": "maya",
+      "label": "voice-ringing-light",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0
+    },
+    {
+      "actor": "arjun",
+      "label": "voice-incoming-dark",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0
+    },
+    {
+      "actor": "maya",
+      "label": "voice-active-light",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 1,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0
+    }
+  ],
+  "captures": [
+    {
+      "actor": "maya",
+      "file": "peer-offline-red-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "arjun",
+      "file": "self-offline-red-arjun.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "voice-ringing-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "arjun",
+      "file": "voice-incoming-dark-arjun.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "failure-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "arjun",
+      "file": "failure-arjun.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    }
+  ],
+  "cleanup": {
+    "browsersStarted": 2,
+    "browsersClosed": 2,
+    "forcedBrowsers": 0,
+    "childrenStopped": true,
+    "api": "stopped",
+    "staticServer": "stopped",
+    "postgres": "stopped",
+    "portsReleased": true,
+    "complete": true,
+    "pendingLaunches": 0
+  },
+  "screenshots": "reports/screenshots/collaboration/ce1d1202687d22e8/",
+  "retainedPrivateRun": ".tmp/collaboration-ce1d1202687d22e8/",
+  "realEmailsSent": 0,
+  "emailProvider": "disabled",
+  "newUsersRequested": 0,
+  "limitations": [
+    "Synthetic Chrome devices and direct single-machine media only; not physical camera/microphone or NAT/TURN certification.",
+    "Phone checks use responsive viewport widths, not a physical mobile browser.",
+    "Two independent actor processes; this browser harness does not exercise competing-tab first-accept-wins, inactive-account access or audio-only acceptance.",
+    "Meeting start-through-Join and explicit recipient Accept are exercised; matching-existing-invite Join is not claimed.",
+    "The private fixture list checks organizer controls and recipient updates, not isolation from a third unrelated participant.",
+    "Any failed check is pending investigation, not an automatic application-bug diagnosis."
+  ]
+}

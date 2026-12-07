@@ -15,6 +15,7 @@ export type UserRow = {
   is_active: boolean;
   is_demo: boolean;
   email_verified_at: Date | null;
+  availability: import('../../shared/api-types.ts').Availability;
   notify_mode: NotifyMode;
   dnd_enabled: boolean;
   dnd_start: number;

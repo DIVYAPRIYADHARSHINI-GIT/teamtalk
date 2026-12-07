@@ -9,12 +9,15 @@ import { spawnSync } from 'node:child_process';
 import EmbeddedPostgres from 'embedded-postgres';
 import puppeteer from 'puppeteer-core';
 import { root, CHROME, stamp, fill, click, clickLike, sees, until, inWorkspace, live, openConversation, send, messageCount, attach, uploadsDone, makePng } from './lib.mjs';
+import { waitForAppConnectionsToClose } from './fixture-db.mjs';
 
+const frontendMode = process.env.TEAMTALK_E2E_REACT_MODE === 'development' ? 'development' : 'production';
 process.env.NODE_ENV = 'test';
 const { loadConfig } = await import('../backend/src/config.ts');
 const { start } = await import('../backend/src/app.ts');
-const { db } = await import('../backend/src/db.ts');
+const { db, closeDb } = await import('../backend/src/db.ts');
 const { setVerificationTestSender } = await import('../backend/src/services/verification-mail.ts');
+const originalUmask = process.umask(0o077);
 const id = stamp();
 const dir = path.join(root, '.tmp', `employee-e2e-${id}`);
 const shots = path.join(root, 'reports', 'screenshots', 'employee', id);
@@ -30,7 +33,9 @@ const pages = [];
 const browsers = [];
 let running;
 let web;
-let stopping = false;
+let stopping;
+const cleanup = {}, cleanupErrors = [];
+let poolDrain = null;
 let expectedHttp = false;
 let current = 'setup';
 let apiReady = false;
@@ -139,26 +144,34 @@ async function audit(p, label) {
   await check(`Accessibility: ${label} has no axe violations`, violations.length === 0);
 }
 async function stop() {
-  if (stopping) return;
-  stopping = true;
-  for (const b of browsers) await b.close().catch(() => undefined);
-  await running?.close().catch(() => undefined);
-  if (web) await new Promise((resolve) => web.close(resolve));
-  await testPg.stop().catch(() => undefined);
-  setVerificationTestSender(null);
+  stopping ??= (async () => {
+    const stage = async (name, action) => {
+      try { await action(); cleanup[name] = 'stopped'; }
+      catch { cleanup[name] = 'failed'; cleanupErrors.push(name); }
+    };
+    await stage('browsers', async () => { for (const b of browsers) await b.close(); });
+    await stage('api', async () => { if (running) await running.close(); else await closeDb(); });
+    if (cleanup.api === 'failed') await closeDb().catch(() => undefined);
+    await stage('databaseConnections', async () => { if (running) poolDrain = await waitForAppConnectionsToClose(testPg, 'employee_browser'); });
+    await stage('web', async () => { if (web?.listening) await new Promise((resolve, reject) => { web.close((error) => error ? reject(error) : resolve()); web.closeAllConnections(); }); });
+    await stage('postgres', () => testPg.stop());
+    setVerificationTestSender(null);
+  })();
+  return stopping;
 }
 const watchdog = setTimeout(() => { console.log('FAIL bounded employee-browser test time limit'); void stop().then(() => process.exit(1)); }, 8 * 60_000);
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { void stop().then(() => process.exit(130)); });
 let passed = false;
 try {
   const dist = path.join(dir, 'web');
-  const built = spawnSync(process.execPath, [path.join(root, 'frontend/node_modules/vite/bin/vite.js'), 'build', '--outDir', dist], { cwd: path.join(root, 'frontend'), env: { ...process.env, VITE_API_URL: API, VITE_WS_URL: `${API.replace('http:', 'ws:')}/ws` }, encoding: 'utf8' });
-  await check('Production frontend builds for the isolated employee API', built.status === 0);
+  const built = spawnSync(process.execPath, [path.join(root, 'frontend/node_modules/vite/bin/vite.js'), 'build', '--outDir', dist], { cwd: path.join(root, 'frontend'), env: { ...process.env, NODE_ENV: frontendMode, VITE_API_URL: API, VITE_WS_URL: `${API.replace('http:', 'ws:')}/ws` }, encoding: 'utf8' });
+  if (built.status !== 0) fs.writeFileSync(path.join(dir, 'build-diagnostics.txt'), `${built.stdout ?? ''}\n${built.stderr ?? ''}`, { flag: 'wx', mode: 0o600 });
+  await check(`${frontendMode === 'production' ? 'Production' : 'Development StrictMode'} frontend builds for the isolated employee API`, built.status === 0);
   await testPg.initialise();
   await testPg.start();
   await testPg.createDatabase('employee_browser');
   setVerificationTestSender(async (mail) => { mailbox.push({ ...mail }); });
-  const config = loadConfig({ NODE_ENV: 'test', PORT: '4316', DATABASE_URL: `postgresql://teamtalk:${pgPassword}@127.0.0.1:54346/employee_browser`, JWT_SECRET: randomBytes(32).toString('hex'), CORS_ORIGIN: WEB, EMPLOYEE_AUTH: 'true', ALLOWED_EMAIL_DOMAINS: 'company.test', INITIAL_ADMIN_EMAIL: 'owner@company.test', PUBLIC_APP_URL: WEB, EMAIL_PROVIDER: 'test', ALLOW_SIGNUP: 'true', DEMO_MODE: 'true', SEED_DEMO: 'true', FAST_PASSWORD_HASH: 'true', RATE_LIMITS: 'false', LINK_PREVIEWS: 'false', LOG_REQUESTS: 'false', WORKSPACE_NAME: 'Employee Test Workspace' });
+  const config = loadConfig({ NODE_ENV: 'test', PORT: '4316', DATABASE_URL: `postgresql://teamtalk:${pgPassword}@127.0.0.1:54346/employee_browser`, JWT_SECRET: randomBytes(32).toString('hex'), CORS_ORIGIN: WEB, EMPLOYEE_AUTH: 'true', EMAIL_VERIFICATION_METHOD: 'link', ALLOWED_EMAIL_DOMAINS: 'company.test', INITIAL_ADMIN_EMAIL: 'owner@company.test', PUBLIC_APP_URL: WEB, EMAIL_PROVIDER: 'test', ALLOW_SIGNUP: 'true', DEMO_MODE: 'true', SEED_DEMO: 'true', FAST_PASSWORD_HASH: 'true', RATE_LIMITS: 'false', LINK_PREVIEWS: 'false', LOG_REQUESTS: 'false', WORKSPACE_NAME: 'Employee Test Workspace' });
   running = await start(config, () => undefined);
   apiReady = true;
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
@@ -226,9 +239,10 @@ try {
   await check('Verified employee can upload a file', await uploadsDone(a, 1));
   await send(a, `Verified attachment ${id}`);
   await check('The other verified employee sees the uploaded image', await until(b, () => [...document.querySelectorAll('main [data-mid] img')].some((img) => img.alt === 'verified-upload.png' && img.complete && img.naturalWidth > 0), 8000));
-  await check('Employee messages remain once after a reload', await messageCount(a, second) === 1);
   await a.reload({ waitUntil: 'domcontentloaded' });
   await check('Verified session survives reload', await inWorkspace(a) && await live(a));
+  await openConversation(a, 'general');
+  await check('Employee messages remain once after a reload', await until(a, (texts) => texts.every((text) => [...document.querySelectorAll('main [data-mid]')].filter((node) => node.textContent.includes(text)).length === 1), 8000, [first, second, `Verified attachment ${id}`]) && await messageCount(a, second) === 1);
   await capture('verified-workspace');
   const recovery = await newPage('recovery');
   await recovery.goto(`${WEB}/verify-email#token=invalid`, { waitUntil: 'domcontentloaded' });
@@ -269,8 +283,12 @@ try {
 } finally {
   clearTimeout(watchdog);
   await stop();
-  const result = { runId: id, mode: 'employee-auth-local', passed: checks.filter((c) => c.pass).length, failed: checks.filter((c) => !c.pass).length, success: passed, apiStarted: apiReady, checks, issues, realEmailsSent: 0, mailTransport: 'in-process test only', screenshots: `reports/screenshots/employee/${id}/`, appMode: 'employee', dataRetainedUnderIgnoredTmp: true };
-  fs.writeFileSync(path.join(root, 'reports', `employee-browser-${id}.json`), `${JSON.stringify(result, null, 2)}\n`);
-  console.log(`Employee browser result: ${result.passed} of ${checks.length}; real emails sent: 0; local API/Postgres/browsers stopped.`);
+  const cleaned = Object.values(cleanup).every((state) => state === 'stopped') && cleanupErrors.length === 0;
+  checks.push({ name: 'Browsers, API connections, web server and private PostgreSQL shut down', pass: cleaned });
+  passed &&= cleaned;
+  const result = { runId: id, mode: 'employee-auth-local', frontendMode, passed: checks.filter((c) => c.pass).length, failed: checks.filter((c) => !c.pass).length, success: passed, apiStarted: apiReady, checks, issues, cleanup, cleanupErrors, poolDrain, realEmailsSent: 0, mailTransport: 'in-process test only', screenshots: `reports/screenshots/employee/${id}/`, appMode: 'employee', dataRetainedUnderIgnoredTmp: true };
+  fs.writeFileSync(path.join(root, 'reports', `employee-browser-${id}.json`), `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+  console.log(`Employee browser result: ${result.passed} of ${checks.length}; frontend ${frontendMode}; real emails sent: 0; cleanup ${cleaned ? 'complete' : 'incomplete'}.`);
+  process.umask(originalUmask);
 }
 process.exitCode = passed ? 0 : 1;

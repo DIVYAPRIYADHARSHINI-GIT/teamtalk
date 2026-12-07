@@ -6,6 +6,7 @@ import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 're
 import { AdminPage } from './components/AdminPage.tsx';
 import { AuthPage } from './components/AuthPage.tsx';
 import { ChannelView } from './components/ChannelView.tsx';
+import { CollaborationHost } from './components/Collaboration.tsx';
 import { ConfirmDialog, ModalHost } from './components/modals.tsx';
 import { SidePanel } from './components/panels.tsx';
 import { Sidebar } from './components/Sidebar.tsx';
@@ -425,6 +426,7 @@ function SessionApp() {
   return (
     <>
       {phase === 'boot' || phase === 'loading' ? <Loading /> : phase === 'failed' ? <Failed /> : phase === 'signedOut' ? <AuthPage /> : <Workspace />}
+      <CollaborationHost />
       <ModalHost />
       <ConfirmDialog />
       <Toasts />

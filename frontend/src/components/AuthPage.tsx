@@ -1,12 +1,16 @@
 // The sign-in and sign-up page. In demo mode it also offers the demo logins.
 import { ChartBar, Megaphone, MessagesSquare, Paperclip, Search } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, errorMessage } from '../lib/api.ts';
 import { API_CONFIGURED } from '../lib/config.ts';
-import { signIn, signUp, useApp } from '../store/store.ts';
+import { companyEmailHint, companyEmailProblem } from '../lib/company-email.ts';
+import { acceptablePassword, PASSWORD_RULE } from '../lib/password-policy.ts';
+import { signIn, signOut, signUp, useApp } from '../store/store.ts';
 import type { DemoLoginDto, EmailVerificationResponse, PublicConfigResponse } from '../types.ts';
+import { OtpVerificationForm } from './OtpVerificationForm.tsx';
+import { PasswordField } from './PasswordField.tsx';
 import { Button, cx, Field, Notice, Spinner, useFieldErrors } from './ui.tsx';
-import { companyEmailHint, companyEmailProblem, VerificationLinkForm } from './VerifyEmailPage.tsx';
+import { VerificationLinkForm } from './VerifyEmailPage.tsx';
 
 const FEATURES = [
   { icon: MessagesSquare, text: 'Channels, direct messages and threads, delivered instantly' },
@@ -28,17 +32,26 @@ export function AuthPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields, forget] = useFieldErrors();
-  const [verification, setVerification] = useState<{ email: string; message?: string } | null>(null);
+  const [verification, setVerification] = useState<{ email: string; message?: string; method: 'otp' | 'link' | null } | null>(null);
+  const configRevision = useRef(0);
   const workspace = config?.workspace;
   const employeeAuth = workspace?.employeeAuth;
   const employeeRegistration = mode === 'up' && Boolean(employeeAuth);
+  const otpVerification = verification ? verification.method === 'otp' : employeeAuth?.verificationMethod === 'otp';
 
   const loadConfig = () => {
+    const revision = ++configRevision.current;
     setConfigFailed(false);
-    api.get<PublicConfigResponse>('/api/config', undefined, { anonymous: true }).then(setConfig, () => setConfigFailed(true));
+    api.get<PublicConfigResponse>('/api/config', undefined, { anonymous: true }).then((next) => {
+      if (revision !== configRevision.current) return;
+      setConfig(next);
+      // Unknown settings must not be mistaken for legacy link mode. A fresh response resolves it.
+      setVerification((previous) => previous?.method === null ? { ...previous, method: next.workspace.employeeAuth?.verificationMethod ?? 'link' } : previous);
+    }, () => { if (revision === configRevision.current) setConfigFailed(true); });
   };
   useEffect(() => {
     if (API_CONFIGURED) loadConfig();
+    return () => { configRevision.current += 1; };
   }, []);
 
   const run = async (key: string, action: () => Promise<void | EmailVerificationResponse | null>, verificationEmail = email.trim()) => {
@@ -49,14 +62,15 @@ export function AuthPage() {
     try {
       const response = await action();
       if (response?.verificationRequired) {
-        setVerification({ email: verificationEmail, message: response.message });
+        setVerification({ email: verificationEmail, message: response.message, method: response.method ?? 'link' });
         setPassword('');
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 403 && err.code === 'email_verification_required') {
-        // No mail was requested by this login attempt, so do not claim a new link was sent.
-        setVerification({ email: verificationEmail });
+        // No mail was requested by this login attempt, so do not claim a new email was sent.
+        setVerification({ email: verificationEmail, method: null });
         setPassword('');
+        loadConfig(); // The login may follow failed or stale settings; never guess the mail method.
         return;
       }
       if (employeeAuth && mode === 'in' && err instanceof ApiError && err.status === 401) {
@@ -83,7 +97,7 @@ export function AuthPage() {
     if (emailProblem) problems.email = emailProblem;
     if (!employeeRegistration) {
       if (!password) problems.password = 'Enter your password.';
-      else if (mode === 'up' && (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password))) problems.password = 'Use at least 8 characters, with a letter and a number.';
+      else if (mode === 'up' && !acceptablePassword(password)) problems.password = PASSWORD_RULE;
     }
     if (Object.keys(problems).length > 0) {
       setFields(problems);
@@ -105,6 +119,14 @@ export function AuthPage() {
 
   const allowSignup = workspace?.allowSignup !== false;
   const fieldProblem = Boolean(fields.name || fields.email || (!employeeRegistration && fields.password));
+  const continueFromOtp = async () => {
+    if (busy !== null) return;
+    setBusy('signin');
+    try {
+      await signOut();
+      setMode('in'); setVerification(null); setPassword(''); setError(null); setFields({});
+    } finally { setBusy(null); }
+  };
 
   return (
     <div className="scroll flex h-full flex-col bg-soft md:flex-row">
@@ -138,7 +160,7 @@ export function AuthPage() {
           ) : (
             <div className="rounded-2xl border border-line bg-bg p-6 shadow-sm">
               <h1 className="text-xl font-bold">{verification ? 'Check your email' : mode === 'in' ? `Sign in${workspace ? ` to ${workspace.name}` : ''}` : 'Create your account'}</h1>
-              {!verification && mode === 'up' && <p className="mt-1 text-sm text-fg-soft">{employeeAuth ? 'Register with your company email. You will choose your password through the verification link; no chat access is available before your email is verified.' : <>You will join {workspace?.name ?? 'the workspace'} as a member, in its default channels.</>}</p>}
+              {!verification && mode === 'up' && <p className="mt-1 text-sm text-fg-soft">{employeeAuth ? otpVerification ? 'Register with your company email. Enter the six-digit code from your inbox, then choose your password. No chat access is available before verification and sign-in.' : 'Register with your company email. You will choose your password through the verification link; no chat access is available before your email is verified.' : <>You will join {workspace?.name ?? 'the workspace'} as a member, in its default channels.</>}</p>}
               {!verification && mode === 'in' && employeeAuth && <p className="mt-1 text-sm text-fg-soft">Sign in with your verified company email. New employees register and verify their own mailbox.</p>}
 
               {notice && (
@@ -150,7 +172,7 @@ export function AuthPage() {
                 <Notice tone="warn" className="mt-4">
                   <span role="status" className="flex items-start gap-2">
                     <Spinner size={16} className="mt-0.5" />
-                    <span>Waking up the server. On free hosting this can take up to a minute; this page keeps trying by itself.</span>
+                    <span>{verification || employeeRegistration ? 'Contacting the server. On free hosting this can take up to a minute. Verification requests are not retried automatically.' : 'Waking up the server. On free hosting this can take up to a minute; this page keeps trying by itself.'}</span>
                   </span>
                 </Notice>
               )}
@@ -170,13 +192,30 @@ export function AuthPage() {
                 </Notice>
               )}
 
-              {verification ? (
+              {verification?.method === null ? (
+                <>
+                  {!configFailed && <p role="status" className="mt-4 text-sm text-fg-soft">Loading verification settings…</p>}
+                  <Button variant="ghost" className="mt-4 w-full" onClick={() => void continueFromOtp()}>Back to sign in</Button>
+                </>
+              ) : verification && otpVerification ? (
+                <OtpVerificationForm
+                  initialEmail={verification.email}
+                  initialMessage={verification.message}
+                  initialCooldown={verification.message !== undefined}
+                  allowedDomains={employeeAuth?.allowedDomains}
+                  signingOut={busy === 'signin'}
+                  onSignIn={() => void continueFromOtp()}
+                  onMethodChanged={(email, response) => setVerification({ email, message: response.message, method: response.method ?? 'link' })}
+                />
+              ) : verification ? (
                 <VerificationLinkForm
                   initialEmail={verification.email}
                   initialMessage={verification.message}
                   initialCooldown={verification.message !== undefined}
                   allowedDomains={employeeAuth?.allowedDomains}
-                  onSignIn={() => switchMode('in')}
+                  onSignIn={() => void continueFromOtp()}
+                  signingOut={busy === 'signin'}
+                  onMethodChanged={(email, response) => setVerification({ email, message: response.message, method: response.method ?? 'link' })}
                 />
               ) : (
                 <>
@@ -190,20 +229,19 @@ export function AuthPage() {
                       <input type="email" className="field" value={email} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(fields.email)} onChange={(event) => { setEmail(event.target.value); forget('email'); }} />
                     </Field>
                     {!employeeRegistration && (
-                      <Field label="Password" error={fields.password} hint={mode === 'up' ? 'At least 8 characters, with a letter and a number.' : undefined}>
-                        <input
-                          type="password"
-                          className="field"
-                          value={password}
-                          maxLength={128}
-                          autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-                          aria-invalid={Boolean(fields.password)}
-                          onChange={(event) => { setPassword(event.target.value); forget('password'); }}
-                        />
-                      </Field>
+                      <PasswordField
+                        label="Password"
+                        error={fields.password}
+                        hint={mode === 'up' ? PASSWORD_RULE : undefined}
+                        value={password}
+                        maxLength={128}
+                        autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                        aria-invalid={Boolean(fields.password)}
+                        onChange={(event) => { setPassword(event.target.value); forget('password'); }}
+                      />
                     )}
                     <Button variant="primary" type="submit" busy={busy === 'form'} disabled={busy !== null} className="w-full">
-                      {mode === 'in' ? 'Sign in' : employeeAuth ? 'Send verification email' : 'Create account'}
+                      {mode === 'in' ? 'Sign in' : employeeAuth ? otpVerification ? 'Send verification code' : 'Send verification email' : 'Create account'}
                     </Button>
                   </form>
 

@@ -1,0 +1,106 @@
+{
+  "scope": "Local throwaway PostgreSQL only; upload-cleanup preservation safeguard",
+  "before_guard": {
+    "command_from_backend": "npm test -- tests/upload-preservation.test.ts",
+    "total_tests": 8,
+    "passed": 1,
+    "failed": 7,
+    "missing_config_failures": 5,
+    "new_preservation_requirement_failures": 2,
+    "omitted_and_explicit_false_each": {
+      "files_before": 6,
+      "file_delete_statements": 1,
+      "old_unattached_files_removed": 2,
+      "files_retained": 4,
+      "account_message_membership_digests_unchanged": true,
+      "session_preview_housekeeping_passed": true
+    },
+    "qualification": "The old unconditional cleanup matched its original policy but was incompatible with the newly approved preserve-all-uploads requirement. These failures do not classify the original policy as an unqualified app bug."
+  },
+  "after_guard": {
+    "command_from_backend": "npm test -- tests/upload-preservation.test.ts tests/unit.test.ts tests/deployment.test.ts",
+    "total_tests": 45,
+    "passed": 45,
+    "failed": 0,
+    "test_files_passed": 3,
+    "tests_by_file": {
+      "upload-preservation.test.ts": 8,
+      "unit.test.ts": 31,
+      "deployment.test.ts": 6
+    },
+    "backend_typecheck": {
+      "command_from_backend": "npm run typecheck",
+      "exit_code": 0
+    },
+    "configuration": {
+      "default_false_in_development_test_production": true,
+      "explicit_false_in_development_test_production": true,
+      "blank_false_like_unrecognised_values_fail_closed": true,
+      "existing_true_1_yes_on_convention_retained": true
+    },
+    "omitted_and_explicit_false_each": {
+      "files_before": 6,
+      "files_after_cleanup": 6,
+      "files_after_app_restart_and_second_cleanup": 6,
+      "file_delete_statements_across_both_cleanups": 0,
+      "aged_unattached_files_retained": 2,
+      "recent_unattached_files_retained": 2,
+      "old_attached_files_retained": 2,
+      "all_file_column_data_thumbnail_digests_unchanged": true
+    },
+    "explicit_true": {
+      "files_before": 6,
+      "old_unattached_files_removed": 2,
+      "recent_unattached_files_retained": 2,
+      "old_attached_files_retained": 2,
+      "files_after_app_restart_and_second_cleanup": 4,
+      "additional_files_removed_on_second_cleanup": 0,
+      "file_delete_statements_across_both_cleanups": 2,
+      "retained_file_column_data_thumbnail_digests_unchanged": true
+    },
+    "every_scenario": {
+      "account_rows_retained": 4,
+      "channel_rows_retained": 3,
+      "membership_rows_retained": 4,
+      "message_rows_retained": 2,
+      "all_content_row_digests_unchanged": true,
+      "session_rows_before": 5,
+      "old_expired_or_revoked_sessions_removed": 2,
+      "remaining_session_rows_and_digests_preserved": 3,
+      "preview_rows_before": 2,
+      "stale_previews_removed": 1,
+      "remaining_preview_rows_and_digests_preserved": 1
+    }
+  },
+  "verified_file_sha256": {
+    "backend/src/config.ts": "738cde26837761398d53f3f1904eecae6f4fbe0099e91245173cbef97ad11176",
+    "backend/src/services/cleanup.ts": "ff8506a3f80019f9519703fae8b135532f7c0217878b2c7ec30c8e3cac64dd9b",
+    "backend/.env.example": "1e05a91f8fb4eb15ecc0341787cdf85b86d333a0427eb781a4b3a6a6c41de9e6",
+    "backend/tests/upload-preservation.test.ts": "dbbd63e516f1fea31a46418b83400b5918e14d7a7848ae937eadd5704504a134"
+  },
+  "method_and_boundaries": {
+    "new_dedicated_database_in_existing_global_setup": true,
+    "actual_cluster_directory_verified_before_database_creation": true,
+    "separate_schema_per_scenario": true,
+    "sql_deletes_observed_by_real_statement_trigger_not_mocks": true,
+    "app_restart": "Real app close/start in the same test process, config reload and new database pool; cleanup is invoked directly instead of waiting for timers.",
+    "employee_auth_enabled_for_fixtures": false,
+    "email_provider_enabled_for_fixtures": false,
+    "demo_reseed_enabled_for_fixtures": false,
+    "global_setup_or_helpers_edited": false,
+    "migrations_auth_calls_frontend_routes_edited": false,
+    "live_database_provider_browser_access": false,
+    "reset_demo_called": false,
+    "deletion_outside_existing_isolated_fixture_lifecycle": false,
+    "dependencies_installed": false,
+    "committed_pushed_or_deployed": false,
+    "full_acceptance_pipelines_rerun": false,
+    "prior_full_acceptance_is_historical_for_pre_guard_source": true
+  },
+  "caveats": [
+    "Preserving unattached uploads can grow storage and reach the unchanged storage cap.",
+    "User-initiated deletion routes and their existing cascades are unchanged.",
+    "This is not a backup or a guarantee against provider data loss.",
+    "Fresh full acceptance and publication remain parent-owned; this evidence covers focused backend checks only."
+  ]
+}

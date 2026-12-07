@@ -249,7 +249,7 @@ formatting warning, not an application failure or an unreviewed source change.
   The final report distinguishes observed operation from account-tier information not inspected by the
   agent. No connection string, password, token, payment detail or private profile is published.
 
-## Employee email-access request — 4 Dec 2026, afternoon
+## Historical employee access checkpoint — runner labels 4 Dec 2026, afternoon
 
 - The owner requested individual employee email login instead of shared demo access, selected
   company-domain registration, confirmed `softage.ai`, and confirmed the initial administrator's real
@@ -264,14 +264,14 @@ formatting warning, not an application failure or an unreviewed source change.
 - Added the frontend registration/check-email/verification flow and kept the legacy local test mode.
   The browser suite found/fixed AUTH-BUG-01 (same-tab secret fragment handling). A later access review
   added/fixed AUTH-BUG-02 (scheduled-message verification at delivery time). Both have retained evidence.
-- The new backend integration suite covers existing-data migration, token/session boundaries,
+- The backend integration suite at this checkpoint covers current-schema mode-transition preservation, token/session boundaries,
   concurrency, owner-role assignment, delivery failures and quotas. Existing test assertions remain.
   The new employee browser suite exercises real local UI/API/Postgres and no external mailbox.
 - The original deployed application has not been switched into employee mode. Real sender/domain
   verification, private Render environment configuration, administrator verification and live
   employee acceptance must precede any claim of successful activation. Setup is in EMPLOYEE_ACCESS.md.
 
-- Final authentication verification: typecheck/build passed; backend186/186 (95 employee cases),
+- Verification at that checkpoint (not final acceptance): typecheck/build passed; backend186/186 (95 employee cases),
   frontend50/50, tools5/5, existing browser255/255 (`20261204-145124`, 14:55:00 IST), employee
   browser53/53 (`20261204-145500`). Both denial and permitted scheduled-delivery cases pass.
   The new browser run explicitly asserts the dark theme and honest provider-failure behavior.
@@ -280,3 +280,141 @@ formatting warning, not an application failure or an unreviewed source change.
   Publication-safety scan found no embedded credentials or private workstation paths. Work is saved
   locally only; no commit from this employee-access update is pushed or activated without resolving
   the real sender setup. No token, connection string, mailbox code or payment detail was requested.
+
+## Historical collaboration checkpoint — runner labels 4 Dec 2026, evening
+
+- The owner requested password visibility, verification before chat, voice/video/meeting controls,
+  red Offline indicators and Available/Away/Do not disturb/In a meeting. Clarification selected
+  **numeric OTP** and **native in-app calls**. Scope is1:1 browser voice/video and two-person meetings;
+  no PSTN, group media, recording, paid relay or external meeting redirect was invented.
+- Implemented authenticated call lifecycle/signaling, permission-based native WebRTC media, independent
+  user/tab call claims, timeouts/leases, two-person meeting invitations with UTC/timezone validation
+  and ICS export. SDP/ICE/media are not persisted or logged. Existing message/auth behavior remains.
+- Added stored availability independent of actual connectivity. DND suppresses notifications/ringing,
+  not messages. Offline is red with text; disconnected observers see unavailable status instead of
+  falsely asserting cached peers are online. Password fields gained labelled eye controls.
+- Added OTP HMAC/attempt/proof/expiry semantics and UI; legacy link mode retained under explicit config.
+  No real mail was sent. No account keys, payment details or external TURN service were configured.
+- Typecheck/build and suites pass: backend292/292, frontend100/100, tools5/5, original browser255/255
+  (`20261204-203236`,20:36:30), employee-link browser53/53 and OTP browser23/23. Original browser audit:
+  184views, zero axe violations; collaboration audit21views with four explicitly adjudicated live-media
+  prerecorded-caption review items, no remaining violations/unresolved findings in the passing run.
+- Native synthetic-media collaboration run `80052c2509dfffd4` passed43/43. This verifies local direct
+  RTP and real browser APIs, not physical devices, general internet traversal or corporate TURN.
+- New UX/test issues are recorded in BUG_LOG. No live deployment of these additions has occurred.
+
+## Hardening and source-frozen acceptance preparation — 7 Dec 2026, IST
+
+- Current session metadata and new run dates are7 December. Older raw4 December evidence was kept,
+  not relabelled. Historical dates are runner provenance, not a fresh verification of the live site.
+- Read-only review led to deterministic regressions and fixes for account/password races, native-call
+  ownership/cancellation and stale HTTP-session callbacks. This is focused engineering review, not an
+  independent security certification. Shared-tab authentication stayed intentional and unchanged.
+- Added actual populated001→002–005 migration preservation/rollback tests; closed the historical
+  migration coverage gap rather than continuing to call current-schema mode transition a migration.
+- Combined pre-freeze typecheck passed; tools5 of5, backend329 of329, frontend183 of183 passed.
+- Production and development-StrictMode OTP each33 of33; link compatibility each54 of54; native
+  synthetic-media collaboration43 of43. Exact pre-freeze runs and failed attempts are in BUG_LOG.
+- OTP/link builds now explicitly select their React mode. Old `NODE_ENV=test` inheritance meant those
+  previous builds included development React. No original regression was skipped. The "after reload"
+  employee assertion now runs after the reload and validates all three fixture messages once.
+- Test shutdown now observes PostgreSQL application connections closed before stopping the cluster;
+  the production and StrictMode OTP reruns recorded zero server warnings. No live database was used.
+- `tools/acceptance.mjs` runs three complete pipelines sequentially, fingerprints application/test/
+  config sources throughout, preserves per-run JSON and contemporaneous original-server logs, and
+  stops on failure/source change. Acceptance is pending until its result shows3 complete pipelines.
+- Documentation updated to numeric OTP and native1:1 scope; `COLLABORATION.md` records configuration,
+  physical/network/caption limits, date provenance, exact-model-ID limitation, NR-01 and lint status.
+- No push/deploy/environment change, real email, paid service or TURN provisioning occurred.
+  Sender delivery, Vercel Hobby workplace-use eligibility and controlled rollout approval remain gates.
+
+- Interrupted the first acceptance series at **0 of 3**, before any source edit, after identifying a
+  cache-refill revocation race. Report `acceptance-20261207074813-ee3b0107.json` and private logs remain;
+  all owned test ports were verified released. This was deliberate cancellation, not a passing run.
+- Added/fixed 26 deterministic session-cache regressions (19 failures/7 controls before correction,
+  reproduced twice). Current expiry checks and post-commit active-read invalidation preserve ordinary
+  cache hits and shared-session semantics. Focused 26 of 26 / combined 59 of 59 passed. Evidence is in
+  `backend/tests/auth-session-cache.evidence.json`; no real session or production database was used.
+- Restarted the three-pipeline series at **13:34 IST on 7 December 2026** with the corrected source.
+  The source-frozen backend suite now contains355 checks; frontend183 and tools5 remain. Completion
+  counts must come from the new acceptance report, not be inferred from these focused checks.
+
+## Accepted local source — 7 December 2026, 13:55:03 IST
+
+- **3 of 3** consecutive complete pipelines passed, from 13:34:25 to 13:55:03 IST. All 36 process stages
+  exited 0. The source/result/private-log hashes were independently recomputed after the run and match.
+- Every pipeline: tools **5 of 5**, backend **355 of 355**, frontend **183 of 183**, original browser
+  **255 of 255**, production/StrictMode link **54 of 54 each**, production/StrictMode OTP **33 of 33 each**,
+  collaboration **43 of 43**; syntax 18 scripts, typecheck and production build passed.
+- Acceptance: `acceptance-20261207080424-e3a421f2.json`. Original-browser runs:
+  `20261207-133502`, `20261207-134424`, `20261207-135011`. Collaboration runs:
+  `c3dfacf25bd5817f`, `3d8da8002e812bef`, `8ebdfae317358114`.
+- 145 application/test/config files, SHA-256:
+  `91e3826f586ab99d268dc8dbb99d6a0c7f8c4592a397284e782621b411df883b`.
+  Baseline local commit remains `3bd9c1a810f0883bbf3626cb6ffa566f71173bf2`; the new work is saved but
+  uncommitted/unpushed. Documentation and reviewed screenshot copies are outside the frozen code set.
+- Each original run: 184 accessibility views with zero violations/unresolved measured findings.
+  Each collaboration run: 21 views, no remaining violations/unresolved items after four narrowly
+  adjudicated prerecorded-caption reviews on verified live media. No full WCAG certification.
+- Final screenshot copies were visually inspected before copying into `reports/evidence/collaboration/`;
+  code fields are empty, identities reserved fixtures, video synthetic. Raw captures remain ignored.
+- The interrupted first series/failing pre-freeze runs remain retained. NR-01 remains OPEN/not
+  reproduced and lint remains unconfigured. Real inbox delivery, physical devices and NAT/TURN remain
+  unverified. No push, deploy, live-environment change, real mail or paid resource provisioning occurred.
+
+- Post-run evidence review found collaboration teardown warning counts 6/0/6 across the three accepted
+  runs. Runtime checks, cleanup and process exits passed, but warning text was not retained. A temporary
+  count-only outer observer reran the unchanged collaboration source (`d155b5a49f461954`): 43 of 43, zero
+  warnings. It did not identify the historical categories. TEST-WARN-01 records this caveat explicitly;
+  no warning-free-all-server-output claim, application-root-cause claim or changed acceptance criterion.
+
+- The diagnostic driver subsequently exited normally with code 0 after 6m14s. All 13 fixture ports
+  were confirmed released. The 145-file accepted source fingerprint still matches exactly.
+- Final candidate review:119 paths,115 text files scanned and4 separately visually reviewed images;
+  no forbidden environment/private/build/profile paths, unreviewed binaries, matched credential
+  patterns or package/lockfile changes. Pattern scanning is not a security certification. Candidate
+  path-set SHA-256: `ca7dc9c6dad575cf8698623aea06a946a2eb4adc4171872c88caf78386240f2a`.
+- Repository-local author identity is the requested Divya Priyadharshini/work-email identity. The
+  next-step prompt returned `skipped`; its default option was NOT treated as explicit permission to
+  commit, push, configure services or deploy. No files were staged; HEAD remains the earlier checkpoint.
+
+## Owner-approved partial demo release — 7 December 2026, IST
+
+- The owner explicitly requested a PARTIAL release: password visibility, availability, 1:1 native
+  calls and meeting scheduling; employee OTP/email stays OFF and current accounts keep password sign-in.
+  LeaveDesk and PayrollLite are explicitly excluded. No reset, paid plan/card or data removal is allowed.
+- Presented exact UI, additive schema, restart/cold-start and no-TURN limits; disclosed the existing
+  unattended upload purge and proposed a default-off preservation flag. The owner answered
+  **“OK — partial demo, read-only checks”**. This supersedes the earlier skipped next-step prompt.
+- Implemented `PURGE_UNUSED_UPLOADS=false` by default; only explicit opt-in retains the old narrow
+  abandoned-upload policy. Eight new real-PG tests cover default/false preservation, bytes/thumbnails,
+  restart, attached-file protection and opt-in boundaries. Baseline7 of8 failed the NEW preservation
+  requirement; fixed8 of8 plus existing31 unit/6 deployment tests passed. No old-policy bug is invented.
+- Deployment template: employee auth false, mail disabled, reseeding false, purging false, calls true,
+  public STUN only, no TURN provisioned. Database/signing/demo-secret settings are not rotated.
+- Computer Use was unavailable because its connector setup is incomplete; no private browser/session
+  workaround was used. Existing gh/vercel CLI sessions work and are scoped to TeamTalk. Current Vercel
+  project `prj_BTi8TVXzg65bnUpj9A9YGnSEz1gY`/scope `divya-6411` still pointed to the earlier deployment.
+- The owner separately answered **“Confirmed — all three checks are satisfied”** for Render Free/no-card,
+  auth/mail off with unchanged database/signing key, and a current free database backup/restore point.
+  This is owner attestation, NOT an independently inspected/tested provider recovery capability.
+- Read-only public preflight: frontend/health/config200, demo mode, signup enabled,3 demo choices.
+  Authorized pre-release count snapshot passed3 of3:9 accounts/9 active,195 messages,7 attached files,
+  93,916 stored file bytes,8 channels. One own login was revoked afterward; no content changed.
+  `live/partial-20261207-154908-c67afee0-before.json` records counts; account fingerprints stay private.
+- Fresh3-pipeline acceptance started15:30 IST with363 backend/183 frontend tests. It must complete and
+  its source fingerprint must match before the approved normal commit/push/deploy occurs.
+
+### Partial release validation complete — 7 December 2026, 15:54:10 IST
+
+- Fresh **3 of 3** complete pipelines passed from15:30:40 to15:54:10 IST. Every stage exited0.
+  Each run: tools5 of5, backend363 of363, frontend183 of183, original browser255 of255, production and
+  StrictMode link54 of54 each, OTP33 of33 each, native collaboration43 of43. Syntax/type/build passed.
+- Report: `acceptance-20261207100040-8ab85ee8.json`;146 application/test/config files, SHA-256
+  `097d978962cb1691085047e26ae29d7361c1400eb48b318731cab8f53985d259`.
+  Source, every result and private diagnostic-log hash were recomputed before staging and match.
+- Native collaboration runs `0f50b5482a97fc58`, `81a2218a636add0b`, `65666f81480ca949` recorded0 server
+  warnings and0 errors. This does not retrospectively explain/erase TEST-WARN-01 in older evidence.
+- The owner-approved next action is a normal scoped TeamTalk commit/push to main, triggering the
+  existing free-host deployments. No live-success claim is made by this pre-publication record;
+  post-deployment read-only evidence is recorded separately. No OTP activation or paid service is authorized.

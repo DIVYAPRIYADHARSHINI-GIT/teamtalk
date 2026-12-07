@@ -1,83 +1,128 @@
 # TeamTalk — employee email authentication update
 
-**4 December 2026 · IST · implementation tested locally; live activation pending email setup**
+**Updated 7 December 2026 · Asia/Calcutta (IST) · local implementation; live activation blocked**
 
-## Requested behavior
+**Later scope decision:** the owner approved a partial **demo** release with employee OTP/email OFF.
+This report preserves the earlier authentication/local-acceptance history; it is not a statement that
+the later partial build enables employee access. The upload-preserving partial release passed a fresh
+3 of3 pipelines at15:54 IST; current release/hosting evidence is in [BUILD_LOG](BUILD_LOG.md) and
+[README](../README.md). Employee-mode activation still needs the separate sender/eligibility gates.
 
-The owner selected company-domain registration for **`softage.ai`** and confirmed the first administrator's work mailbox. Employees must verify their own email, choose a password, and sign in before using TeamTalk. The initial admin address is supplied privately in the host environment, not hard-coded or exposed in public API configuration.
+**Product/platform:** TeamTalk, built in Designer using its AI agent. React/TypeScript/Vite static frontend; Express/`ws` persistent backend; PostgreSQL. The exact underlying AI model identifier is not exposed. No new paid service or dependency was introduced by these features.
 
-## Implemented
+## Current requested behavior
 
-- Exact-domain employee enrollment with uppercase normalization, and rejection of non-company, suffix/subdomain and Unicode-lookalike domains.
-- Two-stage registration: request the work-email link first, then choose/confirm the password on the verification page. No signup-supplied password can pre-hijack another person's mailbox.
-- 256-bit random verification links; SHA-256 digest only in the database; 30-minute expiry; single-use transactional completion; all outstanding links consumed on successful proof.
-- Link token in a URL fragment rather than a server query; immediate fragment scrubbing, including repeated same-tab links; no token in browser storage or error text. Opening/prefetching a page alone does not activate an account.
-- Explicit email/password sign-in after verification, with no automatic authenticated session from the link.
-- Server-side verification/domain/demo checks shared by REST authentication, WebSockets and signed file downloads. Shared demo credentials are suppressed in employee mode; old demo/unverified sessions are rejected/revoked.
-- Scheduled delivery rechecks verified-employee eligibility, so a queued legacy message cannot bypass the new access rule. Eligible verified employees still schedule/send normally.
-- Initial-admin assignment only to the configured mailbox after verified ownership, once. The first arbitrary signup is not an admin. Admin-created temporary-password accounts cannot bypass verification in this mode.
-- Existing data preserved by an additive migration. Activation deactivates demo/non-company accounts and revokes invalid sessions, but does not delete user rows, conversations, files or memberships.
-- Durable database marker: after employee protection is enabled, an omitted/false deployment flag cannot reopen that database as a public demo.
-- Free-tier-aware mail limits: one reservation/minute, five per recipient/hour, default75 per rolling24h. Unconfirmed delivery or quota exhaustion activates no account. Resend HTTPS transport uses no added SDK/package and logs no mail token/key/provider body.
-- Legacy/local demo mode retained for compatibility and the existing regression suite. Real live activation is deliberately gated until email delivery is ready.
+The owner selected exact-domain enrollment for **`softage.ai`**, a confirmed initial-administrator mailbox, **numeric email OTP**, and ordinary password sign-in after verification. The initial-admin address belongs in private host configuration, not public API configuration or application source. `yourname@softage.ai` is only an example, not a privileged account.
 
-## Verification
+The final journey is:
 
-The final full pipeline started at **14:51 IST** and passed:
+**Name + company email → six-digit emailed code → password + confirmation → explicit sign-in → chat.**
 
-| Check | Result |
+The code request and successful code exchange issue no chat session. Password choice occurs only after mailbox proof. The UI has accessible masked-by-default show/hide controls. Optional `EMAIL_VERIFICATION_METHOD=link` remains a compatibility path, not the requested rollout. See [employee setup](../EMPLOYEE_ACCESS.md) and [the complete collaboration guide](../COLLABORATION.md).
+
+## Implemented safeguards
+
+- Exact ASCII domain validation before lowercase normalization; no subdomain/suffix/lookalike bypass.
+- OTP uses cryptographic randomness, a challenge/email-bound HMAC, 10-minute expiry and a durable five-bad-attempt cap. A six-digit code is not stored as a plain low-entropy SHA hash.
+- Successful exchange issues a fresh 256-bit, hash-at-rest, single-use completion proof valid for another 10 minutes. Code/proof/password stay in component memory, not browser storage or URLs.
+- The newest confirmed-sent OTP remains authoritative, including consumed/exchanged rows. A failed or pending resend does not invalidate the previous delivered code. Provider acceptance is not proof of inbox receipt.
+- Single-use completion rechecks current domain, account eligibility, signup policy and challenge state transactionally. It preserves existing user IDs/content, consumes outstanding challenges and revokes pre-verification sessions. There is no automatic login.
+- Only the configured mailbox can claim the initial admin role after proof, once; first arbitrary signup and old unverified roles confer no privilege. Admin-created temporary-password accounts cannot bypass verification in employee mode.
+- REST, WebSocket authentication, signed files and scheduled-message delivery enforce verified-company eligibility. The persistent employee-policy marker prevents reopening an activated database as a public demo by omitting a flag.
+- Durable send reservations: 60 seconds between requests, five/address/hour, default 75/rolling 24 hours. Failed/uncertain sends consume budget; one-use verification operations are not automatically replayed.
+- Password reset/change and session insertion/revocation serialize on user rows. Admin account mutations recheck actor role/eligibility/session under a consistent lock and count only eligible administrators.
+- Session-cache invalidation also marks active reads, so a pre-revocation result cannot refill the cache after logout/reset. Cache hits enforce actual expiry. Transient database failures remain errors, not fabricated sign-outs. Invalidation is process-local; cross-instance/out-of-band changes can remain stale until the 15-second TTL.
+- Frontend requests are scoped to the session that started them. Late401s/retries cannot use or sign out a newer account. Logout/media cleanup is immediate; old-token revocation is bounded and best-effort.
+- Intentional same-origin tab-shared authentication remains unchanged. Signing out in one tab signs the others out; media ownership uses a separate in-memory document UUID.
+
+## Verification status and provenance
+
+**3 of 3 consecutive complete stable-source pipelines passed on 7 December 2026, 13:34:25–13:55:03 IST.** All 36 process stages exited successfully. [The acceptance record](acceptance-20261207080424-e3a421f2.json) preserves commands, exact counts, individual result files and private diagnostic hashes.
+
+| Check, in each of the three pipelines | Result |
 | --- | --- |
-| Backend/frontend typecheck | Passed |
-| Backend tests | **186/186**, including 95 new employee-authentication checks |
-| Frontend existing tests | **50/50** |
-| Credential-tool tests | **5/5** |
-| Production build | Passed |
-| Existing full browser suite | **255/255**, run `20261204-145124`, finished 14:55:00 IST |
-| Existing accessibility audit | 184 views, zero axe violations, zero unresolved measured review findings |
-| Employee-mode real browser suite | **53/53**, run `20261204-145500`, real built frontend/API/Postgres with in-process test mail |
-| Real emails sent by tests | **0** |
+| Syntax / backend and frontend typecheck / production build | 18 scripts checked / passed / passed |
+| Tool tests | 5 of 5 |
+| Backend tests, including the cache/account/migration regressions | 355 of 355 |
+| Frontend tests | 183 of 183 |
+| Original complete browser suite | 255 of 255 |
+| Production / development-StrictMode OTP browser | 33 of 33 / 33 of 33 |
+| Production / development-StrictMode employee-link browser | 54 of 54 / 54 of 54 |
+| Native local synthetic voice/video/meetings | 43 of 43 |
+| Real emails sent | **0** |
 
-The evening/afternoon suite has 255 checks; the earlier 256 count included the existing before-13:00 same-day scheduling shortcut. No original assertion or browser test was removed to obtain these results.
+| Pipeline | Completed (IST) | Original-browser run | Collaboration run |
+| --- | --- | --- | --- |
+| 1 of 3 | 13:43:46 | `20261207-133502` | `c3dfacf25bd5817f` |
+| 2 of 3 | 13:49:38 | `20261207-134424` | `3d8da8002e812bef` |
+| 3 of 3 | 13:55:03 | `20261207-135011` | `8ebdfae317358114` |
 
-The new API tests cover domain bypass attempts, pending-token/session denial, old JWT/file/WebSocket lockout with an unchanged signing key, mailbox-proof password selection, token hashing/expiry/replay, parallel requests/completions, initial-admin claims, provider failures, restart-safe quotas, deactivation, policy changes and row/content preservation.
+All source, result and private log hashes were rechecked after completion. The 145-file
+application/test/config SHA-256 is `91e3826f586ab99d268dc8dbb99d6a0c7f8c4592a397284e782621b411df883b`.
+The tested tree is based on local commit `3bd9c1a` plus the saved, uncommitted update—not a published
+revision. Subsequent edits are documentation/reviewed evidence only. The first deliberately
+interrupted series remains **0 of 3** in `acceptance-20261207074813-ee3b0107.json`; it is not counted.
 
-The new browser checks cover company-only forms, no pre-verification chat/session, actual email-link UI, fragment scrubbing, confirmation mismatch, explicit sign-in, role separation, live messages, uploads, sign-out gating and 7 axe audits across the new views/themes/widths. An explicit assertion confirms the dark theme is really active. Provider failure is shown as an error and is not automatically replayed into a misleading cooldown success. They do not claim actual corporate inbox deliverability.
+Each original run audited 184 views with zero axe violations/unresolved measured findings. Each
+collaboration run audited 21 views with no remaining violations/unresolved findings after four
+explicitly adjudicated live-media prerecorded-caption review items. This is not full accessibility
+certification. [Reviewed final UI copies](evidence/collaboration/README.md) contain no credentials or
+physical-camera content. All fixture cleanup checks passed and OTP runs recorded zero server warnings.
 
-## Findings fixed before live rollout
+Collaboration runs 1 and 3 nevertheless counted six **non-fatal warnings after teardown began**;
+run 2 counted zero. Their original text was not retained. An unchanged-source, count-only diagnostic
+follow-up passed 43 of 43 with zero warnings, so the historical cause remains unverified. This caveat
+is tracked as TEST-WARN-01; the accepted tests are not a claim of completely warning-free server output.
 
-### AUTH-BUG-01 — repeated same-tab link left the verification fragment visible
+The OTP/link runs use actual built UI, API and private PostgreSQL, with in-process captured test mail. They now explicitly select/report production or development React. Earlier builds inherited `NODE_ENV=test` and included development React despite their old production-build descriptions. The original employee persistence assertion was also corrected to check all three fixture messages **after** reload, exactly once.
 
-The first employee browser run that reached the repeat-link check passed 30 of 31 checks at 14:26. The page had scrubbed its initial fragment, but reopening the same verification link was a same-document navigation and did not remount the component. The mount-only scrub effect did not run again.
+The new populated historical migration test runs actual001 SQL plus its ledger, inserts users/sessions/channels/memberships/messages/file bytes, then applies pending002–005 through the unchanged runner. Three checks cover preservation, full-batch rollback/retry and legacy link challenge fields. Earlier employee tests demonstrated current-schema **mode-transition** preservation, not this pre-002 upgrade. This does not replace an approved production backup/recovery procedure.
 
-The correction handles new router locations and native hash changes, keeps the token only in memory, scrubs the URL again before paint, and ignores stale completion responses from a prior link revision. The same test then passed, including repeated links and continued verification. No live account was affected: the defect was found locally before employee mode was deployed.
+### Historical checkpoints, not current acceptance
 
-Evidence is preserved in the ignored local archive `reports/screenshots/employee/20261204-142555/FAIL-31-owner.png` and its test-result JSON. Page screenshots do not show the browser address bar; the failing automated check is the evidence that the fragment remained. It is not presented as a screenshot of a visible token.
+The older checkpoint carried186 backend /50 frontend /5 tools,255 original-browser (`20261204-145124`) and53 employee-link (`20261204-145500`) checks. Later pre-hardening source carried292 backend /100 frontend /5 tools and255 original-browser (`20261204-203236`),53 link and23 OTP checks.
 
-### AUTH-BUG-02 — a queued legacy message missed the new verification rule
+Those raw files are dated **4 December 2026 by their runner**, whereas later session metadata/current runs are **7 December2026 IST**. The discrepancy was not independently explained; raw dates are preserved, not silently relabelled. The historical original-browser suite has255 or256 checks because its existing before-13:00 same-day scheduling case is time-dependent. No original assertion was removed to obtain a smaller count.
 
-At 14:48:46 a new worker regression test failed: a message queued before activation by an allowed-domain but unverified account was sent afterwards. The scheduled worker checked activation/channel permission but not the new verified-company-email policy.
+## Bugs and corrections retained
 
-The worker now applies `employeeMayAuthenticate` before delivery. The queued item remains as failed rather than producing a message or deleting data. A positive test confirms a verified employee's queued message still sends exactly once. Both pass in the final 186-test backend run. The failure text and its rendered evidence image are retained under `reports/screenshots/bugs/employee-auth/`; this was local test data, not a production message.
+Full classifications and failed attempts remain in [BUG_LOG](BUG_LOG.md).
 
-### Test-authoring corrections and preventive checks
+- **AUTH-BUG-01:** reopening a same-tab legacy verification link did not rerun a mount-only fragment scrub. Native hash/router handling now scrubs before paint and ignores stale completions. Failed run `20261204-142555` remains. The screenshot does not display an address-bar token; the automated assertion establishes the failure.
+- **AUTH-BUG-02:** a scheduled message queued by an unverified legacy account could send after employee activation. Delivery now rechecks employee eligibility; the failed item is retained and a positive exactly-once case remains. The preserved PNG is rendered test-log evidence, not an app screenshot.
+- **Account mutation/password races:** baseline28 failed /5 controls passed;33 focused corrected tests pass. See `../backend/tests/auth-account-races.evidence.json`.
+- **Session cache races/expiry:** baseline19 failed /7 controls passed, reproduced twice; all26 corrected tests pass. See `../backend/tests/auth-session-cache.evidence.json`.
+- **HTTP session races:** baseline8 failed /4 controls passed; all12 corrected tests pass. See `api-session-race-baseline.json`.
+- **Recovery UX:** unknown/stale settings no longer guess link mode; resend method responses can correct the form. Recoverable409 responses retain an in-memory proof for manual retry. The409 browser scenario is deliberately injected, not a claimed reproduction of a real database collision.
+- **Password policy mismatch:** all creation forms now match the server's existing ASCII-letter/digit predicate, while allowing other characters in addition.
+- **Call lifecycle/relay policy:** attempt-scoped cleanup, late capture/signaling guards and fresh per-call configuration are covered by58 controller tests and separate native browser media checks. TURN credentials now cover the supported call cap plus bounded setup/skew margin; no real TURN relay was tested/provisioned.
 
-- The initial new test file used a Vitest `.sequential` API not present in this installed version. Ordinary ordered tests were used instead; no assertion was removed.
-- The first employee browser probe looked for the legacy `Create account` button instead of the employee-mode `Send verification email` label. Corrected the selector and used the actual `Company email` field label. Its failure screenshot is retained under `20261204-142315`.
-- The domain-policy review caught that Unicode case folding could normalize a Kelvin-sign domain before exact comparison. Domain ASCII validation now runs before case folding; regression cases verify rejection.
-- A theme wait was initially not asserted. The final browser run explicitly verifies dark first paint before its dark accessibility audit.
+Tests also caught harness/type/configuration errors. Failures were retained and corrected without dropping the application assertions. Fixture shutdown now observes PostgreSQL connections closed before stopping the private cluster; the production and StrictMode OTP reruns recorded no server warnings. Older warning interleavings were not fully retained, so they are not claimed as proven application runtime bugs.
 
-## Live rollout blocker
+## Live state and rollout gates
 
-**No real verification-email provider/sender has been confirmed. Employee mode has not been activated on the live site, and real admin/second-employee email verification has not been tested.** An unanswered setup prompt is not treated as confirmation that a Resend account or DNS permission exists.
+| Existing service | URL |
+| --- | --- |
+| Public demo | <https://teamtalk-iota.vercel.app> |
+| API | <https://teamtalk-api-xe2q.onrender.com> |
+| WebSocket | `wss://teamtalk-api-xe2q.onrender.com/ws` |
+| Repository | <https://github.com/DIVYAPRIYADHARSHINI-GIT/teamtalk> |
 
-See `EMPLOYEE_ACCESS.md` for the exact free sender/DNS setup and Render variables. The owner enters any restricted API key directly in Render. The agent must not ask for tokens, verification links, email passwords or connection strings in chat. The confirmed administrator opens the delivered link and chooses their password themselves.
+**This update has not been pushed/deployed, employee mode has not been activated, and no real email sender or TURN service has been configured.** These URLs identify existing services, not fresh live verification of this source. A push to main would trigger deployments and include the earlier local authentication checkpoint.
 
-Do not enable the live flag before the provider is ready, and do not silently bypass verification to make a demo login work. Keep `DATABASE_URL` and `JWT_SECRET` unchanged, and do not reset the database. Sender delivery to the actual administrator, the admin role, a second employee login and live messaging must be verified after the controlled rollout.
+Before activation:
 
-## Remaining limitations
+1. **Completed locally:** three consecutive full source-frozen pipelines. Exact publication candidates still require owner approval; private diagnostics/profiles/auth captures must not be published.
+2. Confirm an authorized free provider/sender and DNS ownership. The owner/IT operator verifies real delivery through the provider while employee mode is still off. Do not equate provider acceptance with receipt.
+3. Resolve workplace-hosting eligibility: **Vercel Hobby is personal/non-commercial**, so the existing public demo cannot simply be repurposed for employee production. No paid upgrade/card-required workaround or unapproved host migration is permitted.
+4. Obtain controlled rollout approval. Enter keys directly in provider/Render private fields, never chat/source/logs. Keep database/signing-key/data intact. The administrator and an approved second employee enter their own OTP/password privately for live acceptance.
 
-- **NR-01 remains not reproduced**; no search-logic fix was invented.
-- **Lint remains not configured.**
-- This is email-ownership verification at enrollment, not MFA, SSO, employment-status synchronization or a security certification. Administrators must deactivate leavers and follow an approved account-recovery process.
-- Provider free quotas and Render sleep apply. Mail delivery can be delayed/rejected; local tests are not a promise of inbox placement.
-- Exact AI model identifier is not exposed in this session; work was performed by the Designer AI agent.
+See [EMPLOYEE_ACCESS.md](../EMPLOYEE_ACCESS.md) for the gated steps and [COLLABORATION.md](../COLLABORATION.md) for official free-limit sources checked7 December. Resend publishes100/day and3,000/month; actual private entitlements/no-card eligibility remain uninspected. Render sleeps, Neon quotas apply, and no idle keepalive workaround is used. Restrictive-network calling without TURN is not guaranteed.
+
+## Remaining limits
+
+- **NR-01 remains OPEN / not reproduced**. No search-logic fix was invented, and later passes do not close it.
+- **Lint remains not configured.** Type/syntax checks are not lint.
+- Local synthetic native media does not certify physical devices, mobile browsers, cross-machine or corporate NAT/TURN operation. Built-in live captions are absent; no full WCAG/security certification is claimed.
+- Email enrollment is not MFA, SSO or ongoing employment verification. Administrators must deactivate leavers and use an approved recovery procedure.
+- This Markdown update and the collaboration guide are current working deliverables. The older deployment PDF was not regenerated and is not an employee/calling release report.

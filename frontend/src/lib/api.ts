@@ -105,15 +105,27 @@ async function readError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, 'error', `The server answered with an error (${res.status}). Please try again.`);
 }
 
-async function send(path: string, options: RequestOptions): Promise<Response> {
+type RequestSession = { owner: Auth; token: string | null } | null;
+const requestSession = (anonymous = false): RequestSession => anonymous ? null : { owner: auth, token: auth.getToken() };
+
+/** A retry/late response belongs to its original account, never whichever account signed in next. */
+function assertCurrent(session: RequestSession, signal?: AbortSignal): void {
+  if (signal?.aborted) throw new DOMException('The request was cancelled.', 'AbortError');
+  if (session && (session.owner !== auth || session.token !== auth.getToken())) {
+    throw new DOMException('The request was cancelled because the signed-in account changed.', 'AbortError');
+  }
+}
+
+async function send(path: string, options: RequestOptions, session: RequestSession): Promise<Response> {
   const method = options.method ?? 'GET';
   const repeatable = method === 'GET' || options.idempotent === true;
   const deadline = Date.now() + (options.patienceMs ?? DEFAULT_PATIENCE_MS);
   const url = buildUrl(path, options.query);
 
   for (let attempt = 1; ; attempt++) {
+    assertCurrent(session, options.signal);
     const headers: Record<string, string> = {};
-    const token = options.anonymous ? null : auth.getToken();
+    const token = session?.token;
     if (token) headers.Authorization = `Bearer ${token}`;
     let body: BodyInit | undefined;
     if (options.form) body = options.form;
@@ -144,6 +156,8 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       res = await fetch(url, { method, headers, body, signal: timeout.signal, cache: 'no-store' });
     } catch (err) {
       settle();
+      publish();
+      assertCurrent(session, options.signal);
       if (options.signal?.aborted) {
         publish();
         throw err;
@@ -158,6 +172,8 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       throw new ApiError(0, 'network', 'Could not reach the server. Check your connection and try again.');
     }
     settle();
+    publish();
+    assertCurrent(session, options.signal);
 
     // 502 and 503 come from the hosting proxy while the server starts, or from the server while its
     // database wakes up. In both cases nothing was changed, so any request can be sent again.
@@ -175,24 +191,31 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const res = await send(path, options);
+  const session = requestSession(options.anonymous);
+  const res = await send(path, options, session);
   if (!res.ok) {
     const err = await readError(res);
-    if (res.status === 401 && !options.anonymous) auth.onUnauthorized();
+    assertCurrent(session, options.signal);
+    if (res.status === 401 && session?.token) session.owner.onUnauthorized();
     throw err;
   }
+  assertCurrent(session, options.signal);
   if (res.status === 204) return undefined as T;
-  return (options.blob ? await res.blob() : await res.json()) as T;
+  const body = options.blob ? await res.blob() : await res.json();
+  assertCurrent(session, options.signal);
+  return body as T;
 }
 
 export type Download = { blob: Blob; filename: string; headers: Headers };
 
 /** Downloads a file that needs the sign-in token (admin exports). */
 async function download(path: string, query?: RequestOptions['query']): Promise<Download> {
-  const res = await send(path, { query });
+  const session = requestSession();
+  const res = await send(path, { query }, session);
   if (!res.ok) {
     const err = await readError(res);
-    if (res.status === 401) auth.onUnauthorized();
+    assertCurrent(session);
+    if (res.status === 401 && session?.token) session.owner.onUnauthorized();
     throw err;
   }
   const disposition = res.headers.get('content-disposition') ?? '';
@@ -206,7 +229,9 @@ async function download(path: string, query?: RequestOptions['query']): Promise<
       // keep the plain name
     }
   }
-  return { blob: await res.blob(), filename, headers: res.headers };
+  const blob = await res.blob();
+  assertCurrent(session);
+  return { blob, filename, headers: res.headers };
 }
 
 export const api = {

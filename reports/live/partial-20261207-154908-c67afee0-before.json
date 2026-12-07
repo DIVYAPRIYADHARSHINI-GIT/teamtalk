@@ -1,0 +1,49 @@
+{
+  "mode": "before",
+  "startedIst": "07 Dec 2026, 15:49:08 IST",
+  "finishedIst": "07 Dec 2026, 15:49:33 IST",
+  "success": true,
+  "checks": [
+    {
+      "name": "Employee OTP remains disabled and demo/password access remains available",
+      "pass": true
+    },
+    {
+      "name": "Existing public fixture accounts are available without creating accounts",
+      "pass": true
+    },
+    {
+      "name": "Existing account/content counts and account fingerprints saved privately",
+      "pass": true
+    }
+  ],
+  "mutations": {
+    "logins": 1,
+    "ownSessionLogouts": 1,
+    "suppressedReadMarkers": 0,
+    "otherBlocked": 0
+  },
+  "limits": [
+    "No status choice was saved, meeting created/edited/cancelled, call placed/accepted, message posted, file uploaded or reset performed.",
+    "Live call connection, physical devices, remote/mobile networks and TURN are NOT TESTED.",
+    "Sign-in/session cleanup and WebSocket online/last-seen updates are allowed metadata effects.",
+    "Existing content is loaded but never recorded. Automatic read markers are intercepted and not sent to the server.",
+    "Before/after counts and stable account fingerprints are not a complete database audit or backup. Concurrent user activity may affect counts."
+  ],
+  "counts": {
+    "users": 9,
+    "activeUsers": 9,
+    "messages": 195,
+    "files": 7,
+    "fileBytes": 93916,
+    "channels": 8
+  },
+  "privateBaseline": ".tmp/partial-release-baseline-75c177bc28d7.json",
+  "cleanup": {
+    "browsersClosed": 0,
+    "ownSessionsRevoked": true,
+    "failures": []
+  },
+  "passed": 3,
+  "total": 3
+}

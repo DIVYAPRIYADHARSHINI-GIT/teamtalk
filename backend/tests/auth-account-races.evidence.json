@@ -1,0 +1,220 @@
+{
+  "scope": "Local focused backend auth/account-mutation regression evidence; not an independent audit or a live deployment check.",
+  "privacy": "Only source-file SHA-256 fingerprints, synthetic scenario descriptions, statuses, counts and booleans are retained. No passwords, credential hashes, bearer/session/file/verification tokens, connection strings, or raw auth responses are recorded.",
+  "pre_fix": {
+    "captured_before_production_edits": true,
+    "started_local": "2026-12-07T12:23:43+05:30",
+    "timezone": "Asia/Calcutta",
+    "working_directory": "/Users/softage/Designer Projects/starter/teamtalk/backend",
+    "command": "npm run test -- tests/auth-account-races.test.ts --reporter=verbose",
+    "exit_code": 1,
+    "files": 1,
+    "tests": { "total": 33, "failed": 28, "passed": 5 },
+    "source_sha256": {
+      "backend/src/routes/auth.ts": "af6ff61e8124f92115a7ea352fe07eab2a4f7a7a336d770090d4a0c6da13dfa2",
+      "backend/src/routes/admin.ts": "6172e4c04b3a632c55ed8d2aa5fb32bcf58c975cd1be6151650587f1e367f3cb",
+      "backend/src/auth/tokens.ts": "b0ddd0cc2e379619c2b7a951f336a7715403529b76022572de1da58967c00791",
+      "backend/tests/auth-account-races.test.ts": "14857028120ed881be5136780de309bd57f74edddb30331c80ff23b739cd9881"
+    },
+    "confirmed_code_failures": [
+      {
+        "scenario": "An already-authorized admin request resumes after another admin demotes its actor; the spare admin is unverified, outside-domain, or demo.",
+        "cases": 3,
+        "expected_status": 403,
+        "observed_status": 200,
+        "expected_eligible_admins_remaining": 1,
+        "observed_eligible_admins_remaining": 0
+      },
+      {
+        "scenario": "Opposing admin demotions reach conflicting user row locks before locking all admins.",
+        "cases": 1,
+        "expected_statuses": [200, 403],
+        "observed_statuses": [200, 500],
+        "observed_postgres_code": "40P01"
+      },
+      {
+        "scenario": "PATCH actor/session becomes revoked, expired, deactivated, unverified, outside-domain, or demo after middleware authorization.",
+        "cases": 6,
+        "expected_status": 401,
+        "observed_status": 200,
+        "unauthorized_target_mutation_observed": true
+      },
+      {
+        "scenario": "Admin reset actor is demoted or logged out while hashing.",
+        "cases": 2,
+        "expected_statuses": [403, 401],
+        "observed_statuses": [200, 200],
+        "target_password_changed_and_session_revoked": true
+      },
+      {
+        "scenario": "Old-password login resumes verification after an admin reset completes, with and without a required rehash.",
+        "cases": 2,
+        "expected_status": 401,
+        "observed_status": 200,
+        "expected_live_sessions": 0,
+        "observed_live_sessions": 1,
+        "rehash_case_overwrites_reset_password": true
+      },
+      {
+        "scenario": "Login account becomes inactive, unverified, outside-domain, or demo while verification is paused.",
+        "cases": 4,
+        "expected_statuses": [403, 403, 401, 401],
+        "observed_statuses": [200, 200, 200, 200],
+        "unexpected_session_created_in_each_case": true
+      },
+      {
+        "scenario": "Role/profile changes while login verification is paused.",
+        "cases": 1,
+        "observed_response_uses_stale_role_and_profile": true
+      },
+      {
+        "scenario": "Own-password change resumes after completed admin reset or logout.",
+        "cases": 2,
+        "expected_status": 401,
+        "observed_status": 204,
+        "stale_request_changes_password": true
+      },
+      {
+        "scenario": "Two password changes share one session; an old snapshot resumes after the other change wins.",
+        "cases": 1,
+        "expected_status": 400,
+        "observed_status": 204,
+        "winning_password_overwritten": true
+      },
+      {
+        "scenario": "Injected failure after login session insertion, or after password reset/change revocation, must roll back all related writes.",
+        "cases": 3,
+        "observed_status": 503,
+        "partial_committed_writes_observed": true
+      },
+      {
+        "scenario": "Legacy admin account-creation actor is demoted or logged out while hashing.",
+        "cases": 2,
+        "expected_statuses": [403, 401],
+        "observed_statuses": [201, 201],
+        "unauthorized_account_created": true
+      },
+      {
+        "scenario": "Legacy signup announcement pauses after account creation; admin reset completes before signup resumes session creation.",
+        "cases": 1,
+        "expected_live_sessions_after_reset": 0,
+        "observed_live_sessions_after_reset": 1,
+        "expected_bearer_me_status": 401,
+        "observed_bearer_me_status": 200
+      }
+    ],
+    "passing_controls": [
+      "Inactive spare admin does not defeat the existing last-admin guard.",
+      "Ordinary parallel logins and same-session tabs remain valid; password change revokes only other sessions.",
+      "A weak non-demo hash upgrades once, not on every login.",
+      "A live legacy admin can create a working account.",
+      "Shared demo logins stay independent and password/profile/hash protections remain intact."
+    ],
+    "test_bug_distinguished": {
+      "initial_run": { "total": 32, "failed": 27, "passed": 5 },
+      "issue": "One new test tried reading body.error after the buggy route returned HTTP 204 with a null body. Its status assertion had already exposed the code failure.",
+      "correction": "Changed only that diagnostic to body?.error?.code; no expected status/state assertion was removed or relaxed.",
+      "rerun_before_source_changes": { "total": 32, "failed": 27, "passed": 5, "runtime_test_errors": 0 },
+      "final_baseline": "Added the signup variant, then reran all 33 tests on the same unchanged production source: 28 code-regression failures and 5 controls passing."
+    },
+    "typecheck": { "command": "npm run typecheck", "exit_code": 0, "scope": "backend only, after initial regression file creation" }
+  },
+  "preservation_baseline_sha256": {
+    "backend/src/migrate.ts": "840aefe444f4612fcba73844508433ab3245fa04fd7d990918a6a461fcce6d2c",
+    "backend/src/services/email-verification.ts": "bfdd51d7813d20a00f4f1be39492e4dc0f142a01bb78c1848a2b6b7027ad6c02",
+    "backend/tests/global-setup.ts": "a0d78be6e2367987cd6e017f0435d457e4b45edd94da3b304624c294184ba231",
+    "backend/tests/helpers.ts": "d7783b9cfa9217bcefbea8f0b2a7abfc1abc4792e8dab3eb70e78197f1382419",
+    "backend/tests/employee-auth.test.ts": "11437a9eb311712af168c006f3d56f5db17543cf43d7764a60c04ce1578b84bd",
+    "backend/tests/otp.test.ts": "e2609c4801b7712cfc6c42a164a0003d49f9d1ea4b7d6cdcecd457f27cc34a27",
+    "backend/migrations/001_init.sql": "e0164e1d61f39fce01e20ec9be706d793d98735acd92429bc25064076fc7bb6a",
+    "backend/migrations/002_employee_email_verification.sql": "3038ed15d1f57e2f5cd375f73175fc7c15137e0a30435f3fe9adaec7fe740f9c",
+    "backend/migrations/003_user_availability.sql": "981927dbe29661aebb1c51dbf507a193d38ff28c2538b631a116560e5360d621",
+    "backend/migrations/004_calls_and_meetings.sql": "859f96aecfba191fb6bf05fb6c9825ee52e64f9e4a390165bdafc8aa42c17a6c",
+    "backend/migrations/005_email_otp.sql": "0d732d773eda89aecaa2fe1aaebf62d1a012758a014e64b85aeae0a41bb90ad2"
+  },
+  "post_fix": {
+    "implementation": [
+      "Admin create/PATCH/reset transactions take one PostgreSQL advisory transaction lock before any user/session row lock, then recheck the live eligible actor, role and non-revoked/unexpired session without the middleware cache.",
+      "Last-admin protection counts only active accounts eligible under the current authentication policy; target-first/all-admin row-lock inversion is removed.",
+      "Login verifies and prepares any optional rehash outside locks, then rechecks the exact credential snapshot and current eligibility under the user row lock; conditional rehash and session insertion commit together.",
+      "Own password change and admin reset update the hash and revoke sessions atomically under the same user row lock. Deactivation revokes within its account transaction. Cache invalidation and hub notifications occur after commit.",
+      "Legacy signup creates its automatic session in the account-creation transaction, closing the separately reproduced announcement gap.",
+      "Demo protection and same-session cross-tab behavior are retained; a password change keeps the calling session and revokes only other sessions."
+    ],
+    "final_runs": [
+      {
+        "working_directory": "/Users/softage/Designer Projects/starter/teamtalk/backend",
+        "command": "npm run test -- tests/auth-account-races.test.ts tests/employee-auth.test.ts tests/otp.test.ts",
+        "started_local": "2026-12-07T12:30:04+05:30",
+        "exit_code": 0,
+        "files_passed": 3,
+        "tests_passed": 157,
+        "tests_failed": 0,
+        "per_file": {
+          "tests/auth-account-races.test.ts": 33,
+          "tests/employee-auth.test.ts": 95,
+          "tests/otp.test.ts": 29
+        }
+      },
+      {
+        "working_directory": "/Users/softage/Designer Projects/starter/teamtalk/backend",
+        "command": "npm run test -- tests/api.test.ts -t 'start-up and demo data|^accounts |is closed to members|creates members, changes roles and deactivates accounts|ends the session everywhere on sign-out' --reporter=verbose",
+        "started_local": "2026-12-07T12:30:26+05:30",
+        "exit_code": 0,
+        "files_passed": 1,
+        "tests_passed": 12,
+        "tests_failed": 0,
+        "unselected_tests_skipped": 32
+      },
+      {
+        "working_directory": "/Users/softage/Designer Projects/starter/teamtalk/backend",
+        "command": "npm run typecheck",
+        "exit_code": 0
+      }
+    ],
+    "unique_focused_tests_passed": 169,
+    "new_regressions_and_controls_passed": 33,
+    "existing_focused_tests_passed": 136,
+    "source_sha256": {
+      "backend/src/routes/auth.ts": "e63d5a5170ab5853bbbe992d4d73932f1021808e02b4848b4016ef06458b8e56",
+      "backend/src/routes/admin.ts": "de4f5ecde81673f4e03f3e1a2608b5786159adfae617108b5a1e07b8cbdf25b8",
+      "backend/src/auth/tokens.ts": "7031ba4f0c8090626f88df2409f69e2647ae227c2a264357bfaa583a990834cd",
+      "backend/src/auth/account-mutations.ts": "065cdfe0eec71de67b3fb7d6102c1ab60c566d18ab599d0c723e9091df58a401",
+      "backend/tests/auth-account-races.test.ts": "7d6f14be345edf970b2b591ed216e2a4f9d417b3f8ca7af09c5c9b3061692e42"
+    },
+    "preservation": {
+      "baseline_files_compared": 11,
+      "all_sha256_unchanged_from_task_start": true,
+      "migration_sql_files_unchanged": 5,
+      "migration_runner_unchanged": true,
+      "verification_service_unchanged": true,
+      "existing_employee_and_otp_tests_unchanged": true,
+      "shared_global_setup_and_helpers_unchanged": true,
+      "existing_content_preservation_assertions_passed": "The 95-test employee suite compares stored users/IDs, messages, attachment bytes, memberships and channel counts across employee-mode/policy restarts, and verifies retained content is still readable by eligible employees."
+    },
+    "verification_notes": [
+      "The 33 new tests passed in standalone and combined runs; counts above include each final selected test only once, not repeated runs.",
+      "Two additional assertions were added within the existing demo control to preserve the original self-reset denial statuses: demo admin 403 and non-demo admin 400. No baseline assertion was removed or relaxed.",
+      "An initial existing-API name filter selected 9 tests (all passed) and unintentionally skipped the three intended admin/logout tests. Correcting the filter selected 12, all passed. This was a selection issue, not a code failure; no existing test file changed."
+    ],
+    "remaining_caveats": [
+      "Local backend verification only: no full/root/browser/build suite, production database, provider, deployment or real email delivery was tested. This is not an independent security audit.",
+      "Every backend instance sharing the database must use the new lock protocol; an old instance in a mixed-version deployment does not participate in the advisory lock.",
+      "Changed credential snapshots deliberately fail closed. By code inspection, a concurrent benign rehash can require a sign-in retry; ordinary parallel logins and already-shared tab sessions are explicitly tested and remain supported.",
+      "Existing cached authorization behavior on read/other routes and other agents' call-file work were not broadened or audited by this task.",
+      "Employee mode must remain OFF live until real delivery is verified. No live mode setting was inspected or changed here."
+    ]
+  },
+  "boundaries": {
+    "live_environment_provider_changes": false,
+    "employee_mode_enabled_live": false,
+    "live_mode_state_inspected": false,
+    "live_delivery_verified": false,
+    "frontend_docs_existing_e2e_changes": false,
+    "shared_setup_or_helpers_changes": false,
+    "dependencies_installed": false,
+    "commit_or_push": false,
+    "root_browser_or_build_suites_run": false,
+    "parent_reported_baseline": "292 backend / 100 frontend passed previously; not claimed as independently rerun here."
+  }
+}

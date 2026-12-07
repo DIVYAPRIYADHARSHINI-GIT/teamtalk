@@ -445,7 +445,7 @@ The final local-only rerun also passed: 91 backend, 50 frontend, 5 tools, typech
 syntax checks, browser **256/256** (`20261204-112222`, 11:25:59), and 184 accessibility views with zero
 axe violations. NR-01 remains **not reproduced** and lint remains **not configured**.
 
-## Employee-only authentication update — 4 Dec 2026, afternoon
+## Historical employee-authentication evidence — runner labels 4 Dec 2026, afternoon
 
 The owner chose exact company-domain registration and confirmed the initial admin mailbox. The new
 employee mode is local work pending an approved/verified real email sender; no production employee
@@ -486,3 +486,155 @@ activation or real verification-email delivery is claimed by these tests.
   as a successful delivery. No verification token/password/API key is logged or saved in test results.
 - See `Employee_Authentication_Update.md` for current counts and the mail-setup blocker. NR-01 remains
   not reproduced; lint remains unconfigured. Neither is claimed fixed by the authentication change.
+
+## Historical collaboration evidence — runner labels 4 Dec 2026, evening
+
+- The owner chose numeric email OTP and native in-app voice/video. The implementation is local, not
+  silently deployed. Existing tab-shared authentication behavior was left unchanged after the owner
+  said that earlier issue was understood/resolved.
+- Password controls use a separate explicit label/input association and a non-submit 44px eye button.
+  The old test helper only understood nested labels; it now uses the native label.control association
+  as well. No application assertion was removed to accommodate the markup.
+- COLLAB-01: an active-voice audit had an unresolved finding after real bidirectional RTP passed.
+  Elapsed-time markup was changed from a generic aria-label to visible "Call duration" text and timer
+  semantics, and later audits passed. The initial rule ID was not retained, so the precise original
+  rule/root cause is not established. `collaboration-browser-ce1d1202687d22e8.json` is retained.
+- COLLAB-02: stacked Meetings/cancellation dialog headers were exposed as duplicate page banners.
+  The shared dialog header/footer now have presentation semantics; labelled dialog/heading semantics
+  remain. The full audit passed afterwards. Failed captures/results `a876c585c9d2741b` and
+  `4c6face2b1dd8567` remain local/saved. The latter retained `landmark-no-duplicate-banner` and
+  `landmark-unique`. Waiting for finite entrance animations removed an earlier serious count, but its
+  unretained rule ID prevents a precise attribution. No axe rule was waived for this correction.
+- Video-caption findings were manual-review items for real live two-party MediaStreams, not missing
+  prerecorded caption files. No axe rule was disabled: the test verifies live native tracks, no
+  source/file URL and an active actual call before adjudicating that specific prerecorded-media rule.
+  Built-in live captions are **not provided**; no full WCAG certification is claimed.
+- A permission-denial probe initially used Chrome's fake auto-allow UI flag, which overrode the
+  requested denial. Removing that flag while retaining fake devices made the real browser permission
+  check meaningful. This was a test configuration correction, not a media-permission bypass in the app.
+- An OTP request-count assertion counted CORS OPTIONS as a repeated POST. It now counts actual
+  operations, preserving the no-auto-replay requirement. That pre-freeze OTP browser run passed23 checks.
+- One parallel browser-build attempt failed during setup. The test workloads were rerun sequentially;
+  its build stderr was not retained, so overlapping builds are a hypothesis, not a proven cause.
+  No package was installed or test skipped. Concurrent builds are not used as final evidence.
+- Pre-freeze collaboration journey `80052c2509dfffd4`:43/43, including voice/video RTP, advancing remote
+  video, mute/camera flags, accept/decline/cancel/hang-up, no pre-accept capture, native permission
+  denial, real ICS download, meeting edit/cancel/join, status updates/offline colors, mobile/light/dark
+  audits, and resource shutdown. It finished its assertions in33 seconds and the driver later exited
+  naturally with code0; no forced process stop was performed despite an early concern about lingering.
+
+## Local hardening and acceptance preparation — 7 Dec 2026, IST
+
+The current session metadata and new runner dates are 7 December. Older raw 4 December evidence is
+retained unchanged; the earlier session/runner discrepancy was not independently reconciled.
+
+### AUTH-BUG-03/04 — account authorization and password/session races (fixed locally)
+
+- Deterministic real HTTP/PostgreSQL gates reproduced stale-admin writes, ineligible rows counting
+  toward the last-admin guard, concurrent lock ordering, old-password login/session insertion after
+  reset, rehash overwriting a reset, and non-atomic session revocation. Baseline:28 failures/5 controls
+  passed after correcting one test-only diagnostic. No production account was involved.
+- Account mutations serialize before row locks and recheck actor role/eligibility/session. Only
+  authenticate-able active admins count. Hash snapshot checks, optional rehash and session insertion
+  commit together. Password changes/resets revoke sessions atomically; hashing stays outside locks.
+-33 focused tests now pass. Evidence: `../backend/tests/auth-account-races.evidence.json`.
+
+### AUTH-BUG-05 — HTTP retries and late responses could cross sessions (fixed locally)
+
+- Baseline:8 failed/4 passed using the real frontend HTTP client with mocked fetch/timers. A retry
+  picked up the next user's token; a late401 could sign out a newer account; stale data or an already
+  aborted request was not rejected. Evidence: `api-session-race-baseline.json`.
+- Requests pin their starting session, check it before retries and after response-body awaits, and
+  scope401 handling to that session. Bootstrap failures also cannot replace a new account's screen.
+  The same12 tests pass, including current-session retry/401 and anonymous one-use OTP controls.
+
+### Verification recovery corrections (code review plus browser regression)
+
+- Missing/stale settings used to select link recovery against an OTP server. Recovery now waits for
+  fresh settings; an authoritative resend method can switch the form without persisting secrets.
+- A recoverable409 used to discard a still-valid completion proof. It now offers a manual retry.
+  The browser test injects that response; it is not a claim of reproducing a database handle collision.
+- Frontend password predicates now match the backend's existing ASCII-letter/digit requirement;
+  Unicode characters are still allowed in addition.13 policy fixtures and browser checks pass.
+
+### COLLAB-03/04 — asynchronous capture ownership and relay lifetime (fixed locally)
+
+- Call-race baseline:28 failures/10 controls passed. New58 controller tests cover late capture/create/
+  accept, cancellation/logout, losing-tab media release, stale SDP/ICE callbacks, capture-ended
+  handling, audio-only answer and fresh call configuration. Evidence: `calling-race-baseline.json`.
+- Teardown is synchronous and attempt-scoped. Logout clears the existing shared auth model first,
+  then attempts bounded old-token revocation; it cannot clear a later sign-in. Real browser media
+  remains verified separately, not replaced by the mocked controller tests.
+- A selected real API test reproduced one-hour TURN credentials failing the supported four-hour
+  call bound. Credentials now cover the configured cap plus bounded setup/skew margin and refresh
+  before each peer connection. `turn-lifetime-baseline.json` records the failure. No actual relay was
+  contacted; restrictive-network/long-duration TURN operation remains unverified.
+
+### Test/provenance corrections, not application-bug claims
+
+- The old employee "after reload" assertion ran before reload. It now waits for the actual reloaded
+  conversation and checks all three fixture messages exactly once, retaining the original check.
+- A true populated pre-002 migration test now executes the actual001 SQL, then002–005 through the
+  unchanged runner; three tests cover preservation, rollback/retry and legacy link challenge fields.
+  Earlier employee tests covered a mode transition on current schema, not that historical upgrade.
+- New API-client tests initially had an overly broad Vitest mock type (TS2322). Narrowing the callback
+  type fixed the test compilation issue; no assertion was removed. The first pre-freeze stage stopped.
+- OTP run `20261207-130602` failed at a stale-link fixture: inherited `NODE_ENV=test` bundled development
+  React, whose StrictMode replay consumed a one-shot mock. Current builds explicitly select/report
+  production or development; persistent stale-settings fixtures assert the selected method first.
+  The original failure report/screenshot remain; earlier production-build descriptions were too strong.
+- The same failed run recorded a DB idle-close warning during PostgreSQL shutdown, after logical API
+  pool closure. pg-pool removes clients before their physical end callbacks. A server-side connection
+  drain observation now precedes fixture PG stop; both modes then passed with zero OTP warnings.
+  The exact older warning interleavings were not retained and are not asserted as proven app bugs.
+- Pre-freeze production/StrictMode OTP runs `20261207-131013`/`20261207-131023`:33 of33 each;
+  link runs `20261207-131032`/`20261207-131046`:54 of54 each. Collaboration `fb743cbe3e620f26`:43 of43.
+  The composite driver exited naturally0 after7m1s; assertions/fixture cleanup finished earlier.
+  No force-stop was used. Three complete frozen-source pipelines are a separate acceptance gate.
+
+### AUTH-BUG-06 — revoked/expired sessions could survive in-flight cache refill (fixed locally)
+
+- The first source-frozen series was deliberately interrupted during the original browser stage:
+  `acceptance-20261207074813-ee3b0107.json`, **0 of 3** complete pipelines. Its unit/type/build stages
+  passed, but it is not counted as a complete pass. The driver handled SIGINT and all test ports were
+  subsequently confirmed released. Contemporaneous original-server diagnostics were preserved.
+- Real PostgreSQL/HTTP regression gates reproduced cache refill after logout/reset, stale cached
+  roles/eligibility, key reinitialization and expiry boundaries: **19 failed / 7 passed**, twice, before
+  production edits. Three initial test typing errors were corrected without changing assertions.
+- Active cache misses now carry invalidation markers, removed in `finally`; matching committed
+  mutations invalidate cached and pending reads. Invalidated positive/negative results are reread,
+  rather than returning stale authorization or falsely signing out an unrelated user. Cache hits and
+  delayed results enforce actual session expiry. The ordinary 15-second cache remains enabled.
+- All **26 of 26** new tests and **59 of 59** combined cache/account-race tests pass; backend typecheck
+  passed. Evidence: `../backend/tests/auth-session-cache.evidence.json`. The full suite now contains
+  355 backend tests; the restarted complete series subsequently passed as recorded below.
+- This is process-local invalidation; out-of-band/cross-instance writes can remain stale until TTL,
+  and an already-authorized request is not retroactively cancelled. No distributed-auth certification.
+
+**NR-01 remains OPEN / not reproduced. Lint remains unconfigured. No live rollout is claimed.**
+
+### Final local acceptance, 7 December 2026 at 13:55:03 IST
+
+`acceptance-20261207080424-e3a421f2.json` records **3 of 3** consecutive complete pipelines on an unchanged
+145-file source fingerprint. Each passed tools 5 of 5, backend 355 of 355, frontend 183 of 183, original
+browser 255 of 255, link 54 of 54 in each production/StrictMode mode, OTP 33 of 33 in each mode, and native
+collaboration 43 of 43, plus syntax/type/build. All 36 stages exited 0 and all saved result/log hashes match.
+Earlier failures/interruption are retained, not rewritten as passes. These results do not close NR-01,
+establish real email delivery, certify general media connectivity, configure lint or authorize rollout.
+
+### TEST-WARN-01 — non-fatal collaboration teardown warnings (cause unverified)
+
+- Accepted collaboration runs `c3dfacf25bd5817f` and `8ebdfae317358114` each recorded 6 server warnings;
+  `3d8da8002e812bef` recorded 0. They had no runtime issues/server errors and passed all 43 checks,
+  including browser/API/PG closure and port release. Process exits were 0.
+- The unchanged harness's `issue()` rejects runtime warnings but returns after `stopping=true`;
+  therefore these counters arose after teardown began. Its old logger retained counts, not message
+  categories. They cannot honestly be assigned a precise historical root cause from that evidence.
+- A follow-up used a temporary outer console observer that forwarded the existing harness logger
+  unchanged and retained only fixed warning categories, not raw messages or secrets. No source/test
+  file or assertion was changed. Run `d155b5a49f461954` passed 43 of 43 with 0 warnings and exited
+  naturally with code 0, so no category was reproduced. Earlier PostgreSQL idle-close warnings are a
+  possible explanation, not proof here.
+- This remains an evidence/fixture warning caveat, not a demonstrated application media/auth failure
+  or a claim that all server logs were clean. The three accepted pipelines remain recorded as run;
+  no existing test was weakened or failure converted to success.

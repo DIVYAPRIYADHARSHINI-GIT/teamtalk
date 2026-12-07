@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { api, ApiError, errorMessage, fileUrl } from '../lib/api.ts';
 import { CHANNEL_NAME_RE, formatBytes, formatFull, formatFuture, isDndActive, minutesLabel, minutesToTime, normaliseChannelName, plural, relativeTime, scheduledNotice, scheduleShortcuts, timeToMinutes, toLocalInput } from '../lib/format.ts';
 import { askDesktopPermission, desktopPermission, playPing } from '../lib/notify.ts';
+import { effectivePresence, presenceConnection, presenceLabel } from '../lib/presence.ts';
+import { acceptablePassword, PASSWORD_RULE } from '../lib/password-policy.ts';
 import {
   addMembers,
   answerConfirm,
@@ -29,6 +31,7 @@ import {
 } from '../store/store.ts';
 import type { AckDetailDto, ChannelDto, FileDto, NotifyMode, ScheduledDto, UserDto, Visibility } from '../types.ts';
 import { ChannelIcon, LoadState, PersonLine } from './common.tsx';
+import { PasswordField } from './PasswordField.tsx';
 import { Avatar, Button, cx, Dialog, Field, IconButton, Notice, PresenceDot, Tabs, Tag, Toggle, trapTab, useDialogFocus, useFieldErrors, useLoader, useNow } from './ui.tsx';
 
 const close = () => setModal(null);
@@ -801,7 +804,7 @@ function PasswordTab() {
     event.preventDefault();
     const problems: Errors = {};
     if (!current) problems.currentPassword = 'Enter your current password.';
-    if (next.length < 8 || !/\p{L}/u.test(next) || !/\d/.test(next)) problems.newPassword = 'Use at least 8 characters, with a letter and a number.';
+    if (!acceptablePassword(next)) problems.newPassword = PASSWORD_RULE;
     setErrors(problems);
     setDone(false);
     if (Object.keys(problems).length > 0) return;
@@ -831,12 +834,24 @@ function PasswordTab() {
           </span>
         </Notice>
       )}
-      <Field label="Current password" error={errors.currentPassword}>
-        <input type="password" className="field" value={current} autoComplete="current-password" aria-invalid={Boolean(errors.currentPassword)} onChange={(event) => { setCurrent(event.target.value); forget('currentPassword'); }} />
-      </Field>
-      <Field label="New password" error={errors.newPassword} hint="At least 8 characters, with a letter and a number.">
-        <input type="password" className="field" value={next} maxLength={128} autoComplete="new-password" aria-invalid={Boolean(errors.newPassword)} onChange={(event) => { setNext(event.target.value); forget('newPassword'); }} />
-      </Field>
+      <PasswordField
+        label="Current password"
+        error={errors.currentPassword}
+        value={current}
+        autoComplete="current-password"
+        aria-invalid={Boolean(errors.currentPassword)}
+        onChange={(event) => { setCurrent(event.target.value); forget('currentPassword'); }}
+      />
+      <PasswordField
+        label="New password"
+        error={errors.newPassword}
+        hint={PASSWORD_RULE}
+        value={next}
+        maxLength={128}
+        autoComplete="new-password"
+        aria-invalid={Boolean(errors.newPassword)}
+        onChange={(event) => { setNext(event.target.value); forget('newPassword'); }}
+      />
       <Button variant="primary" type="submit" busy={busy}>
         Change password
       </Button>
@@ -970,6 +985,7 @@ function ProfileModal({ userId }: { userId: number }) {
   const user = useApp((s) => s.users[userId]);
   const meId = useApp((s) => s.me?.id ?? 0);
   const online = useApp((s) => s.online[userId] === true);
+  const connected = useApp((s) => s.conn === 'online');
   const now = useNow();
   const [busy, setBusy] = useState(false);
   if (!user) return null;
@@ -978,10 +994,12 @@ function ProfileModal({ userId }: { userId: number }) {
     if (await attempt(openDm([userId]), 'The conversation could not be opened.')) close();
     else setBusy(false);
   };
-  let status: ReactNode = 'Offline';
+  const connection = presenceConnection({ connected, online, self: userId === meId, active: user.isActive });
+  const presence = effectivePresence(connection, user.availability);
+  let status: ReactNode = presenceLabel(presence);
   if (!user.isActive) status = 'This account is deactivated';
-  else if (online) status = 'Online now';
-  else if (user.lastSeenAt) status = <span title={formatFull(user.lastSeenAt)}>Last seen {relativeTime(user.lastSeenAt, now)}</span>;
+  else if (presence === 'available') status = 'Online now';
+  else if (presence === 'offline' && user.lastSeenAt) status = <span title={formatFull(user.lastSeenAt)}>Offline · Last seen {relativeTime(user.lastSeenAt, now)}</span>;
 
   return (
     <Dialog
@@ -1011,7 +1029,7 @@ function ProfileModal({ userId }: { userId: number }) {
           <p className="truncate text-sm text-fg-mute">@{user.handle}</p>
           {user.title && <p className="truncate text-sm text-fg-soft">{user.title}</p>}
           <p className="mt-1 flex items-center gap-1.5 text-[13px] text-fg-soft">
-            <PresenceDot online={online && user.isActive} /> {status}
+            <PresenceDot online={connection === 'online'} unknown={connection === 'unknown'} availability={user.availability} decorative /> {status}
           </p>
         </div>
       </div>

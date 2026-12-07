@@ -18,6 +18,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
   await pg.createDatabase('teamtalk_test');
   await pg.createDatabase('teamtalk_test2');
   await pg.createDatabase('teamtalk_employee_test');
+  await pg.createDatabase('teamtalk_presence_test');
+  await pg.createDatabase('teamtalk_calls_test');
+  await pg.createDatabase('teamtalk_otp_test');
   return async () => {
     await pg.stop();
   };

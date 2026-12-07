@@ -8,6 +8,8 @@ export type Visibility = 'public' | 'private';
 export type NotifyMode = 'all' | 'mentions';
 /** Per-channel notification setting. 'default' follows the global mode. */
 export type ChannelNotify = 'default' | 'all' | 'mentions' | 'muted';
+/** A user's chosen availability; actual connectivity is still tracked separately. */
+export type Availability = 'available' | 'away' | 'dnd' | 'in_meeting';
 
 export type UserDto = {
   id: number;
@@ -20,6 +22,7 @@ export type UserDto = {
   /** A shared demo login. Protected from password, role and status changes. */
   isDemo: boolean;
   lastSeenAt: string | null;
+  availability?: Availability;
 };
 
 export type SettingsDto = {
@@ -216,7 +219,7 @@ export type WorkspaceDto = {
   demoMode: boolean;
   allowSignup: boolean;
   /** Present only in verified company-email mode. Demo access is disabled in that mode. */
-  employeeAuth?: { allowedDomains: string[]; verificationRequired: true };
+  employeeAuth?: { allowedDomains: string[]; verificationRequired: true; verificationMethod?: 'otp' | 'link' };
 };
 
 // ---- requests and responses ---------------------------------------------------
@@ -238,9 +241,41 @@ export type PublicConfigResponse = {
 
 export type AuthResponse = { token: string; expiresAt: string; user: MeDto };
 /** No session is issued until ownership verification and a subsequent password sign-in. */
-export type EmailVerificationResponse = { verificationRequired: true; message: string };
+export type EmailVerificationResponse = { verificationRequired: true; message: string; method?: 'otp' };
 export type SignupResponse = AuthResponse | EmailVerificationResponse;
 export type EmailVerifiedResponse = { verified: true; message: string };
+/** One-use mailbox proof for password completion only, never an authentication/session token. */
+export type OtpProofResponse = { proof: string; expiresAt: string };
+
+// ---- one-to-one calls and meeting invitations ----------------------------------------------
+export type CallKind = 'voice' | 'video';
+export type CallState = 'ringing' | 'connecting' | 'active' | 'ended' | 'declined' | 'missed' | 'failed';
+export type CallDto = {
+  id: string; channelId: number; callerId: number; calleeId: number;
+  callerClientId: string; calleeClientId: string | null;
+  kind: CallKind; state: CallState; meetingId: string | null;
+  createdAt: string; answeredAt: string | null; startedAt: string | null; endedAt: string | null;
+  expiresAt: string; reason: string | null;
+};
+export type CallSignalDto =
+  | { type: 'offer' | 'answer'; sdp: string }
+  | { type: 'candidate'; candidate: { candidate: string; sdpMid: string | null; sdpMLineIndex: number | null; usernameFragment?: string | null } };
+export type CallResponse = { call: CallDto };
+export type CurrentCallResponse = { call: CallDto | null };
+export type CallConfigResponse = {
+  enabled: boolean;
+  iceServers: { urls: string[]; username?: string; credential?: string }[];
+  relayConfigured: boolean;
+  ringSeconds: number;
+  maxCallSeconds: number;
+};
+export type MeetingDto = {
+  id: string; channelId: number; organizerId: number; participantIds: number[];
+  title: string; kind: CallKind; startsAt: string; endsAt: string; timeZone: string;
+  status: 'scheduled' | 'cancelled'; createdAt: string; updatedAt: string;
+};
+export type MeetingResponse = { meeting: MeetingDto };
+export type MeetingsResponse = { meetings: MeetingDto[] };
 
 export type BootstrapResponse = {
   me: MeDto;
@@ -359,6 +394,8 @@ export type PasswordResetResponse = { temporaryPassword: string };
 
 export type LoginRequest = { email: string; password: string };
 export type SignupRequest = { name: string; email: string; password?: string };
+export type CheckVerificationOtpRequest = { email: string; code: string };
+/** In OTP mode, token is the opaque proof returned by the code check, not the numeric code. */
 export type VerifyEmailRequest = { token: string; password: string };
 export type ChangePasswordRequest = { currentPassword: string; newPassword: string };
 export type ProfileRequest = { name?: string; title?: string };
@@ -403,6 +440,9 @@ export type ServerEvent =
   | { t: 'ack.mine'; messageId: number }
   | { t: 'ack.count'; messageId: number; channelId: number; ack: AckCountDto }
   | { t: 'scheduled.updated'; pending: number }
+  | { t: 'call.updated'; call: CallDto }
+  | { t: 'call.signal'; callId: string; fromUserId: number; fromClientId: string; toClientId: string; payload: CallSignalDto }
+  | { t: 'meeting.updated'; meeting: MeetingDto }
   | { t: 'demo.reset' };
 
 export type ClientEvent =

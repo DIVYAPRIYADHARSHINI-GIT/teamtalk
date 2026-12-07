@@ -2,6 +2,7 @@
 import { Hash, Lock, Megaphone, Users, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { channelLabel, channelTitle, dmPeers, formatShortDate, formatTime, messageSummary, splitSnippet } from '../lib/format.ts';
+import { effectivePresence, presenceConnection, presenceLabel } from '../lib/presence.ts';
 import { setPanel, useApp } from '../store/store.ts';
 import type { ChannelDto, MessageDto, UserDto } from '../types.ts';
 import { Avatar, cx, IconButton, PresenceDot, Tag } from './ui.tsx';
@@ -19,16 +20,18 @@ export function useChannelLabel(channel: ChannelDto | undefined): string {
 }
 
 /** The picture in front of a conversation: the other person's avatar, or an icon. */
-export function ConversationMark({ channel, size = 20, surface = 'bg-bg', iconClass }: { channel: ChannelDto; size?: number; surface?: string; iconClass?: string }) {
+export function ConversationMark({ channel, size = 20, surface = 'bg-bg', iconClass, presenceLabelled = false }: { channel: ChannelDto; size?: number; surface?: string; iconClass?: string; presenceLabelled?: boolean }) {
   const users = useApp((s) => s.users);
   const meId = useApp((s) => s.me?.id ?? 0);
   const online = useApp((s) => s.online);
+  const connected = useApp((s) => s.conn === 'online');
   if (channel.kind === 'dm') {
     const peer = dmPeers(channel, users, meId)[0];
+    const connection = peer ? presenceConnection({ connected, online: online[peer.id] === true, active: peer.isActive }) : 'unknown';
     return (
       <span className="relative inline-flex shrink-0">
         <Avatar user={peer} size={size} />
-        <PresenceDot online={peer ? online[peer.id] === true : false} surface={surface} className="absolute -bottom-1 -right-1" />
+        <PresenceDot online={connection === 'online'} unknown={connection === 'unknown'} availability={peer?.availability} decorative={presenceLabelled} surface={surface} className="absolute -bottom-1 -right-1" />
       </span>
     );
   }
@@ -56,11 +59,15 @@ export function PanelHeader({ title, subtitle, children }: { title: string; subt
 
 /** One person: avatar, name, handle and title, with a presence dot. */
 export function PersonLine({ user, online, you = false, size = 32 }: { user: UserDto; online: boolean; you?: boolean; size?: number }) {
+  const meId = useApp((s) => s.me?.id);
+  const connected = useApp((s) => s.conn === 'online');
+  const connection = presenceConnection({ connected, online, self: user.id === meId, active: user.isActive });
+  const status = presenceLabel(effectivePresence(connection, user.availability));
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3">
       <span className="relative inline-flex shrink-0">
         <Avatar user={user} size={size} />
-        <PresenceDot online={online} className="absolute -bottom-1 -right-1" />
+        <PresenceDot online={connection === 'online'} unknown={connection === 'unknown'} availability={user.availability} decorative className="absolute -bottom-1 -right-1" />
       </span>
       <span className="min-w-0">
         <span className="flex items-center gap-1.5">
@@ -72,7 +79,7 @@ export function PersonLine({ user, online, you = false, size = 32 }: { user: Use
         <span className="block truncate text-xs text-fg-mute">
           @{user.handle}
           {user.title ? ` · ${user.title}` : ''}
-          <span className="sr-only">{online ? ', online' : ', offline'}</span>
+          <span className="sr-only">{`, ${status.toLowerCase()}`}</span>
         </span>
       </span>
     </span>

@@ -5,6 +5,7 @@ import { api, ApiError, errorMessage, onServerStatus, setAuth } from '../lib/api
 import { channelTitle, isDndActive, messageSummary, newClientId, shouldAlert, type AlertKind } from '../lib/format.ts';
 import { playPing, showDesktopNotification } from '../lib/notify.ts';
 import { LiveSocket, type ConnState } from '../lib/socket.ts';
+import { emitCollaborationEvent } from '../lib/collaboration-events.ts';
 import type {
   AckResponse,
   AuthResponse,
@@ -29,6 +30,7 @@ import type {
   MessagePage,
   MessageResponse,
   MessagesResponse,
+  OtpProofResponse,
   PollVoteResponse,
   ReactionsResponse,
   ReadResponse,
@@ -303,13 +305,15 @@ function fromBootstrap(boot: BootstrapResponse): Partial<AppState> {
 }
 
 async function loadWorkspace(): Promise<void> {
+  const token = get().token;
   set({ phase: 'loading', bootError: null });
   try {
     const boot = await api.get<BootstrapResponse>('/api/bootstrap');
-    if (!get().token) return; // signed out while this was loading
+    if (!token || get().token !== token) return; // signed out/replaced while this was loading
     set({ ...fromBootstrap(boot), phase: 'ready' });
     socket.start();
   } catch (err) {
+    if (get().token !== token) return; // an older failure cannot replace the new account's screen
     if (err instanceof ApiError && err.status === 401) return; // already signed out by the API client
     if (get().token) set({ phase: 'failed', bootError: errorMessage(err, 'TeamTalk could not load. Please try again.') });
   }
@@ -357,6 +361,9 @@ export async function signUp(name: string, email: string, password?: string): Pr
 export const resendEmailVerification = (email: string): Promise<EmailVerificationResponse> =>
   api.post<EmailVerificationResponse>('/api/auth/verification/resend', { email }, { anonymous: true, patienceMs: 0 });
 
+export const checkVerificationOtp = (email: string, code: string): Promise<OtpProofResponse> =>
+  api.post<OtpProofResponse>('/api/auth/verification/otp/check', { email, code }, { anonymous: true, patienceMs: 0 });
+
 export const completeEmailVerification = (token: string, password: string): Promise<EmailVerifiedResponse> =>
   api.post<EmailVerifiedResponse>('/api/auth/verification/complete', { token, password }, { anonymous: true, patienceMs: 0 });
 
@@ -379,16 +386,22 @@ export function forceSignOut(notice: string): void {
 }
 
 export async function signOut(): Promise<void> {
-  // A public verification page does not boot the saved session. On an explicit sign-out only,
-  // make its token available to the existing logout request without loading any workspace data.
+  // Public verification may have a saved session without booting workspace data. Capture that
+  // exact token, then clear local/shared auth now; media teardown must never wait on HTTP.
   const token = get().token ?? stored(TOKEN_KEY);
-  if (token && token !== get().token) set({ token });
-  // Other tabs of this browser follow at once: they see the session disappear from the shared storage.
-  store(TOKEN_KEY, null);
-  socket.stop();
-  // Tell the server so the session is really ended; if it cannot be reached, sign out here anyway.
-  if (token) await api.post('/api/auth/logout', undefined, { patienceMs: 3000 }).catch(() => undefined);
   clearSession(null);
+  if (!token) return;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+  try {
+    const { API_URL } = await import('../lib/config.ts');
+    if (controller.signal.aborted) return;
+    // Deliberately not the retrying API client: a late 401 or retry for this old token must
+    // not sign out (or revoke) a newer sign-in. No local state changes after this request.
+    await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', keepalive: true, cache: 'no-store',
+      headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
+  } catch { /* local/shared signout is already complete if the server cannot be reached */ }
+  finally { clearTimeout(timeout); }
 }
 
 // ---- the live connection ---------------------------------------------------------------------------
@@ -438,6 +451,7 @@ const deletedIds = new Set<string>();
 const leaving = new Set<number>();
 
 function handleEvent(event: ServerEvent): void {
+  emitCollaborationEvent(event);
   if (event.t === 'demo.reset') {
     forceSignOut('The demo workspace was just reset to its starting state. Please sign in again.');
     return;
@@ -522,7 +536,7 @@ function alertFor(kind: AlertKind, messageId: number, channelId: number, threadR
   const viewing = isLooking() && (threadRootId === null ? s.activeChannelId === channelId && s.views[channelId]?.hasMoreAfter !== true : s.panel?.kind === 'thread' && s.panel.rootId === threadRootId);
   if (viewing) return;
   const direct = channel.kind !== 'channel';
-  if (!shouldAlert({ kind, channelNotify: s.memberships[channelId]?.notify ?? 'default', globalMode: me.settings.notifyMode, direct, dnd: isDndActive(me.settings) })) return;
+  if (!shouldAlert({ kind, channelNotify: s.memberships[channelId]?.notify ?? 'default', globalMode: me.settings.notifyMode, direct, dnd: me.availability === 'dnd' || isDndActive(me.settings) })) return;
 
   alerted.add(messageId);
   if (alerted.size > 500) alerted.delete(alerted.values().next().value as number);
