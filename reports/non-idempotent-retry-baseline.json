@@ -1,0 +1,17 @@
+{
+  "observedDateIst": "2026-12-08",
+  "runnerStartTimeIst": "10:29:21",
+  "stage": "before non-idempotent HTTP 502/503 retry correction",
+  "command": "npm test --prefix frontend -- tests/api-session.test.ts",
+  "total": 18,
+  "passed": 16,
+  "failed": 2,
+  "exitCode": 1,
+  "failedCases": [
+    "Ordinary write was automatically replayed after ambiguous HTTP 502",
+    "Ordinary write was automatically replayed after ambiguous HTTP 503"
+  ],
+  "passingControls": "Prior session-bound request checks, one-use anonymous verification, ordinary HTTP504 refusal and explicitly idempotent 502/503/504 retries",
+  "method": "Real frontend HTTP-client code; deterministic fetch/timer boundary mocks; no live request, database write, or production duplicate was performed.",
+  "privacy": "Only fixed labels, counts and booleans retained; no credentials or request contents."
+}

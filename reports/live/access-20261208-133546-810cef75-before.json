@@ -1,0 +1,49 @@
+{
+  "mode": "before",
+  "startedIst": "08 Dec 2026, 13:35:46 IST",
+  "finishedIst": "08 Dec 2026, 13:35:49 IST",
+  "success": true,
+  "checks": [
+    {
+      "name": "OTP remains off and normal demo/password access remains",
+      "pass": true
+    },
+    {
+      "name": "Existing demo accounts can be used without creating users",
+      "pass": true
+    },
+    {
+      "name": "Current account and content baseline retained privately",
+      "pass": true
+    }
+  ],
+  "effects": {
+    "ownLogins": 1,
+    "ownLogouts": 1,
+    "suppressedReadMarkers": 0,
+    "otherBlockedWrites": 0
+  },
+  "limits": [
+    "No account/role/status/content change, QA record, reset, upload or call is permitted by this probe.",
+    "Own login/logout sessions and ordinary online/last-seen metadata are disclosed exceptions.",
+    "Automatic unread updates are intercepted; read receipts are not tested.",
+    "Only normal authorized Admin/Member views are checked; no live negative security probe or write test.",
+    "Aggregate counts/fingerprints do not replace a full backup or byte-level production audit."
+  ],
+  "counts": {
+    "users": 9,
+    "active": 9,
+    "messages": 196,
+    "files": 7,
+    "fileBytes": 93916,
+    "channels": 8
+  },
+  "privateBaseline": ".tmp/access-release-baseline-85999de591b6.json",
+  "cleanup": {
+    "browsers": 0,
+    "ownSessionsRevoked": true,
+    "failures": []
+  },
+  "passed": 3,
+  "total": 3
+}

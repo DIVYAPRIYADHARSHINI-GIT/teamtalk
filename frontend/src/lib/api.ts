@@ -175,9 +175,9 @@ async function send(path: string, options: RequestOptions, session: RequestSessi
     publish();
     assertCurrent(session, options.signal);
 
-    // 502 and 503 come from the hosting proxy while the server starts, or from the server while its
-    // database wakes up. In both cases nothing was changed, so any request can be sent again.
-    const waking = res.status === 502 || res.status === 503 || (res.status === 504 && repeatable);
+    // A proxy/server error does not prove a write rolled back: a response can fail after commit.
+    // Only reads or operations with a real idempotency contract may be repeated automatically.
+    const waking = repeatable && (res.status === 502 || res.status === 503 || res.status === 504);
     if (waking && Date.now() < deadline) {
       failing = true;
       publish();

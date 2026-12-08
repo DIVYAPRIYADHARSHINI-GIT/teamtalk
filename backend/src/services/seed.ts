@@ -4,9 +4,11 @@ import { createHmac, randomBytes } from 'node:crypto';
 import zlib from 'node:zlib';
 import PDFDocument from 'pdfkit';
 import type { DemoLoginDto, NotificationKind, Role, SystemEventDto } from '../api.ts';
+import { lockAdminMutation } from '../auth/account-mutations.ts';
 import { hashPassword, verifyPassword } from '../auth/password.ts';
 import { cfg } from '../context.ts';
 import { db, tx, type Db } from '../db.ts';
+import type { AuthUser } from '../types.ts';
 import { ensureDefaultChannels } from './channels.ts';
 import { inspectUpload } from './files.ts';
 import { pickRecipients } from './messages.ts';
@@ -696,10 +698,16 @@ export async function seedIfEmpty(seedDemo: boolean, now = new Date()): Promise<
   });
 }
 
-/** Deletes everything and loads the demo workspace again (demo mode only). */
-export async function resetDemo(now = new Date()): Promise<SeedResult> {
+/**
+ * Deletes everything and loads the demo workspace again (demo mode only).
+ * HTTP callers must supply their actor; the optional argument preserves trusted internal use.
+ */
+export async function resetDemo(now = new Date(), actor?: AuthUser): Promise<SeedResult> {
   const prep = await prepare();
   return tx(async (t) => {
+    // Preparation may outlive the middleware snapshot. Recheck under the exclusive account gate
+    // FIRST, before the seed advisory lock or any TRUNCATE/table locks are acquired.
+    if (actor) await lockAdminMutation(t, actor);
     await t.query('select pg_advisory_xact_lock($1)', [SEED_LOCK]);
     await t.query(
       `truncate table users, sessions, channels, channel_members, messages, reactions, saved_messages, message_acks, files,

@@ -1,5 +1,5 @@
 // The admin panel: an overview, members and roles, channels, and exporting channel history.
-import { Archive, ArchiveRestore, Copy, Download, FileSpreadsheet, FileText, KeyRound, Menu, Plus, RotateCcw, ShieldCheck, UserCheck, UserX } from 'lucide-react';
+import { Archive, ArchiveRestore, Copy, Download, FileSpreadsheet, FileText, KeyRound, Lock, Menu, Plus, RotateCcw, ShieldCheck, UserCheck, UserX } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import { api, ApiError, errorMessage } from '../lib/api.ts';
@@ -20,14 +20,17 @@ import type {
   Role,
 } from '../types.ts';
 import { ChannelIcon, LoadState } from './common.tsx';
+import { AuditHistoryTab, PermissionsTab } from './AdminAccess.tsx';
 import { Avatar, Button, cx, Dialog, Field, IconButton, Notice, PresenceDot, Tabs, Tag, useFieldErrors, useLoader, useNow } from './ui.tsx';
 
-type Tab = 'overview' | 'members' | 'channels' | 'export';
+type Tab = 'overview' | 'members' | 'channels' | 'export' | 'permissions' | 'audit';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'members', label: 'Members' },
   { id: 'channels', label: 'Channels' },
   { id: 'export', label: 'Export history' },
+  { id: 'permissions', label: 'Permissions' },
+  { id: 'audit', label: 'Audit history' },
 ];
 
 const cell = 'px-3 py-2.5 align-middle';
@@ -415,7 +418,8 @@ function ChannelsTab({ onExport }: { onExport: (channelId: number) => void }) {
     setBusyId(channel.id);
     try {
       const updated = await setArchived(channel.id, !archived, true);
-      if (data) setData({ channels: data.channels.map((c) => (c.id === channel.id ? { ...c, ...updated } : c)) });
+      // Replace, never merge: a newly restricted summary must discard previously readable metadata.
+      if (data) setData({ channels: data.channels.map((c) => (c.id === channel.id ? updated : c)) });
     } catch (err) {
       toast('error', errorMessage(err, 'The channel could not be changed.'));
     }
@@ -425,7 +429,7 @@ function ChannelsTab({ onExport }: { onExport: (channelId: number) => void }) {
   return (
     <div>
       <div data-keep-clear className="mb-3 flex flex-wrap items-center gap-2">
-        <p className="min-w-0 flex-1 text-sm text-fg-soft">Every channel in the workspace. Private channels you have not joined are listed by name only: an admin can archive them, but cannot read or export them.</p>
+        <p className="min-w-0 flex-1 text-sm text-fg-soft">Every channel in the workspace. Private channels you have not joined are listed by name only: an admin can archive them, but cannot read or export them. Their member, message and file counts are unavailable.</p>
         <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setModal({ kind: 'createChannel' })}>
           Create channel
         </Button>
@@ -462,24 +466,24 @@ function ChannelsTab({ onExport }: { onExport: (channelId: number) => void }) {
                 <tr key={channel.id} className="border-b border-line last:border-0">
                   <th scope="row" className={cx(cell, 'text-left font-normal')}>
                     <span className="flex items-center gap-2.5">
-                      <ChannelIcon channel={channel} size={16} className="text-fg-mute" />
+                      {channel.canRead ? <ChannelIcon channel={channel} size={16} className="text-fg-mute" /> : <Lock size={16} className="shrink-0 text-fg-mute" aria-hidden="true" />}
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-1.5">
                           <span className="truncate font-semibold">{channel.name}</span>
                           {channel.archivedAt && <Tag tone="warn">Archived</Tag>}
                           {channel.isDefault && <Tag>Default</Tag>}
                         </span>
-                        {channel.description && <span className="block max-w-xs truncate text-xs text-fg-mute">{channel.description}</span>}
+                        {channel.canRead && channel.description && <span className="block max-w-xs truncate text-xs text-fg-mute">{channel.description}</span>}
                       </span>
                     </span>
                   </th>
                   <td className={cell}>
-                    {channel.isAnnouncement ? 'Announcements' : channel.visibility === 'private' ? 'Private' : 'Public'}
+                    {channel.canRead && channel.isAnnouncement ? 'Announcements' : channel.visibility === 'private' ? 'Private' : 'Public'}
                     {!channel.canRead && <span className="block text-xs text-fg-mute">You are not a member</span>}
                   </td>
-                  <td className={cx(cell, 'text-right tabular-nums')}>{channel.memberCount}</td>
-                  <td className={cx(cell, 'text-right tabular-nums')}>{channel.canRead ? channel.messageCount.toLocaleString('en-IN') : '–'}</td>
-                  <td className={cx(cell, 'text-right tabular-nums')}>{channel.canRead ? channel.fileCount : '–'}</td>
+                  <td className={cx(cell, 'text-right tabular-nums')}>{channel.canRead ? channel.memberCount : 'Unavailable'}</td>
+                  <td className={cx(cell, 'text-right tabular-nums')}>{channel.canRead ? channel.messageCount.toLocaleString('en-IN') : 'Unavailable'}</td>
+                  <td className={cx(cell, 'text-right tabular-nums')}>{channel.canRead ? channel.fileCount : 'Unavailable'}</td>
                   <td className={cx(cell, 'text-right')}>
                     <span className="inline-flex flex-wrap justify-end gap-1.5">
                       {channel.canRead && (
@@ -519,7 +523,7 @@ function ExportTab({ channelId, onChannel }: { channelId: string; onChannel: (id
   const [problem, setProblem] = useState<string | null>(null);
   const [done, setDone] = useState<ReactNode>(null);
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const readable = (data?.channels ?? []).filter((c) => c.canRead);
+  const readable = (data?.channels ?? []).filter((c): c is Extract<AdminChannelDto, { canRead: true }> => c.canRead);
   const hidden = (data?.channels.length ?? 0) - readable.length;
   const fromDate = startOfLocalDay(from);
   const toDate = startOfLocalDay(to, 1); // the end day is included
@@ -527,6 +531,7 @@ function ExportTab({ channelId, onChannel }: { channelId: string; onChannel: (id
 
   const run = async (format: 'csv' | 'pdf') => {
     if (!channelId) return setProblem('Choose a channel to export.');
+    if (!readable.some((c) => String(c.id) === channelId)) return setProblem('This channel is no longer available to export. Choose a readable channel.');
     if (badRange) return setProblem('The start date must be on or before the end date.');
     setBusy(format);
     setProblem(null);
@@ -630,6 +635,8 @@ export function AdminPage() {
             />
           )}
           {tab === 'export' && <ExportTab channelId={exportChannel} onChannel={setExportChannel} />}
+          {tab === 'permissions' && <PermissionsTab />}
+          {tab === 'audit' && <AuditHistoryTab />}
         </div>
       </div>
     </div>

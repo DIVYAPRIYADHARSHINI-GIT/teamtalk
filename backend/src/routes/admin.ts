@@ -1,18 +1,20 @@
-// Admin panel: workspace overview, members and roles, channels, history export and the demo reset.
+// Admin panel: role permissions, account-management audit, members, channels, export and demo reset.
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
-import type { AdminChannelDto, AdminChannelsResponse, AdminOverviewDto, AdminUserDto, AdminUserResponse, AdminUsersResponse, ChannelResponse, CreatedUserResponse, PasswordResetResponse } from '../api.ts';
+import type { AdminChannelDto, AdminChannelResponse, AdminChannelsResponse, AdminOverviewDto, AdminUserDto, AdminUserResponse, AdminUsersResponse, CreatedUserResponse, PasswordResetResponse } from '../api.ts';
 import { accountMayAuthenticate, lockAdminMutation } from '../auth/account-mutations.ts';
 import { me, requireAdmin, requireAuth } from '../auth/middleware.ts';
 import { employeeMayAuthenticate } from '../auth/employee-policy.ts';
 import { hashPassword } from '../auth/password.ts';
+import { mayAdminister, permissionOverview } from '../auth/role-policy.ts';
 import { forgetAllSessions, forgetUser, revokeUserSessions } from '../auth/tokens.ts';
 import { cfg, getCtx, hub, VERSION } from '../context.ts';
-import { db, tx } from '../db.ts';
+import { db, tx, type Db } from '../db.ts';
 import { badRequest, forbidden, h, notFound, paramId, parse, zDate, zEmail, zLine } from '../http.ts';
 import { limiter } from '../limits.ts';
-import { audienceOf, channelById } from '../services/access.ts';
+import { audienceOf, channelById, withContentActor } from '../services/access.ts';
+import { adminAuditQuerySchema, listAdminAccountAudit, recordAdminAccountAudit } from '../services/admin-audit.ts';
 import { setArchived } from '../services/channels.ts';
 import { CHANNEL_DTO_COLUMNS, channelDto, memberCount, USER_COLUMNS, userDto, type ChannelDtoRow, type PublicUserRow } from '../services/dto.ts';
 import { exportChannel, isTimeZone } from '../services/export.ts';
@@ -20,6 +22,7 @@ import { queueLinkPreviews } from '../services/previews.ts';
 import { rearmScheduler } from '../services/scheduler.ts';
 import { resetDemo } from '../services/seed.ts';
 import { announceUser, createUser, maskEmail, temporaryPassword } from '../services/users.ts';
+import type { AuthUser } from '../types.ts';
 
 const DEMO_LOCKED = 'This is a shared demo login, so it cannot be changed.';
 
@@ -48,11 +51,63 @@ async function adminUser(id: number): Promise<AdminUserDto> {
   return adminUserDto(row);
 }
 
+/** Bounded reads revalidate current admin/session eligibility under the existing account gate. */
+function withAdminRead<R>(user: AuthUser, read: (t: Db, actor: AuthUser) => Promise<R>): Promise<R> {
+  return withContentActor(user, async (t, actor) => {
+    if (!mayAdminister(actor.role)) throw forbidden('Only workspace admins can do that.');
+    return read(t, actor);
+  });
+}
+
+type AdminChannelRow = ChannelDtoRow & { kind: 'channel'; name: string; message_count: number; file_count: number; is_member: boolean };
+
+/** ACL and metadata use one statement snapshot; the restricted branch is an explicit allowlist. */
+async function readAdminChannels(t: Db, userId: number, channelId?: number): Promise<AdminChannelDto[]> {
+  const rows = await t.many<AdminChannelRow>(
+    `select ${CHANNEL_DTO_COLUMNS},
+            (select count(*) from messages m where m.channel_id = c.id and m.kind <> 'system' and m.deleted_at is null) as message_count,
+            (select count(*) from files f where f.channel_id = c.id and f.message_id is not null) as file_count,
+            exists (select 1 from channel_members me where me.channel_id = c.id and me.user_id = $1) as is_member
+       from channels c where c.kind = 'channel' and ($2::bigint is null or c.id = $2)
+      order by (c.archived_at is not null), lower(c.name)`,
+    [userId, channelId ?? null],
+  );
+  return rows.map((row): AdminChannelDto => {
+    if (row.visibility === 'private' && !row.is_member) {
+      return {
+        id: row.id, kind: row.kind, name: row.name, visibility: 'private', isDefault: row.is_default,
+        archivedAt: row.archived_at?.toISOString() ?? null, canRead: false,
+      };
+    }
+    return { ...channelDto(row), kind: row.kind, name: row.name, messageCount: row.message_count, fileCount: row.file_count, canRead: true };
+  });
+}
+
+async function archiveAdminChannel(user: AuthUser, id: number, archived: boolean): Promise<AdminChannelDto> {
+  // The shared service retains its regular ChannelResponse contract and reader-only live audience.
+  // Never serialize its full DTO here: rebuild the management response with current membership.
+  await setArchived(user, id, archived, true);
+  return withAdminRead(user, async (t, actor) => {
+    const [channel] = await readAdminChannels(t, actor.id, id);
+    if (!channel) throw notFound('That channel does not exist.');
+    return channel;
+  });
+}
+
 export function adminRoutes(): Router {
   const r = Router();
   r.use(requireAuth, requireAdmin);
   const exportLimit = limiter({ windowMs: 10 * 60_000, max: 20, by: 'user', message: 'Too many exports in a short time. Please wait a few minutes and try again.' });
   const resetLimit = limiter({ windowMs: 60 * 60_000, max: 6, message: 'The demo was reset several times recently. Please try again later.' });
+
+  r.get('/permissions', h(async (req, res) => {
+    res.json(await withAdminRead(me(req), async () => permissionOverview({ employeeAuth: cfg().employeeAuth.enabled, demoMode: cfg().demoMode })));
+  }));
+
+  // Read-only API. Events are appended only within successful admin account transactions below.
+  r.get('/audit', h(async (req, res) => {
+    res.json(await withAdminRead(me(req), (t) => listAdminAccountAudit(parse(adminAuditQuerySchema, req.query), t)));
+  }));
 
   r.get(
     '/overview',
@@ -102,8 +157,10 @@ export function adminRoutes(): Router {
       const password = temporaryPassword(randomBytes);
       const passwordHash = await hashPassword(password);
       const created = await tx(async (t) => {
-        await lockAdminMutation(t, me(req));
-        return createUser(t, { name: input.name, email: input.email, password: '', passwordHash, role: input.role, title: input.title });
+        const actor = await lockAdminMutation(t, me(req));
+        const result = await createUser(t, { name: input.name, email: input.email, password: '', passwordHash, role: input.role, title: input.title });
+        await recordAdminAccountAudit(t, actor, result.user, { action: 'account.created' });
+        return result;
       });
       await announceUser(created);
       const body: CreatedUserResponse = { user: await adminUser(created.user.id), temporaryPassword: password };
@@ -119,11 +176,14 @@ export function adminRoutes(): Router {
       const id = paramId(req, 'id');
       const input = parse(updateSchema, req.body);
       const result = await tx(async (t) => {
-        await lockAdminMutation(t, admin);
+        const actor = await lockAdminMutation(t, admin);
         const current = await t.one<PublicUserRow>(`select ${USER_COLUMNS} from users where id = $1 for update`, [id]);
         if (!current) throw notFound('That person does not exist.');
         const roleChange = input.role !== undefined && input.role !== current.role;
         const statusChange = input.isActive !== undefined && input.isActive !== current.is_active;
+        const fields: ('name' | 'title')[] = [];
+        if (input.name !== undefined && input.name !== current.name) fields.push('name');
+        if (input.title !== undefined && input.title !== current.title) fields.push('title');
         if (cfg().employeeAuth.enabled && ((roleChange && input.role === 'admin') || (statusChange && input.isActive === true)) && !employeeMayAuthenticate(current, cfg().employeeAuth.allowedDomains)) {
           throw forbidden('Only a verified employee account can be activated or promoted.');
         }
@@ -136,6 +196,8 @@ export function adminRoutes(): Router {
           const admins = await t.many<PublicUserRow>(`select ${USER_COLUMNS} from users where role = 'admin' and is_active`);
           if (admins.filter(accountMayAuthenticate).length <= 1) throw forbidden('A workspace needs at least one admin. Make someone else an admin first.');
         }
+        // No-op requests must not rewrite a row, revoke sessions, announce changes or add audit events.
+        if (!roleChange && !statusChange && fields.length === 0) return null;
         const updated = await t.one<PublicUserRow>(
           `update users set name = coalesce($2, name), title = coalesce($3, title), role = coalesce($4, role), is_active = coalesce($5, is_active)
             where id = $1 returning ${USER_COLUMNS}`,
@@ -145,9 +207,18 @@ export function adminRoutes(): Router {
         if (!updated.is_active) await revokeUserSessions(id, undefined, t);
         const channels = statusChange ? (await t.many<{ channel_id: number }>(`select cm.channel_id from channel_members cm join channels c on c.id = cm.channel_id where cm.user_id = $1 and c.kind = 'channel'`, [id])).map((c) => c.channel_id) : [];
         if (statusChange && !updated.is_active) await t.query(`update scheduled_messages set status = 'failed', error = 'Your account was deactivated before this message was due.', updated_at = now() where user_id = $1 and status = 'pending'`, [id]);
+        // A mixed PATCH yields one event per actual category of change, all in the SAME transaction.
+        if (roleChange) await recordAdminAccountAudit(t, actor, updated, { action: 'account.role_changed', from: current.role, to: updated.role });
+        if (statusChange) await recordAdminAccountAudit(t, actor, updated, { action: updated.is_active ? 'account.activated' : 'account.deactivated', from: current.is_active, to: updated.is_active });
+        if (fields.length) await recordAdminAccountAudit(t, actor, updated, { action: 'account.profile_changed', fields });
         return { updated, statusChange, channels };
       });
 
+      if (!result) {
+        const body: AdminUserResponse = { user: await adminUser(id) };
+        res.json(body);
+        return;
+      }
       const { updated } = result;
       forgetUser(id);
       const send = hub();
@@ -179,13 +250,14 @@ export function adminRoutes(): Router {
       const password = temporaryPassword(randomBytes);
       const passwordHash = await hashPassword(password);
       await tx(async (t) => {
-        await lockAdminMutation(t, admin);
-        const target = await t.one<{ is_demo: boolean }>('select is_demo from users where id = $1 for update', [id]);
+        const actor = await lockAdminMutation(t, admin);
+        const target = await t.one<{ id: number; name: string; is_demo: boolean }>('select id, name, is_demo from users where id = $1 for update', [id]);
         if (!target) throw notFound('That person does not exist.');
         if (target.is_demo) throw forbidden(DEMO_LOCKED);
         if (id === admin.id) throw badRequest('To change your own password, use your profile settings.');
         await t.query('update users set password_hash = $2 where id = $1', [id, passwordHash]);
         await revokeUserSessions(id, undefined, t);
+        await recordAdminAccountAudit(t, actor, target, { action: 'account.password_reset' });
       });
       forgetUser(id);
       hub().disconnectUser(id);
@@ -196,20 +268,11 @@ export function adminRoutes(): Router {
 
   // ---- channels ------------------------------------------------------------------------
 
-  /** Every channel, including private ones the admin has not joined (names only: they cannot be read from here). */
+  /** Every named channel; unjoined private channels expose only their name and archive controls. */
   r.get(
     '/channels',
     h(async (req, res) => {
-      const rows = await db.many<ChannelDtoRow & { message_count: number; file_count: number; is_member: boolean }>(
-        `select ${CHANNEL_DTO_COLUMNS},
-                (select count(*) from messages m where m.channel_id = c.id and m.kind <> 'system' and m.deleted_at is null) as message_count,
-                (select count(*) from files f where f.channel_id = c.id and f.message_id is not null) as file_count,
-                exists (select 1 from channel_members me where me.channel_id = c.id and me.user_id = $1) as is_member
-           from channels c where c.kind = 'channel'
-          order by (c.archived_at is not null), lower(c.name)`,
-        [me(req).id],
-      );
-      const channels: AdminChannelDto[] = rows.map((row) => ({ ...channelDto(row), messageCount: row.message_count, fileCount: row.file_count, canRead: row.visibility === 'public' || row.is_member }));
+      const channels = await withAdminRead(me(req), (t, actor) => readAdminChannels(t, actor.id));
       const body: AdminChannelsResponse = { channels };
       res.json(body);
     }),
@@ -218,7 +281,7 @@ export function adminRoutes(): Router {
   r.post(
     '/channels/:id/archive',
     h(async (req, res) => {
-      const body: ChannelResponse = { channel: await setArchived(me(req), paramId(req, 'id'), true, true) };
+      const body: AdminChannelResponse = { channel: await archiveAdminChannel(me(req), paramId(req, 'id'), true) };
       res.json(body);
     }),
   );
@@ -226,7 +289,7 @@ export function adminRoutes(): Router {
   r.post(
     '/channels/:id/unarchive',
     h(async (req, res) => {
-      const body: ChannelResponse = { channel: await setArchived(me(req), paramId(req, 'id'), false, true) };
+      const body: AdminChannelResponse = { channel: await archiveAdminChannel(me(req), paramId(req, 'id'), false) };
       res.json(body);
     }),
   );
@@ -240,12 +303,17 @@ export function adminRoutes(): Router {
       const id = paramId(req, 'id');
       const q = parse(exportSchema, req.query);
       if (q.from && q.to && q.from >= q.to) throw badRequest('The start date must be before the end date.');
-      const channel = await channelById(db, id);
-      if (!channel || channel.kind !== 'channel') throw notFound('That channel does not exist.');
-      if (channel.visibility === 'private') {
-        const member = await db.one('select 1 from channel_members where channel_id = $1 and user_id = $2', [id, admin.id]);
-        if (!member) throw forbidden('This is a private channel that you are not a member of, so its messages cannot be exported.');
-      }
+      const channel = await withAdminRead(admin, async (t, actor) => {
+        const current = await channelById(t, id);
+        if (!current || current.kind !== 'channel') throw notFound('That channel does not exist.');
+        if (current.visibility === 'private') {
+          const member = await t.one('select 1 from channel_members where channel_id = $1 and user_id = $2', [id, actor.id]);
+          if (!member) throw forbidden('This is a private channel that you are not a member of, so its messages cannot be exported.');
+        }
+        return current;
+      });
+      // Admission is revalidated above; streaming is unchanged and does not hold account locks.
+      // A later revocation cannot retroactively cancel an already admitted export.
       const timeZone = q.tz && isTimeZone(q.tz) ? q.tz : 'UTC';
       await exportChannel(res, channel, { format: q.format, from: q.from, to: q.to, timeZone, exportedBy: admin.name });
     }),
@@ -257,9 +325,9 @@ export function adminRoutes(): Router {
   r.post(
     '/demo/reset',
     resetLimit,
-    h(async (_req, res) => {
+    h(async (req, res) => {
       if (!cfg().demoMode) throw notFound();
-      const seeded = await resetDemo();
+      const seeded = await resetDemo(undefined, me(req));
       forgetAllSessions();
       hub().kickAll({ t: 'demo.reset' });
       rearmScheduler();

@@ -418,3 +418,77 @@ formatting warning, not an application failure or an unreviewed source change.
 - The owner-approved next action is a normal scoped TeamTalk commit/push to main, triggering the
   existing free-host deployments. No live-success claim is made by this pre-publication record;
   post-deployment read-only evidence is recorded separately. No OTP activation or paid service is authorized.
+
+## Published partial release, then separately scoped local access upgrade
+
+- The partial release was normally committed/pushed as `c32954fc3866cf3d05e2d8cb5e8b0dd09c914c15` on
+  7 December. Vercel production became `dpl_GgqtTX8pujV6RWTSCc7YN3asrbWB`, Ready; the live backend
+  exposed new availability/calls/meetings endpoints. Exact Render Git SHA was not independently read.
+- Post-deployment read-only checks passed25 of25 at16:01 IST. Account/message/file counts matched
+  9/195/7 and93,916 stored file bytes. No status was saved, meeting created or call placed. The actual
+  live call connection remained untested. See `TeamTalk_Partial_Release.md` and its linked JSON.
+- The owner then selected **Strengthen Admin / Member** for a NEW local upgrade: permissions overview,
+  admin account audit history, real DB read/write checks and focused security hardening. That choice
+  did not authorize a new deployment, live role changes, destructive tests or live security probes.
+
+## Local access/security implementation — 8 December 2026, IST
+
+- Added migration006's account audit table/indexes only; no backfill or retention purge. Audit insertion
+  and account/session changes share a transaction; successful/no-op/denied actions are distinguished.
+- Kept exactly Admin and Member. Added15 descriptive permission rules and read-only admin permission/
+  history endpoints, plus responsive Permissions and Audit history tabs. History filters/paginates real
+  stored events; names are bounded account snapshots, not proof of which human used a shared demo login.
+- Tightened private metadata, privileged actor/ACL writes, acknowledgement audience, scheduler locking,
+  upload quota atomicity, TLS options and non-idempotent HTTP retries. Existing private DM/author/
+  creator/organizer boundaries, password/session fixes, OTP-off and file preservation remain.
+- Before correction, the new retry test observed2 failures/16 controls passed. Other fixes originated
+  in code review; no pre-fix live exploit or remote provider test is claimed. All failure classifications
+  and source-only vs executed evidence are retained in BUG_LOG and the local technical handoffs.
+- Parent combined preflight passed backend648 of648, frontend209 of209, tools5 of5 and typecheck. The
+  original isolated fixture reset tests remain in the full suite; no existing/live workspace was reset.
+- New production-browser journey passed29 of29 after correcting a mistaken16-versus15 policy-count
+  assumption. Real local UI/API/PG writes, another browser's role updates, authorization denials,
+  reload/API-restart persistence and mobile/light/dark accessibility were exercised. Masked screenshots
+  were observed in Designer; an oversized technical notice was then moved into a native disclosure.
+- The final source-frozen3-pipeline series started at11:09 IST,8 December. It includes all original,
+  auth, native collaboration and new roles/audit journeys. It must complete before release readiness
+  is claimed. No new commit/push/live migration or host/environment modification has occurred.
+
+### Local roles/security acceptance complete — 8 December 2026, 11:28:05 IST
+
+- **3 of 3** consecutive complete pipelines passed, from11:09:37 to11:28:05 IST. All39 process stages
+  exited0. Application/test/config source and all result/private-log hashes were recomputed and match.
+- Each pipeline: backend **648 of648**, frontend **209 of209**, tools **5 of5**, original browser
+  **256 of256**, production/StrictMode link **54 of54 each**, OTP **33 of33 each**, native collaboration
+  **43 of43**, new roles/audit browser **29 of29**;19 syntax scripts, typecheck and production build passed.
+- Report: `acceptance-20261208053937-f81df33d.json`;161 source files, SHA-256
+  `271e3a485b491b88f6ca06f7199c102f8885a2895fbf975c559b1207c433c0a2`.
+  Final roles/audit run: `20261208-112736-30038b45`. The time-conditional original scheduling test was
+  retained, hence256 morning checks rather than the prior afternoon255.
+- All16 fixture listening ports were released. Final responsive screenshots were inspected and three
+  synthetic, masked copies retained in `reports/evidence/access/`; no live data/credentials are shown.
+- Collaboration teardown-warning counts were7/0/0 (all runtime/cleanup checks and exits passed); the
+  old harness retains no warning text, so TEST-WARN-01 remains unclassified. New roles/audit warnings0.
+- Candidate review found no forbidden private/build/profile/env paths or dependency changes. Three
+  credential-shaped URI matches were inspected: all are non-connecting synthetic TLS parser fixtures,
+  not usable credentials. Local workstation paths were removed from the authored Markdown handoffs.
+- The new upgrade remains uncommitted/unpushed on top of live partial-releasec32954f. No new deployment,
+  environment update, live migration, real mail or live permission/write test occurred. Separate owner
+  approval is required; prior partial-release approval is not reused for this upgrade.
+
+### Roles/security rollout authorized — 8 December 2026, IST
+
+- The owner first requested a controlled live-write plan. The proposed new QA account/private channel/
+  message and QA-only role changes were described, but the owner selected **“Deploy, but keep live checks
+  read-only.”** Therefore NO QA records, live role/status/content writes or live security probes are allowed.
+- The owner separately selected **“Confirmed — proceed with read-only rollout”** for current free/no-card
+  services, database recovery readiness and standard TCP database-URL compatibility. These are private
+  owner attestations, not independently inspected/tested recovery or connection-string access.
+- Existing gh/Vercel sessions and repo-local author identity were verified; remote main stillc32954f.
+  No new login, paid resource, environment/key rotation, dependency install or other app was involved.
+- Fresh authorized read-only baseline passed3 of3 at13:35 IST:9 accounts/9 active,196 messages,7 attached
+  files,93,916 file bytes,8 channels. One own session was created/revoked; no content or roles changed.
+  Evidence: `live/access-20261208-133546-810cef75-before.json`; account fingerprints remain private.
+- Next action is the approved scoped commit/push of the source validated by
+  `acceptance-20261208053937-f81df33d.json`, followed by read-only live checks. A completed deployment
+  is not inferred from approval or from this pre-publication record.

@@ -1,0 +1,290 @@
+{
+  "runId": "20261208-110237-3ba6f0e4",
+  "startedIst": "08 Dec 2026, 11:02:37 IST",
+  "finishedIst": "08 Dec 2026, 11:02:49 IST",
+  "frontendMode": "production",
+  "success": true,
+  "passed": 29,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "01 fresh local paths, free ports and production build",
+      "pass": true
+    },
+    {
+      "name": "02 real isolated PostgreSQL/API; existing two roles; mail and media disabled",
+      "pass": true
+    },
+    {
+      "name": "03 actual password sign-in and WS readiness with no login role selector",
+      "pass": true
+    },
+    {
+      "name": "04 member cannot read administrative policy or audit or change roles",
+      "pass": true
+    },
+    {
+      "name": "05 admin permission overview loads real policy and private boundaries",
+      "pass": true
+    },
+    {
+      "name": "06 empty history is honest, not fabricated or backfilled",
+      "pass": true
+    },
+    {
+      "name": "07 admin creates a Member through the actual form and database transaction",
+      "pass": true
+    },
+    {
+      "name": "08 creation history is server-derived and excludes credential/email fields",
+      "pass": true
+    },
+    {
+      "name": "09 allowed role write persists and reaches the affected browser live",
+      "pass": true
+    },
+    {
+      "name": "10 role history shows exact before/after and filter reads the real API",
+      "pass": true
+    },
+    {
+      "name": "11 demotion removes Admin access and leaves an accurate history",
+      "pass": true
+    },
+    {
+      "name": "12 unchanged account PATCH adds no fabricated success event",
+      "pass": true
+    },
+    {
+      "name": "13 deactivation persists, revokes access, and is visible in the UI",
+      "pass": true
+    },
+    {
+      "name": "14 reactivation is explicit and allows the existing password again",
+      "pass": true
+    },
+    {
+      "name": "15 reset records no password and invalidates the previous session",
+      "pass": true
+    },
+    {
+      "name": "16 private channel inventory is minimal and does not grant history access",
+      "pass": true
+    },
+    {
+      "name": "17 multiple real role writes produce bounded, unique cursor pages",
+      "pass": true
+    },
+    {
+      "name": "18 browser reload re-reads persisted history without duplicates",
+      "pass": true
+    },
+    {
+      "name": "19 API restart preserves accounts/history and reconnects real browsers",
+      "pass": true
+    },
+    {
+      "name": "Permissions accessibility at 1440px light",
+      "pass": true
+    },
+    {
+      "name": "Audit history accessibility at 1440px light",
+      "pass": true
+    },
+    {
+      "name": "Permissions accessibility at 390px light",
+      "pass": true
+    },
+    {
+      "name": "Audit history accessibility at 390px light",
+      "pass": true
+    },
+    {
+      "name": "Permissions accessibility at 1440px dark",
+      "pass": true
+    },
+    {
+      "name": "Audit history accessibility at 1440px dark",
+      "pass": true
+    },
+    {
+      "name": "Permissions accessibility at 390px dark",
+      "pass": true
+    },
+    {
+      "name": "Audit history accessibility at 390px dark",
+      "pass": true
+    },
+    {
+      "name": "20 no unexpected browser/network errors or secret fields in history",
+      "pass": true
+    },
+    {
+      "name": "21 fixture browsers, API, database connections, web and PostgreSQL close cleanly",
+      "pass": true
+    }
+  ],
+  "accessibility": [
+    {
+      "label": "permissions-desktop-light",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "permissions-1440-light",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "audit-1440-light",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "permissions-390-light",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "audit-390-light",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "permissions-1440-dark",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "audit-1440-dark",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "permissions-390-dark",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    },
+    {
+      "label": "audit-390-dark",
+      "serious": 0,
+      "lesser": 0,
+      "unresolved": 0,
+      "rules": []
+    }
+  ],
+  "captures": [
+    {
+      "label": "permissions-desktop-light",
+      "actor": "admin",
+      "filename": "permissions-desktop-light-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "permissions-1440-light",
+      "actor": "admin",
+      "filename": "permissions-1440-light-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "audit-1440-light",
+      "actor": "admin",
+      "filename": "audit-1440-light-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "permissions-390-light",
+      "actor": "admin",
+      "filename": "permissions-390-light-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "audit-390-light",
+      "actor": "admin",
+      "filename": "audit-390-light-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "permissions-1440-dark",
+      "actor": "admin",
+      "filename": "permissions-1440-dark-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "audit-1440-dark",
+      "actor": "admin",
+      "filename": "audit-1440-dark-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "permissions-390-dark",
+      "actor": "admin",
+      "filename": "permissions-390-dark-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "audit-390-dark",
+      "actor": "admin",
+      "filename": "audit-390-dark-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    }
+  ],
+  "actors": [
+    {
+      "who": "admin",
+      "ready": 3,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "external": 0
+    },
+    {
+      "who": "member",
+      "ready": 3,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "external": 0
+    },
+    {
+      "who": "managed",
+      "ready": 4,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "external": 0
+    }
+  ],
+  "issues": [],
+  "warnings": [],
+  "cleanup": {
+    "browsers": true,
+    "api": true,
+    "poolConnections": true,
+    "web": true,
+    "postgres": true,
+    "ports": true
+  },
+  "realEmailsSent": 0,
+  "liveRequests": 0,
+  "mediaRequested": false,
+  "screenshots": "reports/screenshots/rbac/20261208-110237-3ba6f0e4/",
+  "limitations": [
+    "Isolated local PostgreSQL and synthetic accounts, not a production write/security probe.",
+    "No broad security certification, remote TLS handshake, distributed-cache or physical-device test.",
+    "Admin-only history is not tamper-proof; demo reset and database-owner access have the documented limits."
+  ]
+}

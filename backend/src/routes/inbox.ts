@@ -4,10 +4,10 @@ import { z } from 'zod';
 import type { NotificationsPage, NotificationsReadResponse, SavedResponse, ScheduledListResponse, ScheduledResponse } from '../api.ts';
 import { me, requireAuth } from '../auth/middleware.ts';
 import { hub, LIMITS } from '../context.ts';
-import { db, tx } from '../db.ts';
+import { db, safeDbMessage, type Db } from '../db.ts';
 import { badRequest, h, notFound, paramId, parse, zDate, zId, zText } from '../http.ts';
 import { limiter } from '../limits.ts';
-import { assertCanPost, readableSql, requireRead } from '../services/access.ts';
+import { assertCanPost, lockChannel, readableSql, requireRead, withContentActor } from '../services/access.ts';
 import { hydrateMessages, notificationDto, SCHEDULED_COLUMNS, scheduledDto, unreadNotifications, type NotificationRow, type ScheduledRow } from '../services/dto.ts';
 import { pushMembership } from '../services/messages.ts';
 import { pendingCount, rearmScheduler } from '../services/scheduler.ts';
@@ -43,6 +43,17 @@ const searchSchema = z.object({
 });
 const scheduleSchema = z.object({ channelId: zId, body: zText('Message', 1, LIMITS.messageMaxLength), sendAt: zDate });
 const rescheduleSchema = z.object({ body: zText('Message', 1, LIMITS.messageMaxLength).optional(), sendAt: zDate.optional() });
+
+/** Inside withContentActor: locate only our own row, then channel BEFORE scheduled, like the worker. */
+async function lockOwnScheduled(t: Db, id: number, userId: number): Promise<ScheduledRow | undefined> {
+  const location = await t.one<{ channel_id: number }>('select channel_id from scheduled_messages where id = $1 and user_id = $2', [id, userId]);
+  if (!location) return undefined;
+  await lockChannel(t, location.channel_id);
+  return t.one<ScheduledRow>(
+    `select ${SCHEDULED_COLUMNS} from scheduled_messages where id = $1 and user_id = $2 and channel_id = $3 for update`,
+    [id, userId, location.channel_id],
+  );
+}
 
 export function inboxRoutes(): Router {
   const r = Router();
@@ -140,18 +151,25 @@ export function inboxRoutes(): Router {
 
   // ---- scheduled messages ------------------------------------------------------------
 
-  const notifyPending = async (userId: number) => hub().sendToUser(userId, { t: 'scheduled.updated', pending: await pendingCount(userId) });
+  const notifyPending = async (userId: number): Promise<void> => {
+    try { hub().sendToUser(userId, { t: 'scheduled.updated', pending: await pendingCount(userId) }); }
+    catch (err) {
+      // Only called after commit/response. Never turn a failed badge read into a retryable create error.
+      console.warn(`[scheduled] change committed; pending-count notification failed: ${safeDbMessage(err)}`);
+    }
+  };
 
   /** Waiting messages first, then the ones sent or failed in the last week. */
   r.get(
     '/scheduled',
     h(async (req, res) => {
-      const rows = await db.many<ScheduledRow>(
+      // These are the author's own drafts/history, including failed items they may still cancel.
+      const rows = await withContentActor(me(req), (t, actor) => t.many<ScheduledRow>(
         `select ${SCHEDULED_COLUMNS} from scheduled_messages
           where user_id = $1 and (status = 'pending' or updated_at > now() - interval '7 days')
           order by (status = 'pending') desc, case when status = 'pending' then send_at end asc, updated_at desc limit 200`,
-        [me(req).id],
-      );
+        [actor.id],
+      ));
       const body: ScheduledListResponse = { items: rows.map(scheduledDto) };
       res.json(body);
     }),
@@ -163,19 +181,22 @@ export function inboxRoutes(): Router {
       const user = me(req);
       const input = parse(scheduleSchema, req.body);
       checkSendAt(input.sendAt);
-      const row = await tx(async (t) => {
+      const row = await withContentActor(user, async (t, actor) => {
         // The same checks run again when the message is due.
-        const access = await requireRead(t, input.channelId, user);
-        await assertCanPost(t, access, user, false);
+        await lockChannel(t, input.channelId);
+        checkSendAt(input.sendAt); // a lock wait may have used up the requested lead time
+        const access = await requireRead(t, input.channelId, actor);
+        await assertCanPost(t, access, actor, false);
         const waiting = await t.one<{ n: number }>(`select count(*) as n from scheduled_messages where user_id = $1 and status = 'pending'`, [user.id]);
         if ((waiting?.n ?? 0) >= LIMITS.scheduledPerUser) throw badRequest(`You can have at most ${LIMITS.scheduledPerUser} scheduled messages waiting.`);
-        return t.one<ScheduledRow>(`insert into scheduled_messages (user_id, channel_id, body, send_at) values ($1, $2, $3, $4) returning ${SCHEDULED_COLUMNS}`, [user.id, input.channelId, input.body, input.sendAt]);
+        const inserted = await t.one<ScheduledRow>(`insert into scheduled_messages (user_id, channel_id, body, send_at) values ($1, $2, $3, $4) returning ${SCHEDULED_COLUMNS}`, [actor.id, input.channelId, input.body, input.sendAt]);
+        if (!inserted) throw new Error('Scheduled message insert returned no row');
+        return inserted;
       });
-      if (!row) throw new Error('Scheduled message insert returned no row');
       rearmScheduler();
-      await notifyPending(user.id);
       const body: ScheduledResponse = { item: scheduledDto(row) };
       res.status(201).json(body);
+      void notifyPending(user.id);
     }),
   );
 
@@ -187,22 +208,26 @@ export function inboxRoutes(): Router {
       const id = paramId(req, 'id');
       const input = parse(rescheduleSchema, req.body);
       if (input.sendAt) checkSendAt(input.sendAt);
-      const row = await tx(async (t) => {
-        const current = await t.one<ScheduledRow>(`select ${SCHEDULED_COLUMNS} from scheduled_messages where id = $1 and user_id = $2 for update`, [id, user.id]);
+      const row = await withContentActor(user, async (t, actor) => {
+        const current = await lockOwnScheduled(t, id, actor.id);
         if (!current) throw notFound('That scheduled message no longer exists.');
         if (current.status === 'sent') throw badRequest('This message has already been sent.');
         if (current.status === 'failed' && !input.sendAt) throw badRequest('Choose a new time to send this message again.', { sendAt: 'Choose a new time' });
-        return t.one<ScheduledRow>(
+        if (input.sendAt) checkSendAt(input.sendAt);
+        const access = await requireRead(t, current.channel_id, actor);
+        await assertCanPost(t, access, actor, false);
+        const updated = await t.one<ScheduledRow>(
           `update scheduled_messages set body = coalesce($2, body), send_at = coalesce($3, send_at), status = 'pending', error = null, updated_at = now()
             where id = $1 returning ${SCHEDULED_COLUMNS}`,
           [id, input.body ?? null, input.sendAt ?? null],
         );
+        if (!updated) throw notFound('That scheduled message no longer exists.');
+        return updated;
       });
-      if (!row) throw notFound('That scheduled message no longer exists.');
       rearmScheduler();
-      await notifyPending(user.id);
       const body: ScheduledResponse = { item: scheduledDto(row) };
       res.json(body);
+      void notifyPending(user.id);
     }),
   );
 
@@ -211,11 +236,19 @@ export function inboxRoutes(): Router {
     '/scheduled/:id/send',
     h(async (req, res) => {
       const user = me(req);
-      const row = await db.one<ScheduledRow>(
-        `update scheduled_messages set send_at = now(), updated_at = now() where id = $1 and user_id = $2 and status = 'pending' returning ${SCHEDULED_COLUMNS}`,
-        [paramId(req, 'id'), user.id],
-      );
-      if (!row) throw notFound('That scheduled message is no longer waiting.');
+      const id = paramId(req, 'id');
+      const row = await withContentActor(user, async (t, actor) => {
+        const current = await lockOwnScheduled(t, id, actor.id);
+        if (!current || current.status !== 'pending') throw notFound('That scheduled message is no longer waiting.');
+        const access = await requireRead(t, current.channel_id, actor);
+        await assertCanPost(t, access, actor, false);
+        const updated = await t.one<ScheduledRow>(
+          `update scheduled_messages set send_at = now(), updated_at = now() where id = $1 and user_id = $2 and status = 'pending' returning ${SCHEDULED_COLUMNS}`,
+          [id, actor.id],
+        );
+        if (!updated) throw notFound('That scheduled message is no longer waiting.');
+        return updated;
+      });
       rearmScheduler();
       const body: ScheduledResponse = { item: scheduledDto(row) };
       res.json(body);
@@ -227,11 +260,16 @@ export function inboxRoutes(): Router {
     '/scheduled/:id',
     h(async (req, res) => {
       const user = me(req);
-      const removed = await db.query('delete from scheduled_messages where id = $1 and user_id = $2', [paramId(req, 'id'), user.id]);
-      if (removed.rowCount === 0) throw notFound('That scheduled message no longer exists.');
+      const id = paramId(req, 'id');
+      await withContentActor(user, async (t, actor) => {
+        const current = await lockOwnScheduled(t, id, actor.id);
+        if (!current) throw notFound('That scheduled message no longer exists.');
+        // Cancellation/history dismissal is still allowed after losing channel access; never a send.
+        await t.query('delete from scheduled_messages where id = $1 and user_id = $2', [id, actor.id]);
+      });
       rearmScheduler();
-      await notifyPending(user.id);
       res.status(204).end();
+      void notifyPending(user.id);
     }),
   );
 

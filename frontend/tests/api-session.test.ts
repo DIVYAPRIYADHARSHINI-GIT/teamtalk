@@ -91,4 +91,19 @@ describe('HTTP requests are bound to the session that started them', () => {
     expect(await rejects(client.api.post('/api/auth/verification/complete', {}, { anonymous: true, patienceMs: 0 }))).toBe(true);
     expect(fetcher.mock.calls.length).toBe(1);
   });
+
+  it.each([502, 503, 504])('does not replay an ordinary write after an ambiguous HTTP %s', async (status) => {
+    fetcher.mockResolvedValueOnce(json(status)).mockResolvedValueOnce(json());
+    const outcome = rejects(client.api.post('/api/scheduled', { body: 'Synthetic scheduled item' }));
+    await flush(); await vi.advanceTimersByTimeAsync(1600);
+    expect(await outcome).toBe(true);
+    expect(fetcher.mock.calls.length).toBe(1);
+  });
+  it.each([502, 503, 504])('retains retries for an explicitly idempotent write after HTTP %s', async (status) => {
+    fetcher.mockResolvedValueOnce(json(status)).mockResolvedValueOnce(json());
+    const outcome = client.api.post<{ ok: boolean }>('/api/example-deduplicated', { clientId: 'synthetic-client-id' }, { idempotent: true });
+    await flush(); await vi.advanceTimersByTimeAsync(1600);
+    expect((await outcome).ok).toBe(true);
+    expect(fetcher.mock.calls.length).toBe(2);
+  });
 });

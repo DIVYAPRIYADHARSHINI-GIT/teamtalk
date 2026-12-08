@@ -1,13 +1,14 @@
 // Creating messages: validation of mentions and attachments, thread bookkeeping, unread state,
 // notifications and the live events that follow. Used by the REST routes, the scheduler and channel events.
 import type { AckCountDto, MessageDto, NotificationKind, SystemEventDto } from '../api.ts';
+import { accountMayAuthenticate } from '../auth/account-mutations.ts';
 import { cfg, hub, LIMITS } from '../context.ts';
-import { db, isUniqueViolation, tx, type Db } from '../db.ts';
-import { badRequest, conflict, notFound } from '../http.ts';
-import type { AuthUser, ChannelNotify, ChannelRow, MessageRow } from '../types.ts';
+import { db, isUniqueViolation, type Db } from '../db.ts';
+import { badRequest, conflict, HttpError, notFound } from '../http.ts';
+import type { AuthUser, ChannelNotify, ChannelRow, MessageRow, UserRow } from '../types.ts';
 import { MESSAGE_COLUMNS } from '../types.ts';
 import type { Audience } from '../ws/hub.ts';
-import { adminIds, assertCanPost, audienceOf, requireRead, type Access, type Who } from './access.ts';
+import { adminReaderIds, assertCanPost, audienceOf, lockChannel, requireRead, withContentActor, type Access, type Who } from './access.ts';
 import { ackCounts, channelDtoById, hydrateOne, membershipDto, membershipDtos, notificationDto, unreadNotifications, type NotificationRow } from './dto.ts';
 import { queueLinkPreviews } from './previews.ts';
 import { parseMentions } from './text.ts';
@@ -157,26 +158,48 @@ export type Created = {
   thread: { rootId: number; replyCount: number; lastReplyAt: Date | null } | null;
 };
 
-/** Inserts a message and everything that belongs to it. Does not send live events (see `announceCreated`). */
+/**
+ * Inserts a message and its dependents. HTTP callers use withContentActor first; the scheduler
+ * deliberately has no live-session requirement. Channel events already hold the caller's ACL lock.
+ * Does not send live events (see `announceCreated`).
+ */
 export async function insertMessage(t: Db, access: Access, actor: Who, input: CreateInput): Promise<Created> {
+  if (!input.skipPostCheck) {
+    // Includes the worker: never use an Access snapshot taken before waiting for this lock.
+    await lockChannel(t, input.channelId);
+    access = await requireRead(t, input.channelId, actor);
+  }
   const { channel } = access;
   const kind = input.kind ?? 'text';
   const rootId = input.threadRootId ?? null;
   const fileIds = [...new Set(input.fileIds ?? [])];
 
-  if (!input.skipPostCheck) await assertCanPost(t, access, actor, rootId !== null);
   if (kind === 'text' && !input.body && fileIds.length === 0) throw badRequest('Write a message or attach a file.');
   if (fileIds.length > LIMITS.filesPerMessage) throw badRequest(`A message can have at most ${LIMITS.filesPerMessage} files.`);
 
   if (rootId !== null) {
     // Locking the parent keeps the reply count right and stops it being deleted while the reply is stored.
     const root = await t.one<{ channel_id: number; thread_root_id: number | null; kind: string }>(
-      'select channel_id, thread_root_id, kind from messages where id = $1 for update',
-      [rootId],
+      'select channel_id, thread_root_id, kind from messages where id = $1 and channel_id = $2 for update',
+      [rootId, channel.id],
     );
     if (!root || root.channel_id !== channel.id) throw notFound('The message you are replying to no longer exists.');
     if (root.thread_root_id !== null) throw badRequest('Reply in the original thread instead of replying to a reply.');
     if (root.kind === 'system') throw badRequest('You cannot reply to this message.');
+  }
+
+  if (!input.skipPostCheck) {
+    // Re-read worker eligibility/role after ACL/root waits, without inventing an HTTP session.
+    // Do NOT acquire an actor lock here: scheduler.ts already holds a scheduled row, while account
+    // deactivation locks user -> scheduled rows. Full worker/account serialization needs that caller
+    // to acquire the actor guard BEFORE its scheduled-row lock, not an inverted lock here.
+    const current = await t.one<Pick<UserRow, 'id' | 'role' | 'is_active' | 'email' | 'is_demo' | 'email_verified_at'>>(
+      'select id, role, is_active, email, is_demo, email_verified_at from users where id = $1', [actor.id],
+    );
+    if (!current || !current.is_active) throw new HttpError(403, 'inactive', 'Your account was deactivated before this message could be sent.');
+    if (!accountMayAuthenticate(current)) throw new HttpError(403, 'employee_verification_required', 'Your company email must be verified before this message can be sent.');
+    actor = { ...actor, role: current.role };
+    await assertCanPost(t, access, actor, rootId !== null);
   }
 
   const mentions = kind === 'system' ? { ids: [] as number[], scope: null } : await resolveMentions(t, input.body, channel);
@@ -284,7 +307,7 @@ export async function announceCreated(created: Created): Promise<{ message: Mess
   let ack: AckCountDto | undefined;
   if (message.announcement) {
     ack = (await ackCounts(db, [row])).get(row.id);
-    if (ack) h.sendToUsers(await adminIds(db), { t: 'ack.count', messageId: row.id, channelId: channel.id, ack });
+    if (ack) h.sendToUsers(await adminReaderIds(db, channel.id), { t: 'ack.count', messageId: row.id, channelId: channel.id, ack });
   }
 
   if (row.kind !== 'system' && cfg().linkPreviews) queueLinkPreviews(row.id, row.body);
@@ -296,34 +319,41 @@ export async function announceCreated(created: Created): Promise<{ message: Mess
  * A retry with the same `clientId` returns the message that was already stored, so nothing is posted twice.
  */
 export async function createMessage(user: AuthUser, input: CreateInput): Promise<{ message: MessageDto; duplicate: boolean }> {
-  const viewer = { id: user.id, role: user.role };
-  const alreadySent = async (): Promise<MessageDto | null> => {
+  // Both duplicate paths run under fresh actor/session and channel locks. Dedupe is a READ, not a
+  // new post: an archived channel/public nonmember may still read, but a removed private member may not.
+  const alreadySent = async (t: Db, viewer: AuthUser): Promise<MessageDto | null> => {
     if (!input.clientId) return null;
-    const row = await db.one<MessageRow>(`select ${MESSAGE_COLUMNS} from messages m where m.user_id = $1 and m.client_id = $2`, [user.id, input.clientId]);
+    const row = await t.one<MessageRow>(`select ${MESSAGE_COLUMNS} from messages m where m.user_id = $1 and m.client_id = $2`, [viewer.id, input.clientId]);
     if (!row) return null;
+    await requireRead(t, input.channelId, viewer);
     if (row.channel_id !== input.channelId) throw conflict('This message id was already used in another conversation.');
-    return hydrateOne(db, row, viewer);
+    return hydrateOne(t, row, viewer);
   };
 
-  const before = await alreadySent();
-  if (before) return { message: before, duplicate: true };
-
-  let created: Created;
+  let result: { created: Created; viewer: AuthUser } | { duplicate: MessageDto };
   try {
-    created = await tx(async (t) => {
-      const access = await requireRead(t, input.channelId, user);
-      return insertMessage(t, access, user, input);
+    result = await withContentActor(user, async (t, viewer) => {
+      await lockChannel(t, input.channelId);
+      const before = await alreadySent(t, viewer);
+      if (before) return { duplicate: before };
+      const access = await requireRead(t, input.channelId, viewer);
+      return { created: await insertMessage(t, access, viewer, input), viewer };
     });
   } catch (err) {
     if (err instanceof DuplicateSend) {
-      const existing = await alreadySent();
+      // The failed insert transaction has rolled back. Access may have been revoked in between.
+      const existing = await withContentActor(user, async (t, viewer) => {
+        await lockChannel(t, input.channelId);
+        return alreadySent(t, viewer);
+      });
       if (existing) return { message: existing, duplicate: true };
       throw conflict('This message was already sent.');
     }
     throw err;
   }
 
-  const { message, ack } = await announceCreated(created);
+  if ('duplicate' in result) return { message: result.duplicate, duplicate: true };
+  const { message, ack } = await announceCreated(result.created);
   // The sender's copy carries their own view of the new message; nobody has reacted or voted yet.
   const mine: MessageDto = { ...message };
   if (message.announcement || message.poll) {
@@ -331,7 +361,7 @@ export async function createMessage(user: AuthUser, input: CreateInput): Promise
     if (message.announcement) mine.viewer.acked = false;
     if (message.poll) mine.viewer.pollVotes = [];
   }
-  if (ack && user.role === 'admin') mine.ack = ack;
+  if (ack && result.viewer.role === 'admin') mine.ack = ack;
   return { message: mine, duplicate: false };
 }
 

@@ -1,13 +1,68 @@
 // Who may read, post in and manage a channel. Every route goes through these checks.
-import type { Db } from '../db.ts';
-import { forbidden, HttpError, notFound } from '../http.ts';
-import type { AuthUser, ChannelRow, MemberRow, MessageRow } from '../types.ts';
+import { accountMayAuthenticate } from '../auth/account-mutations.ts';
+import { tx, type Db } from '../db.ts';
+import { forbidden, HttpError, notFound, unauthorized } from '../http.ts';
+import type { AuthUser, ChannelRow, MemberRow, MessageRow, UserRow } from '../types.ts';
 import { MESSAGE_COLUMNS } from '../types.ts';
 import type { Audience } from '../ws/hub.ts';
 
 export type Access = { channel: ChannelRow; member: MemberRow | null };
-/** The parts of the signed-in user that permission checks need. */
+/** Read checks and server-written events need only identity/role; HTTP writes must retain AuthUser. */
 export type Who = Pick<AuthUser, 'id' | 'role'>;
+
+// Shared side of auth/account-mutations.ts's exclusive lock. Acquire BEFORE actor/resource locks:
+// an admin holds its own user row before a target row, while content may FK-reference both users.
+const ACCOUNT_MUTATION_LOCK = 727_408;
+
+/** HTTP-only transaction: use current eligibility/role/session, never a delayed middleware snapshot. */
+export function withContentActor<R>(user: AuthUser, action: (t: Db, actor: AuthUser) => Promise<R>): Promise<R> {
+  return tx(async (t) => {
+    await t.query('set transaction isolation level read committed');
+    await t.query('select pg_advisory_xact_lock_shared($1)', [ACCOUNT_MUTATION_LOCK]);
+    // SHARE blocks account changes but permits KEY SHARE from notifications, calls and meetings.
+    // FOR UPDATE here could deadlock two users posting notifications to each other.
+    const current = await t.one<Pick<UserRow, 'id' | 'role' | 'is_active' | 'email' | 'is_demo' | 'email_verified_at'>>(
+      'select id, role, is_active, email, is_demo, email_verified_at from users where id = $1 for share', [user.id],
+    );
+    if (!current || !accountMayAuthenticate(current)) throw unauthorized('Your session has ended. Please sign in again.');
+    // User before session, matching login/password/account mutations. Re-read after either wait.
+    const session = await t.one<{ expires_at: Date }>(
+      'select expires_at from sessions where id = $1 and user_id = $2 and revoked_at is null for share', [user.sessionId, user.id],
+    );
+    if (!session || session.expires_at.getTime() <= Date.now()) throw unauthorized('Your session has ended. Please sign in again.');
+    const actor: AuthUser = { ...user, role: current.role, sessionExpiresAt: session.expires_at.getTime() };
+    const result = await action(t, actor);
+    // Locks prevent revocation, not passage of time during a channel/thread/FK wait. Roll back on expiry.
+    if (actor.sessionExpiresAt <= Date.now()) throw unauthorized('Your session has ended. Please sign in again.');
+    return result;
+  });
+}
+
+export type ScheduledAuthor = Pick<UserRow, 'id' | 'role' | 'is_active' | 'email' | 'is_demo' | 'email_verified_at'>;
+
+/**
+ * Sessionless worker entry, NOT an HTTP authentication bypass. Call first in a transaction, before
+ * channel/queue locks. The caller checks eligibility inside its sending savepoint so a rejection
+ * can still record a failed schedule; the account guard and user lock survive that rollback.
+ */
+export async function lockScheduledAuthor(t: Db, userId: number): Promise<ScheduledAuthor | undefined> {
+  await t.query('set transaction isolation level read committed');
+  await t.query('select pg_advisory_xact_lock_shared($1)', [ACCOUNT_MUTATION_LOCK]);
+  return t.one<ScheduledAuthor>(
+    'select id, role, is_active, email, is_demo, email_verified_at from users where id = $1 for share', [userId],
+  );
+}
+
+/**
+ * Content/ACL write order: HTTP actor -> channel -> thread root -> message -> dependents.
+ * Membership changes and archive use this same channel lock, then read access in a NEW statement.
+ * NO KEY UPDATE serializes those writers without blocking channel FK KEY SHARE (calls/meetings).
+ * Caller must be in a transaction; this is not a replacement for the access check after it.
+ */
+export async function lockChannel(t: Db, channelId: number): Promise<void> {
+  const row = await t.one('select 1 from channels where id = $1 for no key update', [channelId]);
+  if (!row) throw notFound('That channel does not exist.');
+}
 
 const CHANNEL_COLUMNS =
   'c.id, c.kind, c.name, c.visibility, c.is_announcement, c.is_default, c.description, c.topic, c.dm_key, c.created_by, c.created_at, c.archived_at, c.archived_by, c.last_message_at';
@@ -54,14 +109,21 @@ export type MessageAccess = Access & { row: MessageRow };
 
 /**
  * Loads a message the user may read. A message that does not exist and a message in a channel the user
- * cannot read give the same "not found" answer. `lock` holds the row for the rest of the transaction.
+ * cannot read give the same "not found" answer. With `lock`, call inside withContentActor: lock the
+ * channel before reading its ACL, then the root before a reply. The initial peek only locates locks.
  */
 export async function messageAccess(db: Db, messageId: number, user: Who, lock = false): Promise<MessageAccess> {
   const gone = () => notFound('That message no longer exists.');
-  const row = await db.one<MessageRow>(`select ${MESSAGE_COLUMNS} from messages m where m.id = $1${lock ? ' for update' : ''}`, [messageId]);
+  let row = await db.one<MessageRow>(`select ${MESSAGE_COLUMNS} from messages m where m.id = $1`, [messageId]);
   if (!row) throw gone();
   try {
+    if (lock) await lockChannel(db, row.channel_id);
     const access = await requireRead(db, row.channel_id, user);
+    if (lock) {
+      if (row.thread_root_id !== null) await db.query('select 1 from messages where id = $1 for update', [row.thread_root_id]);
+      row = await db.one<MessageRow>(`select ${MESSAGE_COLUMNS} from messages m where m.id = $1 for update`, [messageId]);
+      if (!row) throw gone();
+    }
     return { ...access, row };
   } catch (err) {
     if (err instanceof HttpError && err.status === 404) throw gone();
@@ -108,7 +170,11 @@ export function readableSql(alias: string, param: string): string {
   return `((${alias}.kind = 'channel' and ${alias}.visibility = 'public') or exists (select 1 from channel_members rcm where rcm.channel_id = ${alias}.id and rcm.user_id = ${param}))`;
 }
 
-export async function adminIds(db: Db): Promise<number[]> {
-  const rows = await db.many<{ id: number }>(`select id from users where role = 'admin' and is_active`);
+/** Admin-only activity still follows channel visibility; an outsider admin is not a private reader. */
+export async function adminReaderIds(db: Db, channelId: number): Promise<number[]> {
+  const rows = await db.many<{ id: number }>(
+    `select u.id from users u join channels c on c.id = $1
+      where u.role = 'admin' and u.is_active and ${readableSql('c', 'u.id')}`, [channelId],
+  );
   return rows.map((r) => r.id);
 }

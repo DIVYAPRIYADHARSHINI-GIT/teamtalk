@@ -16,10 +16,10 @@ import type {
 } from '../api.ts';
 import { me, requireAuth } from '../auth/middleware.ts';
 import { cfg, hub, LIMITS } from '../context.ts';
-import { db, tx } from '../db.ts';
+import { db } from '../db.ts';
 import { badRequest, forbidden, h, notFound, paramId, parse, zId, zLine } from '../http.ts';
 import { limiter } from '../limits.ts';
-import { adminIds, assertNotArchived, audienceOf, messageAccess, requireRead, type Access } from '../services/access.ts';
+import { adminReaderIds, assertNotArchived, audienceOf, messageAccess, requireRead, withContentActor, type Access } from '../services/access.ts';
 import { ackCounts, hydrateMessages, hydrateOne, messageRowById, pollsFor, reactionsFor, unreadNotifications } from '../services/dto.ts';
 import { announceRemoved, createMessage, insertNotifications, pushMembership, recipientsFor, replyUserIds, resolveMentions, sendNotifications } from '../services/messages.ts';
 import { previewsStillInBody, queueLinkPreviews } from '../services/previews.ts';
@@ -59,14 +59,14 @@ async function topLevel(channelId: number, where: string, params: unknown[], ord
 }
 
 async function setPinned(user: AuthUser, id: number, pinned: boolean): Promise<MessageDto> {
-  const result = await tx(async (t) => {
-    const access = await messageAccess(t, id, user, true);
+  const result = await withContentActor(user, async (t, actor) => {
+    const access = await messageAccess(t, id, actor, true);
     const { row, channel } = access;
     if (row.deleted_at || row.kind === 'system') throw badRequest('This message cannot be pinned.');
     if (row.thread_root_id !== null) throw badRequest('Only messages in the channel itself can be pinned, not thread replies.');
     assertCanInteract(access);
-    if (channel.is_announcement && user.role !== 'admin') throw forbidden('Only admins can pin messages in this channel.');
-    if (Boolean(row.pinned_at) === pinned) return { row, audience: null };
+    if (channel.is_announcement && actor.role !== 'admin') throw forbidden('Only admins can pin messages in this channel.');
+    if (Boolean(row.pinned_at) === pinned) return { row, audience: null, mine: await hydrateOne(t, row, actor) };
     if (pinned) {
       const count = await t.one<{ n: number }>('select count(*) as n from messages where channel_id = $1 and pinned_at is not null', [channel.id]);
       if ((count?.n ?? 0) >= LIMITS.pinsPerChannel) throw badRequest(`A channel can have at most ${LIMITS.pinsPerChannel} pinned messages. Unpin one first.`);
@@ -75,10 +75,10 @@ async function setPinned(user: AuthUser, id: number, pinned: boolean): Promise<M
       `update messages m set pinned_at = $2, pinned_by = $3 where m.id = $1 returning ${MESSAGE_COLUMNS}`,
       [id, pinned ? new Date() : null, pinned ? user.id : null],
     );
-    return { row: updated ?? row, audience: await audienceOf(t, channel) };
+    return { row: updated ?? row, audience: await audienceOf(t, channel), mine: await hydrateOne(t, updated ?? row, actor) };
   });
   if (result.audience) hub().toAudience(result.audience, { t: 'message.updated', message: await hydrateOne(db, result.row, null) });
-  return hydrateOne(db, result.row, user);
+  return result.mine;
 }
 
 export function messageRoutes(): Router {
@@ -204,15 +204,15 @@ export function messageRoutes(): Router {
       const user = me(req);
       const id = paramId(req, 'id');
       const { body: text } = parse(z.object({ body: zBody }), req.body);
-      const result = await tx(async (t) => {
-        const access = await messageAccess(t, id, user, true);
+      const result = await withContentActor(user, async (t, actor) => {
+        const access = await messageAccess(t, id, actor, true);
         const { row, channel } = access;
         if (row.deleted_at) throw notFound('That message no longer exists.');
         if (row.user_id !== user.id) throw forbidden('You can only edit your own messages.');
         if (row.kind === 'poll') throw badRequest('A poll cannot be edited. Close it and create a new one instead.');
         if (row.kind !== 'text') throw badRequest('This message cannot be edited.');
         assertCanInteract(access);
-        if (text === row.body) return null;
+        if (text === row.body) return { changed: false as const, mine: await hydrateOne(t, row, actor) };
         if (!text) {
           const files = await t.one<{ n: number }>('select count(*) as n from files where message_id = $1', [id]);
           if ((files?.n ?? 0) === 0) throw badRequest('A message cannot be empty. Delete it instead.');
@@ -236,11 +236,10 @@ export function messageRoutes(): Router {
           const still = await recipientsFor(t, channel, { ...about, scope: null }, online);
           removed = await t.many<{ id: number; user_id: number }>('delete from notifications where message_id = $1 and user_id <> all($2::bigint[]) returning id, user_id', [id, still.map((s) => s.userId)]);
         }
-        return { row: updated, channel, notifications, removed, audience: await audienceOf(t, channel) };
+        return { changed: true as const, row: updated, channel, notifications, removed, audience: await audienceOf(t, channel), mine: await hydrateOne(t, updated, actor) };
       });
-      if (!result) {
-        const unchanged = await messageAccess(db, id, user);
-        const same: MessageResponse = { message: await hydrateOne(db, unchanged.row, user) };
+      if (!result.changed) {
+        const same: MessageResponse = { message: result.mine };
         res.json(same);
         return;
       }
@@ -248,7 +247,7 @@ export function messageRoutes(): Router {
       await sendNotifications(result.notifications);
       await announceRemoved(result.removed, result.channel.id);
       if (cfg().linkPreviews && !result.row.previews_hidden) queueLinkPreviews(id, result.row.body);
-      const body: MessageResponse = { message: await hydrateOne(db, result.row, user) };
+      const body: MessageResponse = { message: result.mine };
       res.json(body);
     }),
   );
@@ -260,16 +259,14 @@ export function messageRoutes(): Router {
     h(async (req, res) => {
       const user = me(req);
       const id = paramId(req, 'id');
-      const result = await tx(async (t) => {
-        const peek = await messageAccess(t, id, user);
-        const rootId = peek.row.thread_root_id;
-        // Lock the thread's first message before the reply (the same order as when replying), so counts stay right.
-        if (rootId !== null) await t.query('select 1 from messages where id = $1 for update', [rootId]);
-        const access = await messageAccess(t, id, user, true);
+      const result = await withContentActor(user, async (t, actor) => {
+        // messageAccess locks channel -> root -> reply, matching posting and other message mutations.
+        const access = await messageAccess(t, id, actor, true);
         const { row, channel } = access;
+        const rootId = row.thread_root_id;
         if (row.kind === 'system') throw forbidden('This message cannot be deleted.');
         if (row.deleted_at) throw notFound('That message no longer exists.');
-        if (row.user_id !== user.id && user.role !== 'admin') throw forbidden('You can only delete your own messages.');
+        if (row.user_id !== actor.id && actor.role !== 'admin') throw forbidden('You can only delete your own messages.');
         assertNotArchived(channel);
 
         const removed = await t.many<{ id: number; user_id: number }>('delete from notifications where message_id = $1 returning id, user_id', [id]);
@@ -341,8 +338,8 @@ export function messageRoutes(): Router {
       const id = paramId(req, 'id');
       const input = parse(z.object({ emoji: z.string({ error: 'Choose an emoji' }).min(1).max(32), on: z.boolean().optional() }), req.body);
       if (!isSingleEmoji(input.emoji)) throw badRequest('A reaction must be a single emoji.');
-      const result = await tx(async (t) => {
-        const access = await messageAccess(t, id, user, true); // the row lock makes the limit check below exact
+      const result = await withContentActor(user, async (t, actor) => {
+        const access = await messageAccess(t, id, actor, true); // the row lock makes the limit check below exact
         const { row, channel } = access;
         if (row.deleted_at || row.kind === 'system') throw badRequest('You cannot react to this message.');
         assertCanInteract(access);
@@ -388,9 +385,11 @@ export function messageRoutes(): Router {
     h(async (req, res) => {
       const user = me(req);
       const id = paramId(req, 'id');
-      const access = await messageAccess(db, id, user);
-      if (access.row.deleted_at || access.row.kind === 'system') throw badRequest('This message cannot be saved.');
-      await db.query('insert into saved_messages (user_id, message_id) values ($1, $2) on conflict do nothing', [user.id, id]);
+      await withContentActor(user, async (t, actor) => {
+        const access = await messageAccess(t, id, actor, true);
+        if (access.row.deleted_at || access.row.kind === 'system') throw badRequest('This message cannot be saved.');
+        await t.query('insert into saved_messages (user_id, message_id) values ($1, $2) on conflict do nothing', [actor.id, id]);
+      });
       hub().sendToUser(user.id, { t: 'saved.updated', messageId: id, saved: true });
       const body: SavedToggleResponse = { saved: true };
       res.json(body);
@@ -403,7 +402,8 @@ export function messageRoutes(): Router {
     h(async (req, res) => {
       const user = me(req);
       const id = paramId(req, 'id');
-      await db.query('delete from saved_messages where user_id = $1 and message_id = $2', [user.id, id]);
+      // Removing one's bookmark is still allowed after losing read access; it exposes no message data.
+      await withContentActor(user, (t) => t.query('delete from saved_messages where user_id = $1 and message_id = $2', [user.id, id]));
       hub().sendToUser(user.id, { t: 'saved.updated', messageId: id, saved: false });
       const body: SavedToggleResponse = { saved: false };
       res.json(body);
@@ -417,22 +417,24 @@ export function messageRoutes(): Router {
     h(async (req, res) => {
       const user = me(req);
       const id = paramId(req, 'id');
-      const access = await messageAccess(db, id, user);
-      const { row, channel } = access;
-      if (!channel.is_announcement || row.thread_root_id !== null || row.kind === 'system' || row.deleted_at) throw badRequest('Only announcements can be marked as read.');
-      assertCanInteract(access);
-      await db.query('insert into message_acks (message_id, user_id) values ($1, $2) on conflict do nothing', [id, user.id]);
-      const read = await db.many<{ id: number }>('update notifications set read_at = now() where user_id = $1 and message_id = $2 and read_at is null returning id', [user.id, id]);
-      const ack = (await ackCounts(db, [row])).get(id);
+      const { channel, read, ack, isAdmin } = await withContentActor(user, async (t, actor) => {
+        const access = await messageAccess(t, id, actor, true);
+        const { row, channel } = access;
+        if (!channel.is_announcement || row.thread_root_id !== null || row.kind === 'system' || row.deleted_at) throw badRequest('Only announcements can be marked as read.');
+        assertCanInteract(access);
+        await t.query('insert into message_acks (message_id, user_id) values ($1, $2) on conflict do nothing', [id, actor.id]);
+        const read = await t.many<{ id: number }>('update notifications set read_at = now() where user_id = $1 and message_id = $2 and read_at is null returning id', [actor.id, id]);
+        return { channel, read, ack: (await ackCounts(t, [row])).get(id), isAdmin: actor.role === 'admin' };
+      });
       const send = hub();
       send.sendToUser(user.id, { t: 'ack.mine', messageId: id });
-      if (ack) send.sendToUsers(await adminIds(db), { t: 'ack.count', messageId: id, channelId: channel.id, ack });
+      if (ack) send.sendToUsers(await adminReaderIds(db, channel.id), { t: 'ack.count', messageId: id, channelId: channel.id, ack });
       if (read.length) {
         send.sendToUser(user.id, { t: 'notifications.read', ids: read.map((n) => n.id), notificationsUnread: await unreadNotifications(db, user.id) });
         await pushMembership(user.id, channel.id);
       }
       const body: AckResponse = { acked: true };
-      if (ack && user.role === 'admin') body.ack = ack;
+      if (ack && isAdmin) body.ack = ack;
       res.json(body);
     }),
   );
@@ -442,19 +444,21 @@ export function messageRoutes(): Router {
     '/messages/:id/acks',
     h(async (req, res) => {
       const user = me(req);
-      if (user.role !== 'admin') throw forbidden('Only workspace admins can see who has read an announcement.');
       const id = paramId(req, 'id');
-      const { row, channel } = await messageAccess(db, id, user);
-      if (!channel.is_announcement || row.thread_root_id !== null || row.kind === 'system' || row.deleted_at) throw badRequest('Only announcements have read confirmations.');
-      const rows = await db.many<{ user_id: number; acked_at: Date | null }>(
-        `select cm.user_id, a.acked_at
-           from channel_members cm
-           join users u on u.id = cm.user_id and u.is_active
-           left join message_acks a on a.message_id = $1 and a.user_id = cm.user_id
-          where cm.channel_id = $2 and cm.user_id <> $3
-          order by a.acked_at nulls last, lower(u.name), u.id`,
-        [id, channel.id, row.user_id],
-      );
+      const rows = await withContentActor(user, async (t, actor) => {
+        if (actor.role !== 'admin') throw forbidden('Only workspace admins can see who has read an announcement.');
+        const { row, channel } = await messageAccess(t, id, actor, true);
+        if (!channel.is_announcement || row.thread_root_id !== null || row.kind === 'system' || row.deleted_at) throw badRequest('Only announcements have read confirmations.');
+        return t.many<{ user_id: number; acked_at: Date | null }>(
+          `select cm.user_id, a.acked_at
+             from channel_members cm
+             join users u on u.id = cm.user_id and u.is_active
+             left join message_acks a on a.message_id = $1 and a.user_id = cm.user_id
+            where cm.channel_id = $2 and cm.user_id <> $3
+            order by a.acked_at nulls last, lower(u.name), u.id`,
+          [id, channel.id, row.user_id],
+        );
+      });
       const body: AckDetailDto = {
         messageId: id,
         read: rows.filter((r) => r.acked_at).map((r) => ({ userId: r.user_id, ackedAt: (r.acked_at as Date).toISOString() })),
@@ -473,8 +477,8 @@ export function messageRoutes(): Router {
       const id = paramId(req, 'id');
       const input = parse(z.object({ optionIds: z.array(zId).max(LIMITS.pollMaxOptions) }), req.body);
       const picks = [...new Set(input.optionIds)];
-      const result = await tx(async (t) => {
-        const access = await messageAccess(t, id, user);
+      const result = await withContentActor(user, async (t, actor) => {
+        const access = await messageAccess(t, id, actor, true);
         if (access.row.kind !== 'poll' || access.row.deleted_at) throw notFound('That poll no longer exists.');
         assertCanInteract(access);
         // Locking the poll makes votes and closing happen one after the other.
@@ -506,10 +510,10 @@ export function messageRoutes(): Router {
     h(async (req, res) => {
       const user = me(req);
       const id = paramId(req, 'id');
-      const result = await tx(async (t) => {
-        const access = await messageAccess(t, id, user);
+      const result = await withContentActor(user, async (t, actor) => {
+        const access = await messageAccess(t, id, actor, true);
         if (access.row.kind !== 'poll' || access.row.deleted_at) throw notFound('That poll no longer exists.');
-        if (access.row.user_id !== user.id && user.role !== 'admin') throw forbidden('Only the person who created the poll or an admin can close it.');
+        if (access.row.user_id !== actor.id && actor.role !== 'admin') throw forbidden('Only the person who created the poll or an admin can close it.');
         assertNotArchived(access.channel);
         await t.query('update polls set closed_at = now(), closed_by = $2 where message_id = $1 and closed_at is null', [id, user.id]);
         const state = (await pollsFor(t, [id])).get(id);
@@ -529,14 +533,17 @@ export function messageRoutes(): Router {
     h(async (req, res) => {
       const user = me(req);
       const id = paramId(req, 'id');
-      const access = await messageAccess(db, id, user);
-      if (access.row.deleted_at) throw notFound('That message no longer exists.');
-      if (access.row.user_id !== user.id && user.role !== 'admin') throw forbidden('Only the author can remove the link preview.');
-      assertNotArchived(access.channel);
-      const updated = await db.one<MessageRow>(`update messages m set previews_hidden = true, previews = '[]'::jsonb where m.id = $1 returning ${MESSAGE_COLUMNS}`, [id]);
-      if (!updated) throw notFound('That message no longer exists.');
-      hub().toAudience(await audienceOf(db, access.channel), { t: 'message.updated', message: await hydrateOne(db, updated, null) });
-      const body: MessageResponse = { message: await hydrateOne(db, updated, user) };
+      const result = await withContentActor(user, async (t, actor) => {
+        const access = await messageAccess(t, id, actor, true);
+        if (access.row.deleted_at) throw notFound('That message no longer exists.');
+        if (access.row.user_id !== actor.id && actor.role !== 'admin') throw forbidden('Only the author can remove the link preview.');
+        assertNotArchived(access.channel);
+        const row = await t.one<MessageRow>(`update messages m set previews_hidden = true, previews = '[]'::jsonb where m.id = $1 returning ${MESSAGE_COLUMNS}`, [id]);
+        if (!row) throw notFound('That message no longer exists.');
+        return { row, mine: await hydrateOne(t, row, actor), audience: await audienceOf(t, access.channel) };
+      });
+      hub().toAudience(result.audience, { t: 'message.updated', message: await hydrateOne(db, result.row, null) });
+      const body: MessageResponse = { message: result.mine };
       res.json(body);
     }),
   );

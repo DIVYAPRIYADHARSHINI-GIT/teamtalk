@@ -1,0 +1,162 @@
+{
+  "mode": "after",
+  "startedIst": "07 Dec 2026, 16:00:36 IST",
+  "finishedIst": "07 Dec 2026, 16:01:08 IST",
+  "success": true,
+  "checks": [
+    {
+      "name": "Employee OTP remains disabled and demo/password access remains available",
+      "pass": true
+    },
+    {
+      "name": "Existing public fixture accounts are available without creating accounts",
+      "pass": true
+    },
+    {
+      "name": "All pre-release accounts retain stable identity, role and active flags",
+      "pass": true
+    },
+    {
+      "name": "Existing aggregate message, attached-file and stored-byte counts did not decrease",
+      "pass": true
+    },
+    {
+      "name": "member-a: normal password sign-in form loads",
+      "pass": true
+    },
+    {
+      "name": "member-a: password starts masked",
+      "pass": true
+    },
+    {
+      "name": "member-a: password visibility toggles without submitting",
+      "pass": true
+    },
+    {
+      "name": "member-a: current account signs in and messages workspace loads",
+      "pass": true
+    },
+    {
+      "name": "member-a: authenticated WebSocket reaches ready",
+      "pass": true
+    },
+    {
+      "name": "member-b: normal password sign-in form loads",
+      "pass": true
+    },
+    {
+      "name": "member-b: password starts masked",
+      "pass": true
+    },
+    {
+      "name": "member-b: password visibility toggles without submitting",
+      "pass": true
+    },
+    {
+      "name": "member-b: current account signs in and messages workspace loads",
+      "pass": true
+    },
+    {
+      "name": "member-b: authenticated WebSocket reaches ready",
+      "pass": true
+    },
+    {
+      "name": "Existing one-to-one conversation is available without creating a DM",
+      "pass": true
+    },
+    {
+      "name": "Existing direct-message history loads",
+      "pass": true
+    },
+    {
+      "name": "Voice, video and meeting controls are present",
+      "pass": true
+    },
+    {
+      "name": "Calling is enabled with TURN honestly unconfigured",
+      "pass": true
+    },
+    {
+      "name": "Existing account availability loads as a real server value",
+      "pass": true
+    },
+    {
+      "name": "All four status choices render without saving a change",
+      "pass": true
+    },
+    {
+      "name": "Meetings list loads from the live API",
+      "pass": true
+    },
+    {
+      "name": "Meeting scheduling form renders without submitting",
+      "pass": true
+    },
+    {
+      "name": "No media capture or call placement was attempted",
+      "pass": true
+    },
+    {
+      "name": "No unexpected live writes were attempted by this check",
+      "pass": true
+    },
+    {
+      "name": "Both browsers completed without page runtime errors",
+      "pass": true
+    }
+  ],
+  "mutations": {
+    "logins": 3,
+    "ownSessionLogouts": 3,
+    "suppressedReadMarkers": 1,
+    "otherBlocked": 0
+  },
+  "limits": [
+    "No status choice was saved, meeting created/edited/cancelled, call placed/accepted, message posted, file uploaded or reset performed.",
+    "Live call connection, physical devices, remote/mobile networks and TURN are NOT TESTED.",
+    "Sign-in/session cleanup and WebSocket online/last-seen updates are allowed metadata effects.",
+    "Existing content is loaded but never recorded. Automatic read markers are intercepted and not sent to the server.",
+    "Before/after counts and stable account fingerprints are not a complete database audit or backup. Concurrent user activity may affect counts."
+  ],
+  "counts": {
+    "users": 9,
+    "activeUsers": 9,
+    "messages": 195,
+    "files": 7,
+    "fileBytes": 93916,
+    "channels": 8
+  },
+  "callConfiguration": {
+    "enabled": true,
+    "relayConfigured": false,
+    "maxCallSeconds": 3600
+  },
+  "browser": [
+    {
+      "actor": 1,
+      "wsReady": true,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "externalBlocked": 0
+    },
+    {
+      "actor": 2,
+      "wsReady": true,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "externalBlocked": 0
+    }
+  ],
+  "untested": [
+    "Status persistence/live availability-change broadcast",
+    "Meeting creation/edit/cancel/calendar contents",
+    "Actual call connection, microphone/camera, cross-network NAT/TURN"
+  ],
+  "cleanup": {
+    "browsersClosed": 2,
+    "ownSessionsRevoked": true,
+    "failures": []
+  },
+  "passed": 25,
+  "total": 25
+}

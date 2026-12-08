@@ -10,10 +10,9 @@
 // server). Messages that came due in the meantime go out when it is awake again, or at start-up.
 import { cfg, hub } from '../context.ts';
 import { employeeMayAuthenticate } from '../auth/employee-policy.ts';
-import { db, isTransientDbError, safeDbMessage, tx } from '../db.ts';
+import { db, isTransientDbError, safeDbMessage, tx, type Db } from '../db.ts';
 import { HttpError } from '../http.ts';
-import type { Role } from '../types.ts';
-import { requireRead } from './access.ts';
+import { lockChannel, lockScheduledAuthor, requireRead, type ScheduledAuthor } from './access.ts';
 import { announceCreated, insertMessage, type Created } from './messages.ts';
 
 /** The longest the scheduler goes without looking at the clock while a message is waiting. */
@@ -21,6 +20,8 @@ export const HEARTBEAT_MS = 30_000;
 /** How often the next due time is read from the database again, even when nothing seems to have changed. */
 const REFRESH_MS = 6 * 60 * 60 * 1000;
 const RETRY_MS = 30_000;
+// These abort a transaction, not the queued content. Leave it pending for a later worker pass.
+const RETRYABLE_TRANSACTION_CODES = new Set(['40001', '40P01', '55P03', '57014']);
 
 let timer: NodeJS.Timeout | null = null;
 let started = false;
@@ -39,33 +40,57 @@ export async function pendingCount(userId: number): Promise<number> {
 }
 
 type Outcome = { userId: number; created: Created | null };
+type DueMessage = { user_id: number; channel_id: number; body: string };
 
-/** Sends one due message. Returns null when someone else already handled it. */
-async function sendOne(id: number, now: Date): Promise<Outcome | null> {
+/** The unlocked peeks locate locks only; neither is a claim or an authorization decision. */
+async function withDueMessage<R>(id: number, now: Date, action: (t: Db, row: DueMessage, user: ScheduledAuthor | undefined) => Promise<R>): Promise<R | null> {
+  const candidate = await db.one<{ user_id: number }>('select user_id from scheduled_messages where id = $1', [id]);
+  if (!candidate) return null;
   return tx(async (t) => {
-    // "skip locked" means two servers can never send the same message twice.
-    const row = await t.one<{ user_id: number; channel_id: number; body: string }>(
+    // Account -> user SHARE -> channel -> scheduled, matching HTTP queue writes. No session needed.
+    const user = await lockScheduledAuthor(t, candidate.user_id);
+    const location = await t.one<{ channel_id: number }>(
+      `select channel_id from scheduled_messages where id = $1 and user_id = $2 and status = 'pending' and send_at <= $3`,
+      [id, candidate.user_id, now],
+    );
+    if (!location) return null;
+    try { await lockChannel(t, location.channel_id); }
+    catch (err) {
+      // Channel deletion cascades to the queue; do not turn that disappearance into a send failure.
+      if (err instanceof HttpError && err.status === 404) return null;
+      throw err;
+    }
+    // Recheck identity, status and due time AFTER every wait. SKIP LOCKED also permits other workers.
+    const row = await t.one<DueMessage>(
       `select user_id, channel_id, body from scheduled_messages
-        where id = $1 and status = 'pending' and send_at <= $2 for update skip locked`,
-      [id, now],
+        where id = $1 and user_id = $2 and channel_id = $3 and status = 'pending' and send_at <= $4 for update skip locked`,
+      [id, candidate.user_id, location.channel_id, now],
     );
     if (!row) return null;
-    const user = await t.one<{ id: number; role: Role; is_active: boolean; email: string; is_demo: boolean; email_verified_at: Date | null }>('select id, role, is_active, email, is_demo, email_verified_at from users where id = $1', [row.user_id]);
+    return action(t, row, user);
+  });
+}
 
+/** Sends one due message. Returns null when someone else already handled or rescheduled it. */
+async function sendOne(id: number, now: Date): Promise<Outcome | null> {
+  return withDueMessage(id, now, async (t, row, user) => {
     let created: Created | null = null;
     let reason: string | null = null;
+    // All authority/queue locks precede the savepoint: rejecting content must not release them
+    // and then reacquire a channel/user lock while still holding the scheduled row.
     await t.query('savepoint sending');
     try {
       if (!user || !user.is_active) throw new HttpError(403, 'inactive', 'Your account was deactivated before this message was due.');
       if (cfg().employeeAuth.enabled && !employeeMayAuthenticate(user, cfg().employeeAuth.allowedDomains)) throw new HttpError(403, 'employee_verification_required', 'Your company email must be verified before a scheduled message can be sent.');
       const access = await requireRead(t, row.channel_id, user);
       created = await insertMessage(t, access, user, { channelId: row.channel_id, body: row.body });
-      await t.query('release savepoint sending');
     } catch (err) {
       if (!(err instanceof HttpError)) throw err; // database trouble: nothing is recorded, it is retried later
       await t.query('rollback to savepoint sending');
+      created = null;
       reason = err.status === 404 ? 'You no longer have access to this conversation.' : err.message;
     }
+    await t.query('release savepoint sending');
     await t.query(
       `update scheduled_messages set status = $2, error = $3, sent_message_id = $4, sent_at = $5, updated_at = now() where id = $1`,
       [id, created ? 'sent' : 'failed', reason, created ? created.row.id : null, created ? created.row.created_at : null],
@@ -89,20 +114,27 @@ export async function runDue(now = new Date(clock())): Promise<number> {
     try {
       outcome = await sendOne(next.id, now);
     } catch (err) {
-      if (isTransientDbError(err)) throw err; // the database is unreachable: stop and try the whole queue later
+      if (isTransientDbError(err) || RETRYABLE_TRANSACTION_CODES.has((err as { code?: string })?.code ?? '')) throw err;
       // One broken message must not block the ones behind it.
       console.error(`[scheduler] message ${next.id} could not be sent: ${safeDbMessage(err)}`);
-      const failed = await db.one<{ user_id: number }>(
-        `update scheduled_messages set status = 'failed', error = 'This message could not be sent because of a server error.', updated_at = now()
-          where id = $1 and status = 'pending' returning user_id`,
-        [next.id],
-      );
-      outcome = failed ? { userId: failed.user_id, created: null } : null;
+      // Use the same lock order and due recheck; never overwrite a cancellation or a new future time.
+      outcome = await withDueMessage(next.id, now, async (t, row) => {
+        await t.query(
+          `update scheduled_messages set status = 'failed', error = 'This message could not be sent because of a server error.', updated_at = now() where id = $1`,
+          [next.id],
+        );
+        return { userId: row.user_id, created: null };
+      });
     }
     if (!outcome) continue;
     handled += 1;
-    if (outcome.created) await announceCreated(outcome.created);
-    hub().sendToUser(outcome.userId, { t: 'scheduled.updated', pending: await pendingCount(outcome.userId) });
+    try {
+      if (outcome.created) await announceCreated(outcome.created);
+      hub().sendToUser(outcome.userId, { t: 'scheduled.updated', pending: await pendingCount(outcome.userId) });
+    } catch (err) {
+      // Message/status already committed. A live-event read failure is not a failed send or rollback.
+      console.warn(`[scheduler] message ${next.id} committed; live update failed: ${safeDbMessage(err)}`);
+    }
   }
 }
 

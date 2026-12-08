@@ -1,0 +1,86 @@
+{
+  "runId": "20261208-105838-fcad2126",
+  "startedIst": "08 Dec 2026, 10:58:38 IST",
+  "finishedIst": "08 Dec 2026, 10:58:52 IST",
+  "frontendMode": "production",
+  "success": false,
+  "passed": 5,
+  "failed": 1,
+  "checks": [
+    {
+      "name": "01 fresh local paths, free ports and production build",
+      "pass": true
+    },
+    {
+      "name": "02 real isolated PostgreSQL/API; existing two roles; mail and media disabled",
+      "pass": true
+    },
+    {
+      "name": "03 actual password sign-in and WS readiness with no login role selector",
+      "pass": true
+    },
+    {
+      "name": "04 member cannot read administrative policy or audit or change roles",
+      "pass": true
+    },
+    {
+      "name": "05 admin permission overview loads real policy and private boundaries",
+      "pass": false,
+      "code": "POLICY_RULES_MISSING"
+    },
+    {
+      "name": "21 fixture browsers, API, database connections, web and PostgreSQL close cleanly",
+      "pass": true
+    }
+  ],
+  "accessibility": [],
+  "captures": [
+    {
+      "label": "failure",
+      "actor": "admin",
+      "filename": "failure-admin.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "failure",
+      "actor": "member",
+      "filename": "failure-member.png",
+      "inputsCodeAndMessagesHidden": true
+    }
+  ],
+  "actors": [
+    {
+      "who": "admin",
+      "ready": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "external": 0
+    },
+    {
+      "who": "member",
+      "ready": 2,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "external": 0
+    }
+  ],
+  "issues": [],
+  "warnings": [],
+  "cleanup": {
+    "browsers": true,
+    "api": true,
+    "poolConnections": true,
+    "web": true,
+    "postgres": true,
+    "ports": true
+  },
+  "realEmailsSent": 0,
+  "liveRequests": 0,
+  "mediaRequested": false,
+  "screenshots": "reports/screenshots/rbac/20261208-105838-fcad2126/",
+  "limitations": [
+    "Isolated local PostgreSQL and synthetic accounts, not a production write/security probe.",
+    "No broad security certification, remote TLS handshake, distributed-cache or physical-device test.",
+    "Admin-only history is not tamper-proof; demo reset and database-owner access have the documented limits."
+  ]
+}

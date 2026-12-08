@@ -2,6 +2,9 @@
 // One new database in global-setup.ts's throwaway PG; separate schemas keep cases independent.
 // No app startup, seed/reset, environment database URL, row deletion, or truncation is used here.
 // Passwords, session IDs, link tokens, hashes and bytes stay in memory; row assertions use booleans.
+// The original 001 preservation, 005 failure/rollback and pre-005 link checks remain below.
+// This run extends them through 006 and adds genuine pre-006 preservation/rollback checkpoints;
+// historical five-migration test results did NOT cover 006.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,13 +23,14 @@ const MIGRATIONS = [
   '003_user_availability.sql',
   '004_calls_and_meetings.sql',
   '005_email_otp.sql',
+  '006_admin_account_audit.sql',
 ];
 const LEGACY_TABLES = [
   'users', 'sessions', 'channels', 'channel_members', 'messages', 'files',
   'reactions', 'saved_messages', 'message_acks', 'polls', 'poll_options', 'poll_votes',
   'notifications', 'scheduled_messages', 'link_previews',
 ];
-const ADDED_TABLES = ['email_verifications', 'employee_auth_bootstrap', 'employee_auth_policy', 'meetings', 'calls'];
+const ADDED_TABLES = ['email_verifications', 'employee_auth_bootstrap', 'employee_auth_policy', 'meetings', 'calls', 'admin_account_audit'];
 const FIXTURE_COUNTS = { users: 4, sessions: 4, channels: 3, channel_members: 8, messages: 5, files: 3 };
 const LEDGER_AT = '2023-12-01T00:00:00.000Z';
 const CREATED_AT = '2024-01-15T08:00:00.000Z';
@@ -53,7 +57,7 @@ async function databaseStep<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-async function useSchema(name: 'pre002_upgrade' | 'pre002_rollback' | 'pre005_links'): Promise<void> {
+async function useSchema(name: 'pre002_upgrade' | 'pre002_rollback' | 'pre005_links' | 'pre006_upgrade' | 'pre006_rollback' | 'pre002_006_rollback'): Promise<void> {
   // Names are a closed, test-owned set. A collision fails; no existing schema/database is reused.
   await databaseStep(() => db.query(`create schema ${name}`));
   await closeDb();
@@ -65,7 +69,7 @@ async function useSchema(name: 'pre002_upgrade' | 'pre002_rollback' | 'pre005_li
   expect(identity?.database === DATABASE_NAME && identity.schema === name).toBe(true);
 }
 
-async function bootstrapThrough(count: 1 | 4): Promise<void> {
+async function bootstrapThrough(count: 1 | 4 | 5): Promise<void> {
   // This is historical setup only: execute the checked-out SQL, NOT a hand-built approximation
   // or a current app boot. The ledger definition is equivalent to src/migrate.ts's ledger.
   await databaseStep(() => tx(async (t) => {
@@ -277,7 +281,7 @@ async function expectNoop(): Promise<void> {
   const tables = await tableNames();
   const before = await snapshot(tables);
   const schemaBefore = await catalog();
-  expect(await databaseStep(migrate)).toEqual({ applied: [], total: 5 });
+  expect(await databaseStep(migrate)).toEqual({ applied: [], total: 6 });
   expect(await tableNames()).toEqual(tables);
   const after = await snapshot(tables);
   for (const table of tables) expect(isDeepStrictEqual(after[table], before[table]), `${table}: no-op retains every value`).toBe(true);
@@ -314,7 +318,7 @@ describe('populated historical schema migration preservation', () => {
   // Release connections only. Existing global teardown owns the throwaway cluster's lifecycle.
   afterAll(() => closeDb());
 
-  it('applies only 002–005 to populated 001, preserves all historical rows/bytes, and then does nothing', async () => {
+  it('applies only 002–006 to populated 001, retaining the original five-migration preservation checks', async () => {
     await useSchema('pre002_upgrade');
     await bootstrapThrough(1);
     const fixture = await seedHistoricalRows();
@@ -324,12 +328,15 @@ describe('populated historical schema migration preservation', () => {
     const previousLedger = await ledger();
     const sequencesBefore = (await catalog()).sequences;
 
-    expect(await databaseStep(migrate)).toEqual({ applied: MIGRATIONS.slice(1), total: 5 });
+    expect(await databaseStep(migrate)).toEqual({ applied: MIGRATIONS.slice(1), total: 6 });
 
     await expectLedgerAdvanced(previousLedger, MIGRATIONS.slice(1));
     await expectPreserved(before, fixture);
     await expectAdditions();
-    expect((await catalog()).sequences).toEqual(sequencesBefore);
+    const sequencesAfter = (await catalog()).sequences;
+    expect(sequencesAfter.filter((row) => row.sequencename !== 'admin_account_audit_id_seq')).toEqual(sequencesBefore);
+    expect(sequencesAfter.filter((row) => row.sequencename === 'admin_account_audit_id_seq'))
+      .toEqual([expect.objectContaining({ last_value: null, start_value: '1' })]); // New identity, no fabricated history.
     await expectNoop();
   });
 
@@ -341,31 +348,32 @@ describe('populated historical schema migration preservation', () => {
     const before = await snapshot(LEGACY_TABLES, true);
     await expectPreserved(before, fixture);
     const previousLedger = await ledger();
-    // A real database failure AFTER 005 SQL has executed. No runner/SQL/transaction is mocked.
+    // Retain the original failure AFTER 005 SQL but BEFORE 006; this is not a 006 rollback test.
+    // No runner/SQL/transaction is mocked. Separate cases below fail after 006 has executed.
     await db.query(`alter table schema_migrations add constraint migration_preservation_block_005
       check (version <> '005_email_otp.sql')`);
     const schemaBefore = await catalog();
-    let rejectedAtFinalLedger = false;
+    let rejectedAt005Ledger = false;
     try { await migrate(); }
     catch (error) {
       const failure = error as { code?: string; constraint?: string } | null;
-      rejectedAtFinalLedger = failure?.code === '23514' && failure.constraint === 'migration_preservation_block_005';
+      rejectedAt005Ledger = failure?.code === '23514' && failure.constraint === 'migration_preservation_block_005';
     }
-    expect(rejectedAtFinalLedger, '005 ledger guard must reject the real migration transaction').toBe(true);
+    expect(rejectedAt005Ledger, '005 ledger guard must reject the real migration transaction').toBe(true);
     await expectPre002();
     await expectPreserved(before, fixture);
     expect(isDeepStrictEqual(await catalog(), schemaBefore), 'All pending DDL/indexes/constraints and ledger writes rolled back').toBe(true);
 
     // Remove only the test-owned CHECK (not any row, table, schema, or database), then recover.
     await db.query('alter table schema_migrations drop constraint migration_preservation_block_005');
-    expect(await databaseStep(migrate)).toEqual({ applied: MIGRATIONS.slice(1), total: 5 });
+    expect(await databaseStep(migrate)).toEqual({ applied: MIGRATIONS.slice(1), total: 6 });
     await expectLedgerAdvanced(previousLedger, MIGRATIONS.slice(1));
     await expectPreserved(before, fixture);
     await expectAdditions();
     await expectNoop();
   });
 
-  it('applies only 005 to genuine pre-005 link challenges without converting or rewriting their legacy fields', async () => {
+  it('applies 005–006 to genuine pre-005 link challenges without converting or rewriting their legacy fields', async () => {
     await useSchema('pre005_links');
     // Pre-002 has no verification table. This separate historical checkpoint genuinely stores
     // link rows BEFORE 005, rather than pretending a post-005 insert proves backfill preservation.
@@ -390,9 +398,9 @@ describe('populated historical schema migration preservation', () => {
     const previousLedger = await ledger();
     expect(previousLedger.map((row) => row.version)).toEqual(MIGRATIONS.slice(0, 4));
 
-    expect(await databaseStep(migrate)).toEqual({ applied: [MIGRATIONS[4]], total: 5 });
+    expect(await databaseStep(migrate)).toEqual({ applied: MIGRATIONS.slice(4), total: 6 });
 
-    await expectLedgerAdvanced(previousLedger, [MIGRATIONS[4]]);
+    await expectLedgerAdvanced(previousLedger, MIGRATIONS.slice(4));
     expect(isDeepStrictEqual(await db.many(`select ${legacyColumns} from email_verifications order by id`), before),
       'All original link IDs, hashes, delivery/consumption timestamps and content survive').toBe(true);
     const after = await db.many<{
@@ -408,6 +416,69 @@ describe('populated historical schema migration preservation', () => {
       expect(row?.otp_hash === null && row.otp_expires_at === null && row.otp_verified_at === null
         && row.otp_proof_hash === null && row.otp_proof_expires_at === null, 'No fabricated OTP/proof/verification state').toBe(true);
     }
+    expect((await db.one<{ n: number }>('select count(*)::int as n from admin_account_audit'))?.n).toBe(0);
+    await expectNoop();
+  });
+
+  it('applies only 006 to populated 001–005 without changing any existing table, row, byte or ledger timestamp', async () => {
+    await useSchema('pre006_upgrade');
+    await bootstrapThrough(5);
+    const fixture = await seedHistoricalRows();
+    const tables = await tableNames();
+    expect(tables).not.toContain('admin_account_audit');
+    const before = await snapshot(tables);
+    const legacyBefore = await snapshot(LEGACY_TABLES, true);
+    await expectPreserved(legacyBefore, fixture);
+    const previousLedger = await ledger();
+    expect(previousLedger.map((row) => row.version)).toEqual(MIGRATIONS.slice(0, 5));
+    const schemaBefore = await catalog();
+
+    expect(await databaseStep(migrate)).toEqual({ applied: [MIGRATIONS[5]], total: 6 });
+
+    await expectLedgerAdvanced(previousLedger, [MIGRATIONS[5]]);
+    await expectPreserved(legacyBefore, fixture);
+    const after = await snapshot(tables);
+    for (const table of tables.filter((name) => name !== 'schema_migrations')) {
+      expect(isDeepStrictEqual(before[table], after[table]), `${table}: 006 did not rewrite existing data`).toBe(true);
+    }
+    const schemaAfter = await catalog();
+    expect(schemaAfter.columns.filter((row) => row.table_name !== 'admin_account_audit')).toEqual(schemaBefore.columns);
+    expect(schemaAfter.constraints.filter((row) => row.relation !== 'admin_account_audit')).toEqual(schemaBefore.constraints);
+    expect(schemaAfter.indexes.filter((row) => row.tablename !== 'admin_account_audit')).toEqual(schemaBefore.indexes);
+    expect(schemaAfter.sequences.filter((row) => row.sequencename !== 'admin_account_audit_id_seq')).toEqual(schemaBefore.sequences);
+    await expectAdditions(); // In particular, the new audit is empty, not a fabricated account history.
+    await expectNoop();
+  });
+
+  it.each([1, 5] as const)('rolls back a real 006 ledger failure from checkpoint %i, preserving the entire checkpoint', async (checkpoint) => {
+    await useSchema(checkpoint === 1 ? 'pre002_006_rollback' : 'pre006_rollback');
+    await bootstrapThrough(checkpoint);
+    const fixture = await seedHistoricalRows();
+    const tables = await tableNames();
+    const before = await snapshot(tables);
+    const legacyBefore = await snapshot(LEGACY_TABLES, true);
+    await expectPreserved(legacyBefore, fixture);
+    const previousLedger = await ledger();
+    await db.query(`alter table schema_migrations add constraint migration_preservation_block_006
+      check (version <> '006_admin_account_audit.sql')`);
+    const schemaBefore = await catalog();
+    let rejectedAt006Ledger = false;
+    try { await migrate(); }
+    catch (error) {
+      const failure = error as { code?: string; constraint?: string } | null;
+      rejectedAt006Ledger = failure?.code === '23514' && failure.constraint === 'migration_preservation_block_006';
+    }
+    expect(rejectedAt006Ledger, '006 SQL executed before the final ledger insert failed').toBe(true);
+    expect(await tableNames()).toEqual(tables);
+    expect(isDeepStrictEqual(await snapshot(tables), before), 'Every existing row and original ledger timestamp survives').toBe(true);
+    expect(isDeepStrictEqual(await catalog(), schemaBefore), 'All pending DDL including the audit table/sequence/indexes rolled back').toBe(true);
+    await expectPreserved(legacyBefore, fixture);
+
+    await db.query('alter table schema_migrations drop constraint migration_preservation_block_006');
+    expect(await databaseStep(migrate)).toEqual({ applied: MIGRATIONS.slice(checkpoint), total: 6 });
+    await expectLedgerAdvanced(previousLedger, MIGRATIONS.slice(checkpoint));
+    await expectPreserved(legacyBefore, fixture);
+    await expectAdditions();
     await expectNoop();
   });
 });

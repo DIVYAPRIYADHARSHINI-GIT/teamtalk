@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { forbidden, unauthorized } from '../http.ts';
 import type { AuthUser } from '../types.ts';
+import { mayAdminister } from './role-policy.ts';
 import { authenticate } from './tokens.ts';
 
 declare module 'express-serve-static-core' {
@@ -28,7 +29,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
 
 /** Requires a workspace admin. Use after `requireAuth`. */
 export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
-  if (req.user?.role !== 'admin') throw forbidden('Only workspace admins can do that.');
+  if (!mayAdminister(req.user?.role)) throw forbidden('Only workspace admins can do that.');
   next();
 }
 

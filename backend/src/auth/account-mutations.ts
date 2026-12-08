@@ -5,6 +5,7 @@ import { forbidden, unauthorized } from '../http.ts';
 import { USER_COLUMNS } from '../services/dto.ts';
 import type { AuthUser, UserRow } from '../types.ts';
 import { employeeMayAuthenticate } from './employee-policy.ts';
+import { mayAdminister } from './role-policy.ts';
 
 const ACCOUNT_MUTATION_LOCK = 727_408;
 type Eligibility = Pick<UserRow, 'is_active' | 'is_demo' | 'email' | 'email_verified_at'>;
@@ -27,10 +28,12 @@ export async function lockSessionUser(t: Db, actor: AuthUser): Promise<UserRow> 
 }
 
 /** Must be the FIRST operation in an admin account transaction, before any actor/target row lock. */
-export async function lockAdminMutation(t: Db, actor: AuthUser): Promise<void> {
+export async function lockAdminMutation(t: Db, actor: AuthUser): Promise<Pick<UserRow, 'id' | 'name'>> {
   // Each statement needs a fresh snapshot after an advisory-lock wait, even with a stronger DB default.
   await t.query('set transaction isolation level read committed');
   await t.query('select pg_advisory_xact_lock($1)', [ACCOUNT_MUTATION_LOCK]);
   const current = await lockSessionUser(t, actor);
-  if (current.role !== 'admin') throw forbidden('Only workspace admins can do that.');
+  if (!mayAdminister(current.role)) throw forbidden('Only workspace admins can do that.');
+  // Audit identity comes from this locked row, never the middleware's cached name or request body.
+  return { id: current.id, name: current.name };
 }

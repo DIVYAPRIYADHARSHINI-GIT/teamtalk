@@ -9,7 +9,7 @@ import { cfg } from '../context.ts';
 import { db } from '../db.ts';
 import { badRequest, forbidden, h, HttpError, notFound, paramId, parse, tooLarge, unauthorized, zId } from '../http.ts';
 import { limiter } from '../limits.ts';
-import { assertCanPost, requireRead } from '../services/access.ts';
+import { assertCanPost, requireRead, withContentActor } from '../services/access.ts';
 import { FILE_COLUMNS, fileDto, type FileMetaRow } from '../services/dto.ts';
 import { contentDisposition, inspectThumb, inspectUpload, readFileToken, THUMB_MAX_BYTES } from '../services/files.ts';
 import { formatBytes } from '../services/text.ts';
@@ -18,6 +18,8 @@ import { zLimit } from './shared.ts';
 
 /** Per-person limit on files that are uploaded but not attached to a message yet. */
 const MAX_PENDING_UPLOADS = 20;
+/** Workspace-wide, positive bigint singleton; distinct from migration/seed/auth/call locks. */
+const UPLOAD_QUOTA_LOCK = 727_409;
 
 /**
  * File requests are authorised by the Authorization header or, for <img> tags and download links that
@@ -85,20 +87,34 @@ export function fileRoutes(): Router {
       const thumbBuffer = parts.thumb?.[0]?.buffer;
       const thumb = info.kind === 'image' && thumbBuffer && thumbBuffer.length <= THUMB_MAX_BYTES ? inspectThumb(thumbBuffer) : null;
 
-      const pending = await db.one<{ n: number }>('select count(*) as n from files where uploader_id = $1 and message_id is null', [user.id]);
-      if ((pending?.n ?? 0) >= MAX_PENDING_UPLOADS) throw badRequest('You have many uploads that are not sent yet. Send or remove them before uploading more.');
-      const used = await db.one<{ bytes: number }>('select coalesce(sum(size), 0)::bigint as bytes from files');
-      if ((used?.bytes ?? 0) + info.size > cfg().storageLimitBytes) {
-        throw new HttpError(507, 'storage_full', `The workspace has reached its ${formatBytes(cfg().storageLimitBytes)} storage limit. Ask an admin to free some space.`);
-      }
+      // Parsing, hashing and thumbnail inspection above stay outside the serialized section.
+      const row = await withContentActor(user, async (t, current) => {
+        // withContentActor sets READ COMMITTED before any reads (fresh snapshots after waits),
+        // and holds the shared account gate, actor and session locks before resource locks.
+        await t.query('select pg_advisory_xact_lock($1)', [UPLOAD_QUOTA_LOCK]);
+        // Then quota -> channel SHARE -> new file. SHARE conflicts with the ACL writers' channel
+        // NO KEY UPDATE, but permits FK KEY SHARE; no existing file/message locks or lock upgrades.
+        // Recheck after waiting; cached middleware/preflight authorization is not a write permission.
+        await t.query('select id from channels where id = $1 for share', [channelId]);
+        const currentAccess = await requireRead(t, channelId, current);
+        await assertCanPost(t, currentAccess, current, true);
 
-      const row = await db.one<FileMetaRow>(
-        `insert into files as f (uploader_id, channel_id, name, ext, mime, kind, size, width, height, sha256, data, thumb, thumb_mime, content_text)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-         returning ${FILE_COLUMNS}`,
-        [user.id, channelId, info.name, info.ext, info.mime, info.kind, info.size, info.width, info.height, info.sha256, file.buffer, thumb ? thumbBuffer : null, thumb?.mime ?? null, info.contentText],
-      );
-      if (!row) throw new Error('File insert returned no row');
+        const pending = await t.one<{ n: number }>('select count(*) as n from files where uploader_id = $1 and message_id is null', [user.id]);
+        if ((pending?.n ?? 0) >= MAX_PENDING_UPLOADS) throw badRequest('You have many uploads that are not sent yet. Send or remove them before uploading more.');
+        const used = await t.one<{ bytes: number }>('select coalesce(sum(size), 0)::bigint as bytes from files');
+        if ((used?.bytes ?? 0) + info.size > cfg().storageLimitBytes) {
+          throw new HttpError(507, 'storage_full', `The workspace has reached its ${formatBytes(cfg().storageLimitBytes)} storage limit. Ask an admin to free some space.`);
+        }
+
+        const inserted = await t.one<FileMetaRow>(
+          `insert into files as f (uploader_id, channel_id, name, ext, mime, kind, size, width, height, sha256, data, thumb, thumb_mime, content_text)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+           returning ${FILE_COLUMNS}`,
+          [user.id, channelId, info.name, info.ext, info.mime, info.kind, info.size, info.width, info.height, info.sha256, file.buffer, thumb ? thumbBuffer : null, thumb?.mime ?? null, info.contentText],
+        );
+        if (!inserted) throw new Error('File insert returned no row');
+        return inserted;
+      });
       const body: FileResponse = { file: fileDto(row) };
       res.status(201).json(body);
     }),

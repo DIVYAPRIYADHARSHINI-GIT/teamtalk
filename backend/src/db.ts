@@ -1,6 +1,7 @@
 // PostgreSQL access: one small pool, typed helpers and transactions.
+import { isIP } from 'node:net';
 import pg from 'pg';
-import type { Pool as PgPool, QueryResult, QueryResultRow } from 'pg';
+import type { Pool as PgPool, PoolConfig, QueryResult, QueryResultRow } from 'pg';
 
 const { Pool, types } = pg;
 
@@ -22,26 +23,59 @@ export type Db = {
 
 let pool: PgPool | null = null;
 
-/** Builds the pool. TLS is always verified for remote databases (Neon); local databases use no TLS. */
-export function initDb(databaseUrl: string): PgPool {
-  const url = new URL(databaseUrl);
-  const local = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(url.hostname) || url.searchParams.get('sslmode') === 'disable';
-  // TLS is configured explicitly below. node-postgres lets URL parameters override that setting,
-  // so the TLS-related ones are removed from the URL first.
-  for (const key of ['sslmode', 'channel_binding', 'sslrootcert', 'sslcert', 'sslkey']) url.searchParams.delete(key);
+/** Pure configuration boundary: no connection, DNS, certificate-file or environment reads. */
+export function databasePoolOptions(databaseUrl: string): PoolConfig {
+  const invalidUrl = () => new Error('DATABASE_URL must name one TCP PostgreSQL host in its URL authority.');
+  let url: URL;
+  try {
+    url = new URL(databaseUrl);
+    // pg decodes these fields later. Reject malformed escapes here without exposing URL.input.
+    decodeURIComponent(url.username);
+    decodeURIComponent(url.password);
+    decodeURI(url.pathname);
+  } catch {
+    throw invalidUrl();
+  }
+  const host = url.hostname.replace(/^\[(.+)\]$/, '$1').toLowerCase();
+  // No empty/environment-selected hosts, encoded socket paths, host lists or parser-dependent forms.
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hash || /[\s\\]/.test(databaseUrl)
+    || !(isIP(host) || /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.?$/.test(host))) {
+    throw invalidUrl();
+  }
 
-  pool = new Pool({
+  // pg-connection-string copies query keys before reading the authority: host/port win over it.
+  // Reject redirects rather than classify the authority and let the driver use another destination.
+  for (const key of [...url.searchParams.keys()]) {
+    const lower = key.toLowerCase();
+    if (['host', 'hostaddr', 'port', 'service', 'servicefile', 'connectionstring'].includes(lower)) {
+      throw new Error('DATABASE_URL cannot override its destination in query parameters.');
+    }
+    // pg merges parsed URL options AFTER explicit Pool options. In particular ssl=0/no-verify,
+    // sslmode and libpq compatibility can disable verification; cert paths also trigger file reads.
+    if (lower.startsWith('ssl') || lower === 'uselibpqcompat' || lower === 'channel_binding') url.searchParams.delete(key);
+  }
+  // Keep the endpoint explicit instead of allowing pg's missing-port environment fallback.
+  if (!url.port) url.port = '5432';
+  const local = ['localhost', '127.0.0.1', '::1'].includes(host);
+  return {
     connectionString: url.toString(),
     ssl: local ? false : { rejectUnauthorized: true },
+    sslnegotiation: 'postgres',
     max: 10,
     idleTimeoutMillis: 30_000, // release idle connections so a serverless database can go to sleep
     connectionTimeoutMillis: 20_000, // a sleeping Neon database needs a moment to wake
     query_timeout: 25_000,
     keepAlive: true,
     application_name: 'teamtalk',
-  });
+  };
+}
+
+/** Builds the pool. Only explicit loopback destinations use plaintext; all others verify TLS. */
+export function initDb(databaseUrl: string): PgPool {
+  pool = new Pool(databasePoolOptions(databaseUrl));
   // An idle connection can be dropped by the server (for example when Neon suspends). Never crash on that.
-  pool.on('error', (err) => console.warn(`[db] idle connection closed: ${err.message}`));
+  // Do not log arbitrary driver error text, which may include credentials or a connection string.
+  pool.on('error', () => console.warn('[db] idle connection closed'));
   return pool;
 }
 

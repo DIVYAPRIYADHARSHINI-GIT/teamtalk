@@ -775,7 +775,13 @@ describe('admin panel', () => {
 
   it('manages channels without reading private ones', async () => {
     const channels = (await api.get('/api/admin/channels', T.priya)).body.channels;
-    expect(channels.find((c: { id: number }) => c.id === C.secret)).toMatchObject({ name: 'secret-plans', canRead: false, messageCount: 2 });
+    expect(channels.find((c: { id: number }) => c.id === C.secret)).toEqual({
+      id: C.secret, kind: 'channel', name: 'secret-plans', visibility: 'private', isDefault: false, archivedAt: null, canRead: false,
+    }); // No private descriptions, activity, participants or counts, not even placeholders.
+    const joinedPrivate = channels.find((c: { id: number }) => c.id === C['design-crit']);
+    expect(joinedPrivate).toMatchObject({ canRead: true, visibility: 'private', createdBy: U.maya });
+    expect(joinedPrivate.messageCount).toBeGreaterThan(0);
+    expect(joinedPrivate.memberCount).toBeGreaterThan(0);
     expect(channels.find((c: { id: number }) => c.id === C.general).canRead).toBe(true);
     expect(channels.every((c: { kind: string }) => c.kind === 'channel')).toBe(true); // direct messages are never listed
     expect((await api.get(`/api/channels/${C.secret}/messages`, T.priya)).status).toBe(404);

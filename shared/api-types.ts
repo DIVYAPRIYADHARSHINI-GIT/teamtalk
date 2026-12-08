@@ -364,12 +364,25 @@ export type AdminUserDto = UserDto & {
   messageCount: number;
 };
 
-export type AdminChannelDto = ChannelDto & {
-  messageCount: number;
-  fileCount: number;
-  /** False for a private channel the admin has not joined: it can be archived but not read or exported. */
-  canRead: boolean;
-};
+/** Named-channel management only; never a direct-conversation inventory. */
+export type AdminChannelDto =
+  | (ChannelDto & {
+      kind: 'channel';
+      name: string;
+      canRead: true;
+      messageCount: number;
+      fileCount: number;
+    })
+  | {
+      /** Unjoined private channel: archive controls only, no content metadata or counts. */
+      id: number;
+      kind: 'channel';
+      name: string;
+      visibility: 'private';
+      isDefault: boolean;
+      archivedAt: string | null;
+      canRead: false;
+    };
 
 export type AdminOverviewDto = {
   users: { total: number; active: number; admins: number };
@@ -388,7 +401,39 @@ export type CreatedUserResponse = { user: AdminUserDto; temporaryPassword: strin
 export type AdminUsersResponse = { users: AdminUserDto[] };
 export type AdminUserResponse = { user: AdminUserDto };
 export type AdminChannelsResponse = { channels: AdminChannelDto[] };
+/** Admin archive/restore response. Regular channel operations still return ChannelResponse. */
+export type AdminChannelResponse = { channel: AdminChannelDto };
 export type PasswordResetResponse = { temporaryPassword: string };
+
+export type AdminPermissionRuleDto = { id: string; action: string; admin: string; member: string; boundary: string };
+export type AdminPermissionsResponse = { roles: Role[]; rules: AdminPermissionRuleDto[]; notice: string };
+
+export type AdminAuditAction =
+  | 'account.created'
+  | 'account.role_changed'
+  | 'account.activated'
+  | 'account.deactivated'
+  | 'account.profile_changed'
+  | 'account.password_reset';
+
+/** Successful admin account-management operations only, starting with migration 006 (no backfill). */
+export type AdminAuditEventDto = {
+  id: number;
+  createdAt: string;
+  action: AdminAuditAction;
+  actorId: number | null;
+  /** Bounded display-name snapshot, not a live join to the current profile. */
+  actorName: string;
+  targetId: number | null;
+  targetName: string;
+  changes: {
+    role?: { from: Role; to: Role };
+    active?: { from: boolean; to: boolean };
+    fields?: ('name' | 'title')[];
+  };
+};
+/** Newest ids first. Pass nextCursor as the exclusive `before` id; null means no older matches. */
+export type AdminAuditResponse = { events: AdminAuditEventDto[]; nextCursor: number | null };
 
 // ---- request bodies ------------------------------------------------------------------
 

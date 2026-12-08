@@ -1,0 +1,159 @@
+{
+  "runId": "20261208-112632",
+  "frontendMode": "production",
+  "passed": 33,
+  "failed": 0,
+  "success": true,
+  "checks": [
+    {
+      "label": "Production frontend builds for isolated OTP verification",
+      "pass": true
+    },
+    {
+      "label": "Company sign-in configuration loads",
+      "pass": true
+    },
+    {
+      "label": "Registration collects no password",
+      "pass": true
+    },
+    {
+      "label": "Signup shows a check-email panel without a session",
+      "pass": true
+    },
+    {
+      "label": "Only the test mailbox receives a six-digit code, with no secret link",
+      "pass": true
+    },
+    {
+      "label": "Code is a text field with numeric keyboard and one-time-code autofill",
+      "pass": true
+    },
+    {
+      "label": "Manual resend starts disabled for sixty seconds",
+      "pass": true
+    },
+    {
+      "label": "Wrong code gives a generic error, no password form and no activation",
+      "pass": true
+    },
+    {
+      "label": "Accepted code shows password fields but never an authenticated workspace",
+      "pass": true
+    },
+    {
+      "label": "Code proof creates no account or session and leaves no URL/storage residue",
+      "pass": true
+    },
+    {
+      "label": "Password policy matches the server before making a completion request",
+      "pass": true
+    },
+    {
+      "label": "New-password Eye toggle works",
+      "pass": true
+    },
+    {
+      "label": "Mismatch is local and cannot activate an account",
+      "pass": true
+    },
+    {
+      "label": "A recoverable completion conflict keeps the in-memory proof for a manual retry",
+      "pass": true
+    },
+    {
+      "label": "Password completion still requires explicit sign-in",
+      "pass": true
+    },
+    {
+      "label": "Verification controls were anonymous",
+      "pass": true
+    },
+    {
+      "label": "Only explicit password sign-in opens the workspace",
+      "pass": true
+    },
+    {
+      "label": "Public page accepts OTP without a fragment and does not restore the old workspace",
+      "pass": true
+    },
+    {
+      "label": "Second mailbox request is accepted without authentication",
+      "pass": true
+    },
+    {
+      "label": "Accepted code shows password fields but never an authenticated workspace",
+      "pass": true
+    },
+    {
+      "label": "Changing email discards code proof and password fields",
+      "pass": true
+    },
+    {
+      "label": "Mail failure stays an honest error, not a sent-code success",
+      "pass": true
+    },
+    {
+      "label": "Failed send was not automatically replayed into cooldown success",
+      "pass": true
+    },
+    {
+      "label": "Explicit continue clears the old saved session",
+      "pass": true
+    },
+    {
+      "label": "A settings failure is visible rather than silently selecting link mode",
+      "pass": true
+    },
+    {
+      "label": "Unverified login with unknown settings offers no guessed link or password-completion form",
+      "pass": true
+    },
+    {
+      "label": "Retrying settings selects numeric OTP without sending unsolicited mail",
+      "pass": true
+    },
+    {
+      "label": "The stale-settings fixture really selected the legacy link method first",
+      "pass": true
+    },
+    {
+      "label": "Unverified login refreshes stale link settings and selects the real OTP method",
+      "pass": true
+    },
+    {
+      "label": "Explicit legacy settings still expose the compatibility recovery form",
+      "pass": true
+    },
+    {
+      "label": "An OTP resend response corrects a stale legacy recovery form",
+      "pass": true
+    },
+    {
+      "label": "No unexpected browser errors or third-party requests",
+      "pass": true
+    },
+    {
+      "label": "Browsers, API connections, web and private PostgreSQL shut down without server warnings",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "cleanup": {
+    "browser": "stopped",
+    "api": "stopped",
+    "databaseConnections": "stopped",
+    "web": "stopped",
+    "postgres": "stopped"
+  },
+  "cleanupErrors": [],
+  "poolDrain": {
+    "initial": 0,
+    "final": 0,
+    "checks": 1
+  },
+  "serverWarnings": [],
+  "realEmailsSent": 0,
+  "mailTransport": "in-process test only",
+  "screenshots": "reports/screenshots/otp/20261208-112632/"
+}

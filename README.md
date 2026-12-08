@@ -10,6 +10,16 @@ Historical demo evidence, carrying **4 December 2026 runner timestamps**: live s
 
 ## Features
 
+**Roles and database-security upgrade:** Admin tools include a fixed Admin/Member permissions overview
+and atomic account audit history, with tighter database/authorization checks. No existing role is
+automatically changed. The owner approved a rollout with read-only live checks; exact publication and
+verification status are recorded in [BUILD_LOG](reports/BUILD_LOG.md) and the
+[update report](reports/TeamTalk_Roles_Database_Security_Update.md).
+
+Local verification completed **8 December 2026 at 11:28 IST: 3 of 3 complete pipelines passed**,
+including 648 of 648 backend, 209 of 209 frontend and 29 of 29 new roles/audit browser checks per run.
+[Exact new acceptance record](reports/acceptance-20261208053937-f81df33d.json).
+
 **Partial release: OTP is disabled in this release. Existing accounts keep normal email/password sign-in.**
 
 The partial release preserves all uploads by default (`PURGE_UNUSED_UPLOADS=false`) and does not reseed

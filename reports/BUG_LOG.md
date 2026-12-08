@@ -638,3 +638,62 @@ establish real email delivery, certify general media connectivity, configure lin
 - This remains an evidence/fixture warning caveat, not a demonstrated application media/auth failure
   or a claim that all server logs were clean. The three accepted pipelines remain recorded as run;
   no existing test was weakened or failure converted to success.
+
+## Admin/Member, database consistency and security update — 8 December 2026, IST
+
+Scope: local development only, no new roles, no new deployment or live write/security probes. The live
+partial release remains `c32954f`. Current accounts/data and OTP-off/no-purge settings are preserved.
+
+### Verified retry defect and correction
+
+- New real-client/fake-fetch regressions reproduced automatic replay of an ordinary write after HTTP
+  502 or503: **2 failed /16 passed**, before correction. A proxy/server failure can arrive after commit,
+  so its status does not establish rollback. Evidence: `non-idempotent-retry-baseline.json`.
+- All automatic502/503/504 retries now require a read or explicit idempotency contract. Session binding
+  and one-use anonymous verification behavior remain. The corrected18 client tests pass in the combined
+  frontend run. No live duplicate request or production database write was used for this test.
+
+### Source-reviewed boundaries corrected; no invented pre-fix runtime baseline
+
+- Sensitive content mutations now recheck current actor/session and serialize with channel ACL changes.
+  Retry/dedupe response paths recheck read access; private acknowledgement counts go to admin readers.
+- Unreadable private Admin inventory/archive replies no longer include descriptions/topics, creators,
+  member/activity/content counts. A typed restricted summary is kept out of the readable channel cache.
+  The older API assertion expecting private counts was tightened, not dropped; readable positives remain.
+- Scheduled-author/account/channel/queue ordering is coordinated; permitted sessionless delivery remains
+  once per queued item, and expected failure diagnostics remain distinct from successful content writes.
+- Remote DB configuration enforces verified TLS and rejects destination ambiguity. Pure parser/fake-Pool
+  tests do not claim a real remote TLS handshake or an insecure live connection.
+- Upload quota reads and insertion share serialization; tests retain bytes/metadata and cover both quota
+  limits. No purge was added to compensate for full storage.
+- Admin account changes and bounded audit entries commit together. No-op PATCHes no longer rewrite rows,
+  emit misleading updates or revoke sessions. No backfill/retention deletion or audit-write API exists.
+
+These findings began as source review. The corrected code subsequently passed the real local database
+regressions; do not label every finding a reproduced pre-fix exploit or an independent security audit.
+
+### Test-authoring correction retained
+
+- Browser run `rbac-browser-20261208-105838-fcad2126.json` stopped at the permission overview: its author
+  mistakenly expected16 entries, while the server defines15. Screenshot inspection confirmed the page
+  loaded. The check now requires every named rule and an exact API-to-DOM ID match, not a guessed count.
+- The corrected production browser run `rbac-browser-20261208-110237-3ba6f0e4.json` passed **29 of29**,
+  including real account/role/status writes, live permission changes, history, reload/restart persistence,
+  privacy boundaries, phone/desktop light/dark checks and resource shutdown. Zero real mail/live requests.
+- Two newly authored content-worker test sequences were reconciled with the stronger account-before-
+  channel protocol before execution; waiting for a blocked mutation while retaining the worker's own
+  blocker would test the harness deadlock, not the app. Both legitimate orders remain covered.
+- Combined preflight: backend **648 of648**, frontend **209 of209**, tools **5 of5**, typecheck passed.
+  The final three complete pipelines include the new roles/audit journey and are a separate gate.
+
+**NR-01 remains open/not reproduced; TEST-WARN-01 remains historical; lint is still not configured.**
+
+### Roles/security final local acceptance — 8 December 2026
+
+The final series `acceptance-20261208053937-f81df33d.json` passed **3 of3** complete pipelines on the
+unchanged161-file source fingerprint `271e3a485b491b88f6ca06f7199c102f8885a2895fbf975c559b1207c433c0a2`.
+Every pipeline passed648 backend,209 frontend,5 tool,256 original-browser,54 link and33 OTP checks in
+both production/StrictMode,43 native-collaboration and29 new roles/audit checks, plus syntax/type/build.
+All39 stages exited0. The first collaboration run retained7 non-fatal teardown warning counts and
+the next two0; no warning text was retained, so TEST-WARN-01 is not declared fixed. All roles/audit
+warnings were0. No older failure was erased, and none of this closes NR-01 or authorizes deployment.

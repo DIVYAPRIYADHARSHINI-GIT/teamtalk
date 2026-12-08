@@ -1,0 +1,1422 @@
+{
+  "run": "acceptance-20261208053937-f81df33d",
+  "startedIst": "8 Dec 2026, 11:09:37 IST",
+  "finishedIst": "8 Dec 2026, 11:28:05 IST",
+  "nodeVersion": "26.13.1",
+  "baselineCommit": "c32954fc3866cf3d05e2d8cb5e8b0dd09c914c15",
+  "source": {
+    "sha256": "271e3a485b491b88f6ca06f7199c102f8885a2895fbf975c559b1207c433c0a2",
+    "fileCount": 161,
+    "manifest": [
+      {
+        "path": ".gitignore",
+        "sha256": "57f8246222ed8e485887ce712a2f7dd8aad8f2c7ce6fae70347e1765d01d33a7"
+      },
+      {
+        "path": "backend/.env.example",
+        "sha256": "d4d9caef866b06ba31bb2dba2a2d135545fdbee7f0d8a127bc67ae09584a8173"
+      },
+      {
+        "path": "backend/assets/fonts/NotoSans-Bold.ttf",
+        "sha256": "13a813c49624ae3ba3c5c6e72c5ebffc4b9e1e6ea32f421c04069b037c6ad431"
+      },
+      {
+        "path": "backend/assets/fonts/NotoSans-Regular.ttf",
+        "sha256": "fe8c022f48d8dd29f17b744d16f9346f4357e16f7d4f7be58b000ae7c291b614"
+      },
+      {
+        "path": "backend/assets/fonts/OFL.txt",
+        "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+      },
+      {
+        "path": "backend/migrations/001_init.sql",
+        "sha256": "e0164e1d61f39fce01e20ec9be706d793d98735acd92429bc25064076fc7bb6a"
+      },
+      {
+        "path": "backend/migrations/002_employee_email_verification.sql",
+        "sha256": "3038ed15d1f57e2f5cd375f73175fc7c15137e0a30435f3fe9adaec7fe740f9c"
+      },
+      {
+        "path": "backend/migrations/003_user_availability.sql",
+        "sha256": "981927dbe29661aebb1c51dbf507a193d38ff28c2538b631a116560e5360d621"
+      },
+      {
+        "path": "backend/migrations/004_calls_and_meetings.sql",
+        "sha256": "859f96aecfba191fb6bf05fb6c9825ee52e64f9e4a390165bdafc8aa42c17a6c"
+      },
+      {
+        "path": "backend/migrations/005_email_otp.sql",
+        "sha256": "0d732d773eda89aecaa2fe1aaebf62d1a012758a014e64b85aeae0a41bb90ad2"
+      },
+      {
+        "path": "backend/migrations/006_admin_account_audit.sql",
+        "sha256": "f5db406e1e7850833ae6f06cf05a0e34b10b4e3f6d81edee1415a4acc68a6767"
+      },
+      {
+        "path": "backend/package-lock.json",
+        "sha256": "55171a3d5586c76caa221ff221de62b01a1054e43c1f2c1ebd3e8bd821bae6cc"
+      },
+      {
+        "path": "backend/package.json",
+        "sha256": "a6732ba14a4379d5ee56b55ed9af38123a0497aaac576e4c25ba738a1e1700cb"
+      },
+      {
+        "path": "backend/src/api.ts",
+        "sha256": "5ed662208103234b526207685312ad5757a09a4e211c5b69f3b6a87fc5a044fc"
+      },
+      {
+        "path": "backend/src/app.ts",
+        "sha256": "3120fd5ef3de33b7d8a971422e336373270cbd9328fb79c4932504a1bb815c10"
+      },
+      {
+        "path": "backend/src/auth/account-mutations.ts",
+        "sha256": "80b8ef9e968f04dab2e06ea3cc1c446a1d2c034950030305e0b4d72a5e83e2ac"
+      },
+      {
+        "path": "backend/src/auth/employee-policy.ts",
+        "sha256": "e213567bbbda5cc3c199890a66c37e8f51ce38d6010d1969a77b6c99acdae4b1"
+      },
+      {
+        "path": "backend/src/auth/middleware.ts",
+        "sha256": "fe209828a37f8f2805e4a34378e75ef5eaf294879ef37c6f7829c5c8899404fe"
+      },
+      {
+        "path": "backend/src/auth/password.ts",
+        "sha256": "666c5a645a7545ff9cf1d793a37bbe98addadda922ff64ac91232e495757426d"
+      },
+      {
+        "path": "backend/src/auth/role-policy.ts",
+        "sha256": "d9a6479f8d08440e3aa0f1d0f8833d2a635a17c95a520ff575a812a73a1a2ef1"
+      },
+      {
+        "path": "backend/src/auth/tokens.ts",
+        "sha256": "3b766c6b804b66dc1aaa7662c9b8af8ee1a79c66c3d72c9cb8a4931093f7998a"
+      },
+      {
+        "path": "backend/src/config.ts",
+        "sha256": "738cde26837761398d53f3f1904eecae6f4fbe0099e91245173cbef97ad11176"
+      },
+      {
+        "path": "backend/src/context.ts",
+        "sha256": "3b2ee3cefb03c3b69519e519ef7b614e19e6d3b033d8d02e291d2590499ba5e5"
+      },
+      {
+        "path": "backend/src/db.ts",
+        "sha256": "390985fb9d2df91bb441c8c657ceef39f15a73f2e39d2df336e0fcfa59b9093b"
+      },
+      {
+        "path": "backend/src/http.ts",
+        "sha256": "de532549c88b84307c869739ff60b07cacaa35042b9d5bd299e30ecc0066b426"
+      },
+      {
+        "path": "backend/src/limits.ts",
+        "sha256": "821e86bcbbe00a9f943f4cf4b51765b2dbc60dfc8f8ff392aced9b308673f51d"
+      },
+      {
+        "path": "backend/src/migrate.ts",
+        "sha256": "840aefe444f4612fcba73844508433ab3245fa04fd7d990918a6a461fcce6d2c"
+      },
+      {
+        "path": "backend/src/routes/admin.ts",
+        "sha256": "ebd70b1b4f5e7cd6110f8b6cdade7861562975679ad85ec4b2a551eec14f0adc"
+      },
+      {
+        "path": "backend/src/routes/auth.ts",
+        "sha256": "e63d5a5170ab5853bbbe992d4d73932f1021808e02b4848b4016ef06458b8e56"
+      },
+      {
+        "path": "backend/src/routes/calls.ts",
+        "sha256": "6d416c25d8a99f66e9784b521dc9cebd14532f26a4b039fb61ce996ed4bd023b"
+      },
+      {
+        "path": "backend/src/routes/channels.ts",
+        "sha256": "fcbebd6ad310a6ac493974be2382ed6a5c3772490b3b2c6ea9f442bd827e8061"
+      },
+      {
+        "path": "backend/src/routes/files.ts",
+        "sha256": "5c004c9c29e83e7c1dac529cb96d8971a7ec15713a7e01434d68de59cfee2ac0"
+      },
+      {
+        "path": "backend/src/routes/inbox.ts",
+        "sha256": "2c4586f5c0601173e0cb39fb2a1954a39eedd232df9974622b7ccc7f0cb03acb"
+      },
+      {
+        "path": "backend/src/routes/meetings.ts",
+        "sha256": "ab55c41401bf947032b03a69b6cdde440a26a633314d8cb03e0093c16754c26f"
+      },
+      {
+        "path": "backend/src/routes/messages.ts",
+        "sha256": "421754e201ea5fc8dc8dbf4c056ac4464c112834e91e8c5f4df8d0ad3a58ea39"
+      },
+      {
+        "path": "backend/src/routes/presence.ts",
+        "sha256": "cc51c82af35ff361a7f548059d954d20f7d831ff854f900b99b35d6f4e6890c9"
+      },
+      {
+        "path": "backend/src/routes/shared.ts",
+        "sha256": "53f2afa1d66b5cd54624561933bde5711fc1eada370f8f8db9822c0b3ba0bd17"
+      },
+      {
+        "path": "backend/src/server.ts",
+        "sha256": "0e7cf03c5bc738b6f32881ff605c7b9afb4ed9dae2a4ebac061ea4bd1022065c"
+      },
+      {
+        "path": "backend/src/services/access.ts",
+        "sha256": "3a38f3cc27ad797e8a2f4b2cc0798a82b0abe65737cc2071cd1b67dfbc283942"
+      },
+      {
+        "path": "backend/src/services/admin-audit.ts",
+        "sha256": "0bbe7baab499f9fe3dcb0147ea146a7bea8f9d0a75458788316aaa001f950000"
+      },
+      {
+        "path": "backend/src/services/calls.ts",
+        "sha256": "eb406d0eadda3bf2058b82eadb8707679dab3d38d78444156d0dac4b55445678"
+      },
+      {
+        "path": "backend/src/services/channels.ts",
+        "sha256": "d9f5294ccd1ab4d5ff908494841f0359f4cce4a87fc664979ef0bbfce267613a"
+      },
+      {
+        "path": "backend/src/services/cleanup.ts",
+        "sha256": "ff8506a3f80019f9519703fae8b135532f7c0217878b2c7ec30c8e3cac64dd9b"
+      },
+      {
+        "path": "backend/src/services/dto.ts",
+        "sha256": "c460a034b166784a02c478937dae0e6fc231d90e318bdb0783502498312830b1"
+      },
+      {
+        "path": "backend/src/services/email-verification.ts",
+        "sha256": "bfdd51d7813d20a00f4f1be39492e4dc0f142a01bb78c1848a2b6b7027ad6c02"
+      },
+      {
+        "path": "backend/src/services/export.ts",
+        "sha256": "107b47d110dfae85e811d0537a2628a859cfb2cfa332d58b79af47f21dd3cd23"
+      },
+      {
+        "path": "backend/src/services/files.ts",
+        "sha256": "8c6a443a685d008031c17d9fcfedce41d25ee69c0b8d243f0f3d03783d261a68"
+      },
+      {
+        "path": "backend/src/services/meetings.ts",
+        "sha256": "b781710a210450615d7803eb426acef36b752449f7a26beba66796200404ffb9"
+      },
+      {
+        "path": "backend/src/services/messages.ts",
+        "sha256": "794da0d686ab7717e5374014d693ded6f8e0d0e0a684915bd9502cc1a4f3562d"
+      },
+      {
+        "path": "backend/src/services/previews.ts",
+        "sha256": "53aded931ff647206599e6e3c3753fc7d6e6328caa3dab2c4535c312c3c43b9a"
+      },
+      {
+        "path": "backend/src/services/scheduler.ts",
+        "sha256": "eb185892ded57ddec4a23fc49523ffb2e24224eac850b5f25bacbe244e605ff2"
+      },
+      {
+        "path": "backend/src/services/search.ts",
+        "sha256": "a47c6e78aefc03b5097fe2f2e4f2ff210c15895ca25b15eb968bb869b815c170"
+      },
+      {
+        "path": "backend/src/services/seed.ts",
+        "sha256": "8d52c8f55f46fac6299215eff4d87ae76e8662fe7f7328b57fd2e5bcfb601784"
+      },
+      {
+        "path": "backend/src/services/text.ts",
+        "sha256": "c382354b9f2863ae0fdbfad90042a7deef25e484215fdb47dbdcebd58d0619dd"
+      },
+      {
+        "path": "backend/src/services/users.ts",
+        "sha256": "21b056968d89eda4ca3cf93c218e6f42d234c480ee231a91e25098bcc061a0ef"
+      },
+      {
+        "path": "backend/src/services/verification-mail.ts",
+        "sha256": "97bc469082e0d6186bad0d03fa0e887ec71ca5e01b392a575b45847f2bfd839e"
+      },
+      {
+        "path": "backend/src/types.ts",
+        "sha256": "f88ed01f4f728d7af7318f137dd1644a48579351a56991ee91fcf10c4f968972"
+      },
+      {
+        "path": "backend/src/ws/hub.ts",
+        "sha256": "23289196391c23e0ffd807c3bff7dc189f5f27a314b7981ceed0b2612aa817cd"
+      },
+      {
+        "path": "backend/tests/admin-channel-boundary.test.ts",
+        "sha256": "cc7aaf07166f7e6020cbc6deb5d55b8752f8a60d9c2103a6e0f7426f5cff71f8"
+      },
+      {
+        "path": "backend/tests/admin-policy-audit.test.ts",
+        "sha256": "7e9ba57e458f056d36f7cbdc96974320399dd95c8a256b707d8ed679c27e161a"
+      },
+      {
+        "path": "backend/tests/admin-reset-authorization.test.ts",
+        "sha256": "39b31163868933166fffd4cc3e3abdace51656a37bdadaa6cb3d3056ab6a2654"
+      },
+      {
+        "path": "backend/tests/api.test.ts",
+        "sha256": "0b84e986ae906d84e7c83b38aefa113efa85225f46630d1619796065cd67700f"
+      },
+      {
+        "path": "backend/tests/auth-account-races.test.ts",
+        "sha256": "7d6f14be345edf970b2b591ed216e2a4f9d417b3f8ca7af09c5c9b3061692e42"
+      },
+      {
+        "path": "backend/tests/auth-session-cache.test.ts",
+        "sha256": "dd3119e71a18156696dd18b24abfeb8414499e6f15597424a97eefcc46d7a0ac"
+      },
+      {
+        "path": "backend/tests/availability.test.ts",
+        "sha256": "beea877b8630c74ee70bd443f86f0c87399f866a5b413f1969580152e10e400d"
+      },
+      {
+        "path": "backend/tests/calls-meetings.test.ts",
+        "sha256": "00ff62598966be58ce2df5d943b2defaabb6606615e6342aa3b7e85ea528b38e"
+      },
+      {
+        "path": "backend/tests/content-access.test.ts",
+        "sha256": "58433f944dac69f7e51d712228a0f3bf4b99889329b7c8ac63371f0238a6ead8"
+      },
+      {
+        "path": "backend/tests/db-tls-options.test.ts",
+        "sha256": "a2be73963860fe56ff6b8ae832474aa29a175ee807f81bc5f8cfc3d8088dab5c"
+      },
+      {
+        "path": "backend/tests/db-tls.vitest.config.ts",
+        "sha256": "0bd207984aa7d5d6581e0ab14153515b4185ae2d299515d7a16de25835288f67"
+      },
+      {
+        "path": "backend/tests/deployment.test.ts",
+        "sha256": "30dca80b571cf93f110e8580d9f25bf3c506e79264c220e1f6379b9de72a6599"
+      },
+      {
+        "path": "backend/tests/employee-auth.test.ts",
+        "sha256": "11437a9eb311712af168c006f3d56f5db17543cf43d7764a60c04ce1578b84bd"
+      },
+      {
+        "path": "backend/tests/extras.test.ts",
+        "sha256": "90280aa43db5df7aaa83e30d520d1b0a158ac0042b93745065f067f98fbb5bf2"
+      },
+      {
+        "path": "backend/tests/global-setup.ts",
+        "sha256": "a0d78be6e2367987cd6e017f0435d457e4b45edd94da3b304624c294184ba231"
+      },
+      {
+        "path": "backend/tests/helpers.ts",
+        "sha256": "d7783b9cfa9217bcefbea8f0b2a7abfc1abc4792e8dab3eb70e78197f1382419"
+      },
+      {
+        "path": "backend/tests/migration-preservation.test.ts",
+        "sha256": "72b4178b6e7221c8ce831d47bbb852e15157904947b1874020c78b6eafa3363e"
+      },
+      {
+        "path": "backend/tests/otp.test.ts",
+        "sha256": "e2609c4801b7712cfc6c42a164a0003d49f9d1ea4b7d6cdcecd457f27cc34a27"
+      },
+      {
+        "path": "backend/tests/scheduler-lock-order.test.ts",
+        "sha256": "c8e3d6348824df126ee19c5fa527603dbe34b99223161bb0be35fd958141ec31"
+      },
+      {
+        "path": "backend/tests/unit.test.ts",
+        "sha256": "8ba8d59ac6a5f122df2d417920422461615c5adf26bfd1126cab0e2b6690d4ac"
+      },
+      {
+        "path": "backend/tests/upload-preservation.test.ts",
+        "sha256": "dbbd63e516f1fea31a46418b83400b5918e14d7a7848ae937eadd5704504a134"
+      },
+      {
+        "path": "backend/tests/upload-quota.test.ts",
+        "sha256": "7784145d300c5e8b154870a6826a475a5a8ccbb6aad162f85d9fc5fd5d072ca1"
+      },
+      {
+        "path": "backend/tsconfig.json",
+        "sha256": "2df5ff4301c49778d929ca700365eef81b53b8ea05373fba658b4599b4770015"
+      },
+      {
+        "path": "backend/vitest.config.ts",
+        "sha256": "223c4e6d5756e222475b8f6723c6eb60128634f19e0679294681a4c2ae943fa2"
+      },
+      {
+        "path": "e2e/collaboration.mjs",
+        "sha256": "1ce6f21645debc0e326ab7cf9ab74501eaa6dab5ad0f09839f7cc461b8dbfad2"
+      },
+      {
+        "path": "e2e/employee.mjs",
+        "sha256": "f2eb02abd0b2f68c87245cc8ed78d7add87b06d25e64e2f5260db49828e13897"
+      },
+      {
+        "path": "e2e/fixture-db.mjs",
+        "sha256": "e07e710d6851c2bb9488397971601745c6fa897a109a8d4c392b747b1f317f14"
+      },
+      {
+        "path": "e2e/guard.mjs",
+        "sha256": "e3c2e2c72899efc3338b80ba2141cddacd0efc4c55304ee770d4d244f3a8e7f0"
+      },
+      {
+        "path": "e2e/lib.mjs",
+        "sha256": "798ce30c61233a84a49012c0d9c7c7bb42a8f6c7b4b9c47297d2f33937076a37"
+      },
+      {
+        "path": "e2e/live.mjs",
+        "sha256": "42c63f096caebddcfc435639edefee02872d776c52d9ffb5fdc39fcfe76be356"
+      },
+      {
+        "path": "e2e/otp.mjs",
+        "sha256": "cdef563f0e5821c949cb591e1869d49652927e3f933eb335ee4b975e1474c314"
+      },
+      {
+        "path": "e2e/rbac.mjs",
+        "sha256": "157f0e85fb82537333e471f0bdd01909f6c8b497dba223f349d6215f961ba57b"
+      },
+      {
+        "path": "e2e/run.mjs",
+        "sha256": "904b5488f815110530767363b09af52ed24bbdf7aed4ffd1ffb21c4d4ad218f4"
+      },
+      {
+        "path": "e2e/services.mjs",
+        "sha256": "b2bac35f0e7833abf3399f9eb43d4bacf904058a93eb851ab9ff6ee61c7a72e1"
+      },
+      {
+        "path": "frontend/.env.example",
+        "sha256": "a8e022f6aef6e0268de2c9e7b54237ecc41edf142b79b856c5115604d31ac4e3"
+      },
+      {
+        "path": "frontend/index.html",
+        "sha256": "e8083135c7030799bcbf890fa286192c094f859f1c24e364bd26fddc8a87db40"
+      },
+      {
+        "path": "frontend/package-lock.json",
+        "sha256": "d57810f2759cca9c44e9d942585f7d5298877e7650458bcbbc39c1dbd929fa70"
+      },
+      {
+        "path": "frontend/package.json",
+        "sha256": "cd041d6c8714fce9c11e5bea248a5221b3528aec5f4b64393b9f9f7656e0778e"
+      },
+      {
+        "path": "frontend/public/favicon.svg",
+        "sha256": "0e89e9b0453d6922ccb8451fd06da705f5e86a72551995da592e978d29d521f7"
+      },
+      {
+        "path": "frontend/public/theme.js",
+        "sha256": "87d771246e8eace890ce5022423f3cc5806bc3dbfef25f3ecd2e268f152ae0ac"
+      },
+      {
+        "path": "frontend/src/App.tsx",
+        "sha256": "3e0ee2578e1ffde2994bad730756eafe5bd50c75e8b00cb09e65f435f926645c"
+      },
+      {
+        "path": "frontend/src/components/AdminAccess.tsx",
+        "sha256": "91077d46e4bc3e25977d84d2c4ebf445cf24c2b266cbae2cb1cd4c3d51d16fff"
+      },
+      {
+        "path": "frontend/src/components/AdminPage.tsx",
+        "sha256": "548b6b7d492b2da963eabbc2a7543d3edde5e44c206107bf7dcacce2d3a40cf7"
+      },
+      {
+        "path": "frontend/src/components/AuthPage.tsx",
+        "sha256": "92720acacbeb7873536e70b1abd1eccecd1ad0e6cc839e1c689b8dc44a643411"
+      },
+      {
+        "path": "frontend/src/components/ChannelView.tsx",
+        "sha256": "a9cc918e355c9e4022bceeb9432e8c62034a749581c10f41211d010bd65276b4"
+      },
+      {
+        "path": "frontend/src/components/Collaboration.tsx",
+        "sha256": "97ffb680ba03a3287270fc6f1a4342935058bf2c0b5b1e8f8687e9caa79db373"
+      },
+      {
+        "path": "frontend/src/components/Composer.tsx",
+        "sha256": "7bb7e53ff526e3445785c4f0b4269da56a0d72910b719c459f3128a56d685d91"
+      },
+      {
+        "path": "frontend/src/components/EmojiPicker.tsx",
+        "sha256": "e53270dc00caca63fc0aef3f56ab133597536c25e573b6e11b94b3215d84c27e"
+      },
+      {
+        "path": "frontend/src/components/Markdown.tsx",
+        "sha256": "62bb93233fb56dc845eaf256edc960e2596caf6e2c60cd83cc01be06bd367198"
+      },
+      {
+        "path": "frontend/src/components/Message.tsx",
+        "sha256": "256a527fa22cf8b0ab3ade3b3b988311b72c2b818293642c7e0475e1e2c6bc3e"
+      },
+      {
+        "path": "frontend/src/components/MessageList.tsx",
+        "sha256": "c67d60537c013921cea96f97428ebf8f84eca715a62f118bd811ee05cf688328"
+      },
+      {
+        "path": "frontend/src/components/OtpVerificationForm.tsx",
+        "sha256": "e67ca26c2ce73fd594294793315788d5fd102454ee6b335a324ad4cf1e23b485"
+      },
+      {
+        "path": "frontend/src/components/PasswordField.tsx",
+        "sha256": "4773dba241d2d7688a33e7b031b17b532ae6cba79b131b32659f9849c2273bf9"
+      },
+      {
+        "path": "frontend/src/components/Sidebar.tsx",
+        "sha256": "4dc1f46a735bbc628d5dee0852dff605c7cc05b5fb1e3e43a6d9f01447ff4ac4"
+      },
+      {
+        "path": "frontend/src/components/ThreadPanel.tsx",
+        "sha256": "68f574e156a022ac0681784cb3563064349df78a920e993ea15f32f2ad0f4a6c"
+      },
+      {
+        "path": "frontend/src/components/VerifyEmailPage.tsx",
+        "sha256": "a991727c0b513e1f78b79f18565dbcc4b1e665cdcf3c137fc6744f41c1af88c4"
+      },
+      {
+        "path": "frontend/src/components/common.tsx",
+        "sha256": "7a63f407e3f452c724cef1030732492e5f57242f168f7be96a9a24abadb4f6a5"
+      },
+      {
+        "path": "frontend/src/components/modals.tsx",
+        "sha256": "3e697b1d69f723bae5798f463e912abac7414197af8918108ab4512680be02b1"
+      },
+      {
+        "path": "frontend/src/components/panels.tsx",
+        "sha256": "78d9ad9d712948998e8f21632381638c15030c20a06648420cbd6e909a7d460f"
+      },
+      {
+        "path": "frontend/src/components/ui.tsx",
+        "sha256": "6e22db0bb5df9b43bb013dd67e11224ef1478ea5ec7dd302e2cb80f4ae8de74d"
+      },
+      {
+        "path": "frontend/src/index.css",
+        "sha256": "ec6e87af6628da381479a599b0d601276cc03098e9a7f226c15958cdea8f9b3f"
+      },
+      {
+        "path": "frontend/src/lib/admin-access.ts",
+        "sha256": "875bd615fec70397a5b3e467f9ed6f2b467ec1e5eef7819abbf4516faa31868c"
+      },
+      {
+        "path": "frontend/src/lib/api.ts",
+        "sha256": "0ea688a47b2fcb2268ee7279d9528653df3df41d44e4dd8c5917c3e9d38ec990"
+      },
+      {
+        "path": "frontend/src/lib/collaboration-events.ts",
+        "sha256": "c9cf86d01c8603dfd4a68fd7d8ec9a0ad9ad3967b9657704fdf2a1cdb5450b5d"
+      },
+      {
+        "path": "frontend/src/lib/company-email.ts",
+        "sha256": "5cd174952df948a5ebcd247079aa23fc9119f64c3720dc282ee066d87420df88"
+      },
+      {
+        "path": "frontend/src/lib/config.ts",
+        "sha256": "763b41bb31e575186a9b14e2c5ae77a47696645755a08a74eb319571edad6f3a"
+      },
+      {
+        "path": "frontend/src/lib/emoji.ts",
+        "sha256": "a66784d527030c4c80ca29334cea2178b45272e3fdee5b1be52816c7521a0e68"
+      },
+      {
+        "path": "frontend/src/lib/format.ts",
+        "sha256": "c788bace8be4dbd1a3a6a0c558d9642c58b318794d44f5e81681a64ba1575d6d"
+      },
+      {
+        "path": "frontend/src/lib/images.ts",
+        "sha256": "24c3c31841d79a0fb4094221eb23bc32f3b8fdb1196473b043e129755d84beb6"
+      },
+      {
+        "path": "frontend/src/lib/notify.ts",
+        "sha256": "6f2d4e8f7adf1b0e2d2b9fc27269be05cff79a12f60ec5eda74b19f3c4965ea0"
+      },
+      {
+        "path": "frontend/src/lib/password-policy.ts",
+        "sha256": "ebb7a34950258b06772bd1463e0b3b96b44a9f49d2c03af387ebee15597e40a1"
+      },
+      {
+        "path": "frontend/src/lib/presence.ts",
+        "sha256": "d65dd626b607bc1f949e115bc1a2c985260e8f066367b4b73f2bca9046979ec4"
+      },
+      {
+        "path": "frontend/src/lib/socket.ts",
+        "sha256": "a02ace496545aab7cf0c8ebd7c205e6a2813c5b54686cf081a9daf72ea573db2"
+      },
+      {
+        "path": "frontend/src/main.tsx",
+        "sha256": "9e31c0be900cb1e9ff99b6d7c57e1df357c1994516f517065250315181e50146"
+      },
+      {
+        "path": "frontend/src/store/calling.ts",
+        "sha256": "bc1433a68d4767290ec1ab8816d39d21b62c2403455ba6f9d9e180fc3643cc92"
+      },
+      {
+        "path": "frontend/src/store/drawer.ts",
+        "sha256": "d37aa1e16f9c11c76b3b03022cbc40d927a9eb7135dc77c3431d457b5c1f20b9"
+      },
+      {
+        "path": "frontend/src/store/reducer.ts",
+        "sha256": "c18814e6c0b601f3cde5f7d4ce8a50fdbaef714a6de278b41e24307b2018eb4d"
+      },
+      {
+        "path": "frontend/src/store/store.ts",
+        "sha256": "1c78562027ea24a30fd25e9176ceaaf73f0a67930dbbb8388c69498be3b95f48"
+      },
+      {
+        "path": "frontend/src/types.ts",
+        "sha256": "eea67f34ffe43aa5e688f99d60a3ced3fa9ba4dc6f3cee9eb505be0c05cdb83c"
+      },
+      {
+        "path": "frontend/tests/admin-access.test.ts",
+        "sha256": "cf87571683c64bedeaa29169081eb2108344b51daeb741b93b7a9d36dfb45afa"
+      },
+      {
+        "path": "frontend/tests/api-session.test.ts",
+        "sha256": "368fd7c8d67a3ab92a4db2dbb3fb4b30b840815320d836ba6b330bc3c48627b7"
+      },
+      {
+        "path": "frontend/tests/calling.test.ts",
+        "sha256": "0024a85af544444bc25eec7179be40b8de3a0054d53e04aeab188ece61d3722b"
+      },
+      {
+        "path": "frontend/tests/deployment.test.ts",
+        "sha256": "fdf2dfa098c60c553c60c3e5d5d936ef6da651f07486f667923eb9aecba1da60"
+      },
+      {
+        "path": "frontend/tests/logic.test.ts",
+        "sha256": "a031fecc44c672e3536a212eed239ac28b207af9982efdd104130e271c08c75b"
+      },
+      {
+        "path": "frontend/tests/password-field.test.ts",
+        "sha256": "79c32336214134e97bb4474edcebd7539018a014349d1d9454d5c48ad144963c"
+      },
+      {
+        "path": "frontend/tests/password-policy.test.ts",
+        "sha256": "971a300cb98068bc8326f79b00e56fb611b4248bda59135ac0b2d578126ae1a5"
+      },
+      {
+        "path": "frontend/tests/presence.test.ts",
+        "sha256": "895c5c22e6aae0e719bf9ea31e75b03f5df22e61dada000b98288a38f0acf891"
+      },
+      {
+        "path": "frontend/tsconfig.json",
+        "sha256": "03be34a5f4eb1df31c2f052c2042dd3bcd5a829b84cc6d6f75a2dee8b4d225e3"
+      },
+      {
+        "path": "frontend/vite.config.ts",
+        "sha256": "d0e2bdffaae3c5d40a5647b8614f085e84dea23650f02995e440a55cfc119eb8"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "a1b626e29dd2be11749bcafaa3e952786af4a6fbebf7516080070e1a6597427c"
+      },
+      {
+        "path": "package.json",
+        "sha256": "a23533d256a84ecbcc6c9db17a2881ff7f0c0c60b2304d81f8e279239c19e7f3"
+      },
+      {
+        "path": "render.yaml",
+        "sha256": "9377edc2270aa40dbfecab7e9cde5c53abf4c0ff7541532c0a502cb9cf293acf"
+      },
+      {
+        "path": "shared/api-types.ts",
+        "sha256": "5d47ba7b038cf7242b2bf4754ec0896d1da4c0c6140af8484b0377abbfa899d4"
+      },
+      {
+        "path": "tools/acceptance.mjs",
+        "sha256": "112b5cd395bb6eef745194a6761758da9e85e13eadc840849f80ea9275c7f165"
+      },
+      {
+        "path": "tools/build-deployment-report.mjs",
+        "sha256": "46f7e51c377da00e43f32d86300ce200a99184ce4f3ae9edba87b553c37c8188"
+      },
+      {
+        "path": "tools/dev.mjs",
+        "sha256": "87295dfa4843ab5afdab686038d5095d927c315e0d6e56e21a2102f30d7d5119"
+      },
+      {
+        "path": "tools/local-check.mjs",
+        "sha256": "771bfeffc0d9dcef6b83136e62c6747d02702cff98d48517bfd5fe1f03509a86"
+      },
+      {
+        "path": "tools/local-credentials.mjs",
+        "sha256": "f98ab4e0ddfcd2f378d2a300c323d94634b9e3b0879f023a3b790b57ba8d7b11"
+      },
+      {
+        "path": "tools/local-credentials.test.mjs",
+        "sha256": "ff89c6f2022d831c54b37a140bdf00a9febffbee99bd2272185fe3d28fc0480b"
+      },
+      {
+        "path": "tools/shot-pdf.mjs",
+        "sha256": "229f199a1a90e2c1dcac9f080351abadf88474d36e0e00c1c7d3274dedb5945c"
+      },
+      {
+        "path": "tools/shot-text.mjs",
+        "sha256": "6761b4a27396adcbdf866603b84d7a0ebd8092a47b358aa00ffa9059191b286a"
+      },
+      {
+        "path": "tools/smoke.mjs",
+        "sha256": "0bb35c6d772d24d3a659d1b23f9b3eebd6edc088659119106d428b0c7b873205"
+      },
+      {
+        "path": "vercel.json",
+        "sha256": "c5eecf4d62ac75d6a871d708070b788eef5128c0184861232b7e73f9a14e6ee2"
+      }
+    ]
+  },
+  "requiredConsecutivePipelines": 3,
+  "completedConsecutivePipelines": 3,
+  "success": true,
+  "pipelines": [
+    {
+      "number": 1,
+      "startedIst": "8 Dec 2026, 11:09:37 IST",
+      "finishedIst": "8 Dec 2026, 11:15:45 IST",
+      "pass": true,
+      "stages": [
+        {
+          "key": "syntax",
+          "startedIst": "8 Dec 2026, 11:09:37 IST",
+          "finishedIst": "8 Dec 2026, 11:09:39 IST",
+          "command": [
+            "node",
+            "-e",
+            "const cp=require('node:child_process');for(const file of [\"e2e/collaboration.mjs\",\"e2e/employee.mjs\",\"e2e/fixture-db.mjs\",\"e2e/guard.mjs\",\"e2e/lib.mjs\",\"e2e/live.mjs\",\"e2e/otp.mjs\",\"e2e/rbac.mjs\",\"e2e/run.mjs\",\"e2e/services.mjs\",\"tools/acceptance.mjs\",\"tools/build-deployment-report.mjs\",\"tools/dev.mjs\",\"tools/local-check.mjs\",\"tools/local-credentials.mjs\",\"tools/local-credentials.test.mjs\",\"tools/shot-pdf.mjs\",\"tools/shot-text.mjs\",\"tools/smoke.mjs\"]){const r=cp.spawnSync(process.execPath,['--check',file],{stdio:'inherit'});if(r.status!==0)process.exit(r.status??1);}console.log('Syntax files: 19');"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-syntax.log",
+          "signal": null,
+          "seconds": 2,
+          "logSha256": "79b15cfca3b3e95ece218cb00c19cfae1a1c6fea9b788e65241521a576f659fe",
+          "scriptsChecked": 19
+        },
+        {
+          "key": "typecheck",
+          "startedIst": "8 Dec 2026, 11:09:39 IST",
+          "finishedIst": "8 Dec 2026, 11:09:41 IST",
+          "command": [
+            "npm",
+            "run",
+            "typecheck"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-typecheck.log",
+          "signal": null,
+          "seconds": 2,
+          "logSha256": "e8dfbb292f679efdf777e306c6e1fdcf77f9c9014a0a620ba6571e06952caa22"
+        },
+        {
+          "key": "tools",
+          "startedIst": "8 Dec 2026, 11:09:41 IST",
+          "finishedIst": "8 Dec 2026, 11:09:41 IST",
+          "command": [
+            "npm",
+            "run",
+            "test:tools"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-tools.log",
+          "signal": null,
+          "seconds": 0,
+          "logSha256": "1e12b34af60eee7dea8247fb00ac5aa436e865aec9787920f29dc3e6fe41879e",
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "key": "backend",
+          "startedIst": "8 Dec 2026, 11:09:41 IST",
+          "finishedIst": "8 Dec 2026, 11:10:24 IST",
+          "command": [
+            "npm",
+            "test",
+            "--prefix",
+            "backend"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-backend.log",
+          "signal": null,
+          "seconds": 43,
+          "logSha256": "e97bf855a385f24950e7c8f67c8cfdf13fb19795a4e9ac22fffb7f9c9c2bac7b",
+          "passed": 648,
+          "total": 648
+        },
+        {
+          "key": "frontend",
+          "startedIst": "8 Dec 2026, 11:10:24 IST",
+          "finishedIst": "8 Dec 2026, 11:10:25 IST",
+          "command": [
+            "npm",
+            "test",
+            "--prefix",
+            "frontend"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-frontend.log",
+          "signal": null,
+          "seconds": 1,
+          "logSha256": "b12100608955a8f9775a3df7cd7b2058876ec14fe18afbc1551c8e21858c5133",
+          "passed": 209,
+          "total": 209
+        },
+        {
+          "key": "production-build",
+          "startedIst": "8 Dec 2026, 11:10:25 IST",
+          "finishedIst": "8 Dec 2026, 11:10:26 IST",
+          "command": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-production-build.log",
+          "signal": null,
+          "seconds": 1,
+          "logSha256": "d833de701d623200d964d2d9ed6b2abee9a62caf6bd84e9095a0719e41b8177f"
+        },
+        {
+          "key": "original",
+          "startedIst": "8 Dec 2026, 11:10:26 IST",
+          "finishedIst": "8 Dec 2026, 11:14:02 IST",
+          "command": [
+            "node",
+            "e2e/run.mjs",
+            "--quiet"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-original.log",
+          "signal": null,
+          "seconds": 215,
+          "logSha256": "f65698353b04875a2daf1f3626fd847ca81db63cf2702287cb41f4c66697b366",
+          "result": "reports/original-browser-20261208-111027.json",
+          "resultSha256": "613d80a0858ae5a5d806c56e28244890c9004bf2c99a8ed3cc740af8f2086702",
+          "passed": 256,
+          "total": 256
+        },
+        {
+          "key": "link-production",
+          "startedIst": "8 Dec 2026, 11:14:02 IST",
+          "finishedIst": "8 Dec 2026, 11:14:12 IST",
+          "command": [
+            "node",
+            "e2e/employee.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-link-production.log",
+          "signal": null,
+          "seconds": 10,
+          "logSha256": "7e68748e80cfb82bd761d13e2d208af61ab52c3daf5e76ffa10e0a9900870cbc",
+          "result": "reports/employee-browser-20261208-111402.json",
+          "resultSha256": "99e367d4d43d2b1eb41832e0202caeaecea891f20b582961671a65028f970270",
+          "passed": 54,
+          "total": 54,
+          "frontendMode": "production"
+        },
+        {
+          "key": "otp-production",
+          "startedIst": "8 Dec 2026, 11:14:12 IST",
+          "finishedIst": "8 Dec 2026, 11:14:19 IST",
+          "command": [
+            "node",
+            "e2e/otp.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-otp-production.log",
+          "signal": null,
+          "seconds": 7,
+          "logSha256": "51508e3e8437d3be61150a4131cf1912ec3e734829ae9843a2eba00a2d012232",
+          "result": "reports/otp-browser-20261208-111412.json",
+          "resultSha256": "ebd57c4631823c5b3053c409f949586dcd545a5c45cc6e88638fd00e8ae0fa22",
+          "passed": 33,
+          "total": 33,
+          "frontendMode": "production"
+        },
+        {
+          "key": "collaboration",
+          "startedIst": "8 Dec 2026, 11:14:19 IST",
+          "finishedIst": "8 Dec 2026, 11:15:16 IST",
+          "command": [
+            "node",
+            "e2e/collaboration.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-collaboration.log",
+          "signal": null,
+          "seconds": 57,
+          "logSha256": "65ece735a0667c087c124f6cfe2facab120e4c3d2fde210caaf1f8319c8b546a",
+          "result": "reports/collaboration-browser-33cdc69b3ba0f2fd.json",
+          "resultSha256": "6e4aac91f09e5b51b1f121923dad4b9ff2bc73cfff8ddf0038ca43308473e9d0",
+          "passed": 43,
+          "total": 43
+        },
+        {
+          "key": "roles-audit",
+          "startedIst": "8 Dec 2026, 11:15:16 IST",
+          "finishedIst": "8 Dec 2026, 11:15:27 IST",
+          "command": [
+            "node",
+            "e2e/rbac.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-roles-audit.log",
+          "signal": null,
+          "seconds": 11,
+          "logSha256": "c16ead44201ecd604c403e1f011fc8571e181b03243c2c6364396f8e2ba1b615",
+          "result": "reports/rbac-browser-20261208-111517-1a904584.json",
+          "resultSha256": "2faccfb0b9d3f381c0b9fd438478468904364214a9d0c9886539d1393eedc088",
+          "passed": 29,
+          "total": 29
+        },
+        {
+          "key": "link-strictmode",
+          "startedIst": "8 Dec 2026, 11:15:27 IST",
+          "finishedIst": "8 Dec 2026, 11:15:37 IST",
+          "command": [
+            "node",
+            "e2e/employee.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-link-strictmode.log",
+          "signal": null,
+          "seconds": 10,
+          "logSha256": "96d7e04396cfb1690e401c4bb33fddf8f20f986ae41046131cb62bf900e68073",
+          "result": "reports/employee-browser-20261208-111527.json",
+          "resultSha256": "18dfe800bbb6417d86f8214b446ce3b8de332b65d71d5ae87850a3b87a3ec727",
+          "passed": 54,
+          "total": 54,
+          "frontendMode": "development"
+        },
+        {
+          "key": "otp-strictmode",
+          "startedIst": "8 Dec 2026, 11:15:37 IST",
+          "finishedIst": "8 Dec 2026, 11:15:44 IST",
+          "command": [
+            "node",
+            "e2e/otp.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/1-otp-strictmode.log",
+          "signal": null,
+          "seconds": 7,
+          "logSha256": "4b4a2f377984406046104bf01fecb6acc92c816dd9e0eb7157a34f50bbedad50",
+          "result": "reports/otp-browser-20261208-111538.json",
+          "resultSha256": "69285659a42c5ec705eb76cd75c8805f09d48f1ff87cb4390058f10ba9fb5b5a",
+          "passed": 33,
+          "total": 33,
+          "frontendMode": "development"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "startedIst": "8 Dec 2026, 11:15:45 IST",
+      "finishedIst": "8 Dec 2026, 11:21:54 IST",
+      "pass": true,
+      "stages": [
+        {
+          "key": "syntax",
+          "startedIst": "8 Dec 2026, 11:15:45 IST",
+          "finishedIst": "8 Dec 2026, 11:15:47 IST",
+          "command": [
+            "node",
+            "-e",
+            "const cp=require('node:child_process');for(const file of [\"e2e/collaboration.mjs\",\"e2e/employee.mjs\",\"e2e/fixture-db.mjs\",\"e2e/guard.mjs\",\"e2e/lib.mjs\",\"e2e/live.mjs\",\"e2e/otp.mjs\",\"e2e/rbac.mjs\",\"e2e/run.mjs\",\"e2e/services.mjs\",\"tools/acceptance.mjs\",\"tools/build-deployment-report.mjs\",\"tools/dev.mjs\",\"tools/local-check.mjs\",\"tools/local-credentials.mjs\",\"tools/local-credentials.test.mjs\",\"tools/shot-pdf.mjs\",\"tools/shot-text.mjs\",\"tools/smoke.mjs\"]){const r=cp.spawnSync(process.execPath,['--check',file],{stdio:'inherit'});if(r.status!==0)process.exit(r.status??1);}console.log('Syntax files: 19');"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-syntax.log",
+          "signal": null,
+          "seconds": 2,
+          "logSha256": "79b15cfca3b3e95ece218cb00c19cfae1a1c6fea9b788e65241521a576f659fe",
+          "scriptsChecked": 19
+        },
+        {
+          "key": "typecheck",
+          "startedIst": "8 Dec 2026, 11:15:47 IST",
+          "finishedIst": "8 Dec 2026, 11:15:48 IST",
+          "command": [
+            "npm",
+            "run",
+            "typecheck"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-typecheck.log",
+          "signal": null,
+          "seconds": 1,
+          "logSha256": "e8dfbb292f679efdf777e306c6e1fdcf77f9c9014a0a620ba6571e06952caa22"
+        },
+        {
+          "key": "tools",
+          "startedIst": "8 Dec 2026, 11:15:48 IST",
+          "finishedIst": "8 Dec 2026, 11:15:49 IST",
+          "command": [
+            "npm",
+            "run",
+            "test:tools"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-tools.log",
+          "signal": null,
+          "seconds": 0,
+          "logSha256": "835e3c59ab06e53c03b3cae63141a327baf16094548eb36fafdf75c9415f81a8",
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "key": "backend",
+          "startedIst": "8 Dec 2026, 11:15:49 IST",
+          "finishedIst": "8 Dec 2026, 11:16:32 IST",
+          "command": [
+            "npm",
+            "test",
+            "--prefix",
+            "backend"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-backend.log",
+          "signal": null,
+          "seconds": 44,
+          "logSha256": "83170aae623a4204b202ef8fd4be9593ff5eb19410412a8e4a4fbc3ea1ab8278",
+          "passed": 648,
+          "total": 648
+        },
+        {
+          "key": "frontend",
+          "startedIst": "8 Dec 2026, 11:16:32 IST",
+          "finishedIst": "8 Dec 2026, 11:16:34 IST",
+          "command": [
+            "npm",
+            "test",
+            "--prefix",
+            "frontend"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-frontend.log",
+          "signal": null,
+          "seconds": 1,
+          "logSha256": "340c9a527c3038fe20487137d907631101e2bf0d19a800e53b4a8749afc276cd",
+          "passed": 209,
+          "total": 209
+        },
+        {
+          "key": "production-build",
+          "startedIst": "8 Dec 2026, 11:16:34 IST",
+          "finishedIst": "8 Dec 2026, 11:16:35 IST",
+          "command": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-production-build.log",
+          "signal": null,
+          "seconds": 1,
+          "logSha256": "d833de701d623200d964d2d9ed6b2abee9a62caf6bd84e9095a0719e41b8177f"
+        },
+        {
+          "key": "original",
+          "startedIst": "8 Dec 2026, 11:16:35 IST",
+          "finishedIst": "8 Dec 2026, 11:20:12 IST",
+          "command": [
+            "node",
+            "e2e/run.mjs",
+            "--quiet"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-original.log",
+          "signal": null,
+          "seconds": 217,
+          "logSha256": "55614295c63b6c4f5ac9fabb8e5ebee29ce8d0e93b7d4bf55829647a06fe78d6",
+          "result": "reports/original-browser-20261208-111635.json",
+          "resultSha256": "fd971edc1daae3bce94ec9763d789aba2f0a712497cc0112384789ba71ff29e7",
+          "passed": 256,
+          "total": 256
+        },
+        {
+          "key": "link-production",
+          "startedIst": "8 Dec 2026, 11:20:12 IST",
+          "finishedIst": "8 Dec 2026, 11:20:23 IST",
+          "command": [
+            "node",
+            "e2e/employee.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-link-production.log",
+          "signal": null,
+          "seconds": 11,
+          "logSha256": "7e68748e80cfb82bd761d13e2d208af61ab52c3daf5e76ffa10e0a9900870cbc",
+          "result": "reports/employee-browser-20261208-112013.json",
+          "resultSha256": "a20a652aa4d576cbe063b0b25ef7b7a68036db7c7dad53b05c6f2a824f0daec5",
+          "passed": 54,
+          "total": 54,
+          "frontendMode": "production"
+        },
+        {
+          "key": "otp-production",
+          "startedIst": "8 Dec 2026, 11:20:23 IST",
+          "finishedIst": "8 Dec 2026, 11:20:30 IST",
+          "command": [
+            "node",
+            "e2e/otp.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-otp-production.log",
+          "signal": null,
+          "seconds": 7,
+          "logSha256": "51508e3e8437d3be61150a4131cf1912ec3e734829ae9843a2eba00a2d012232",
+          "result": "reports/otp-browser-20261208-112024.json",
+          "resultSha256": "e85908058566cfaa59ff1ee93f816eb14a1b4ae6f54a4a6c7609c051b8bf195c",
+          "passed": 33,
+          "total": 33,
+          "frontendMode": "production"
+        },
+        {
+          "key": "collaboration",
+          "startedIst": "8 Dec 2026, 11:20:30 IST",
+          "finishedIst": "8 Dec 2026, 11:21:25 IST",
+          "command": [
+            "node",
+            "e2e/collaboration.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-collaboration.log",
+          "signal": null,
+          "seconds": 55,
+          "logSha256": "65ece735a0667c087c124f6cfe2facab120e4c3d2fde210caaf1f8319c8b546a",
+          "result": "reports/collaboration-browser-eb946a4974cdeb44.json",
+          "resultSha256": "ab4e38e0afcb4df6242bb03b5d6e680aac29a2d20ee0c62ef04bddd7df6dba1d",
+          "passed": 43,
+          "total": 43
+        },
+        {
+          "key": "roles-audit",
+          "startedIst": "8 Dec 2026, 11:21:25 IST",
+          "finishedIst": "8 Dec 2026, 11:21:36 IST",
+          "command": [
+            "node",
+            "e2e/rbac.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-roles-audit.log",
+          "signal": null,
+          "seconds": 11,
+          "logSha256": "c16ead44201ecd604c403e1f011fc8571e181b03243c2c6364396f8e2ba1b615",
+          "result": "reports/rbac-browser-20261208-112125-17c6bc31.json",
+          "resultSha256": "96c98e45867c159f5dc4b8a547bd2edf1b8879e1d7a22fb93426182990944de6",
+          "passed": 29,
+          "total": 29
+        },
+        {
+          "key": "link-strictmode",
+          "startedIst": "8 Dec 2026, 11:21:36 IST",
+          "finishedIst": "8 Dec 2026, 11:21:46 IST",
+          "command": [
+            "node",
+            "e2e/employee.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-link-strictmode.log",
+          "signal": null,
+          "seconds": 11,
+          "logSha256": "96d7e04396cfb1690e401c4bb33fddf8f20f986ae41046131cb62bf900e68073",
+          "result": "reports/employee-browser-20261208-112136.json",
+          "resultSha256": "f9bc4dc618d1443a3061ec299e693dd140ec660a59d3356618d1a22eddbd3ddd",
+          "passed": 54,
+          "total": 54,
+          "frontendMode": "development"
+        },
+        {
+          "key": "otp-strictmode",
+          "startedIst": "8 Dec 2026, 11:21:46 IST",
+          "finishedIst": "8 Dec 2026, 11:21:54 IST",
+          "command": [
+            "node",
+            "e2e/otp.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/2-otp-strictmode.log",
+          "signal": null,
+          "seconds": 7,
+          "logSha256": "4b4a2f377984406046104bf01fecb6acc92c816dd9e0eb7157a34f50bbedad50",
+          "result": "reports/otp-browser-20261208-112147.json",
+          "resultSha256": "66092e4018b2de39b06b4e5d5b126cc5e1431d245eb5b57ed7bdbf4c58c3be96",
+          "passed": 33,
+          "total": 33,
+          "frontendMode": "development"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "startedIst": "8 Dec 2026, 11:21:54 IST",
+      "finishedIst": "8 Dec 2026, 11:28:05 IST",
+      "pass": true,
+      "stages": [
+        {
+          "key": "syntax",
+          "startedIst": "8 Dec 2026, 11:21:54 IST",
+          "finishedIst": "8 Dec 2026, 11:21:56 IST",
+          "command": [
+            "node",
+            "-e",
+            "const cp=require('node:child_process');for(const file of [\"e2e/collaboration.mjs\",\"e2e/employee.mjs\",\"e2e/fixture-db.mjs\",\"e2e/guard.mjs\",\"e2e/lib.mjs\",\"e2e/live.mjs\",\"e2e/otp.mjs\",\"e2e/rbac.mjs\",\"e2e/run.mjs\",\"e2e/services.mjs\",\"tools/acceptance.mjs\",\"tools/build-deployment-report.mjs\",\"tools/dev.mjs\",\"tools/local-check.mjs\",\"tools/local-credentials.mjs\",\"tools/local-credentials.test.mjs\",\"tools/shot-pdf.mjs\",\"tools/shot-text.mjs\",\"tools/smoke.mjs\"]){const r=cp.spawnSync(process.execPath,['--check',file],{stdio:'inherit'});if(r.status!==0)process.exit(r.status??1);}console.log('Syntax files: 19');"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-syntax.log",
+          "signal": null,
+          "seconds": 2,
+          "logSha256": "79b15cfca3b3e95ece218cb00c19cfae1a1c6fea9b788e65241521a576f659fe",
+          "scriptsChecked": 19
+        },
+        {
+          "key": "typecheck",
+          "startedIst": "8 Dec 2026, 11:21:56 IST",
+          "finishedIst": "8 Dec 2026, 11:21:58 IST",
+          "command": [
+            "npm",
+            "run",
+            "typecheck"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-typecheck.log",
+          "signal": null,
+          "seconds": 2,
+          "logSha256": "e8dfbb292f679efdf777e306c6e1fdcf77f9c9014a0a620ba6571e06952caa22"
+        },
+        {
+          "key": "tools",
+          "startedIst": "8 Dec 2026, 11:21:58 IST",
+          "finishedIst": "8 Dec 2026, 11:21:58 IST",
+          "command": [
+            "npm",
+            "run",
+            "test:tools"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-tools.log",
+          "signal": null,
+          "seconds": 0,
+          "logSha256": "68f016964c477b8d27d9174bff115a4192b4f607aeb024dd2906db3945bd5a04",
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "key": "backend",
+          "startedIst": "8 Dec 2026, 11:21:58 IST",
+          "finishedIst": "8 Dec 2026, 11:22:43 IST",
+          "command": [
+            "npm",
+            "test",
+            "--prefix",
+            "backend"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-backend.log",
+          "signal": null,
+          "seconds": 44,
+          "logSha256": "2eb02fcc644dcd581811b1c66cdfbd076a9e2b738c2a25b36b5e1258d519c8d4",
+          "passed": 648,
+          "total": 648
+        },
+        {
+          "key": "frontend",
+          "startedIst": "8 Dec 2026, 11:22:43 IST",
+          "finishedIst": "8 Dec 2026, 11:22:44 IST",
+          "command": [
+            "npm",
+            "test",
+            "--prefix",
+            "frontend"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-frontend.log",
+          "signal": null,
+          "seconds": 1,
+          "logSha256": "9b8b4d3f5862d794e72ceddb24151df504e81f11508f6d11e5cfe6a9a2901128",
+          "passed": 209,
+          "total": 209
+        },
+        {
+          "key": "production-build",
+          "startedIst": "8 Dec 2026, 11:22:44 IST",
+          "finishedIst": "8 Dec 2026, 11:22:45 IST",
+          "command": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-production-build.log",
+          "signal": null,
+          "seconds": 1,
+          "logSha256": "2ad099c16c55f96b30c6a2d0ff2984111df3d74b8b8717642a00891f792a8a72"
+        },
+        {
+          "key": "original",
+          "startedIst": "8 Dec 2026, 11:22:45 IST",
+          "finishedIst": "8 Dec 2026, 11:26:21 IST",
+          "command": [
+            "node",
+            "e2e/run.mjs",
+            "--quiet"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-original.log",
+          "signal": null,
+          "seconds": 216,
+          "logSha256": "277732871e5e26258f22145175d55f0cb3467b5d5d471e9d84f7ac1e040d3d7f",
+          "result": "reports/original-browser-20261208-112246.json",
+          "resultSha256": "2e49725338aaa3905bb2f109faa7dbd3553d3d422bf816d4445bf067192c62f6",
+          "passed": 256,
+          "total": 256
+        },
+        {
+          "key": "link-production",
+          "startedIst": "8 Dec 2026, 11:26:21 IST",
+          "finishedIst": "8 Dec 2026, 11:26:31 IST",
+          "command": [
+            "node",
+            "e2e/employee.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-link-production.log",
+          "signal": null,
+          "seconds": 10,
+          "logSha256": "7e68748e80cfb82bd761d13e2d208af61ab52c3daf5e76ffa10e0a9900870cbc",
+          "result": "reports/employee-browser-20261208-112622.json",
+          "resultSha256": "30081558d850c8ba8d02f8b39d0d734ba38e4c393416b6592f44350557c60375",
+          "passed": 54,
+          "total": 54,
+          "frontendMode": "production"
+        },
+        {
+          "key": "otp-production",
+          "startedIst": "8 Dec 2026, 11:26:32 IST",
+          "finishedIst": "8 Dec 2026, 11:26:38 IST",
+          "command": [
+            "node",
+            "e2e/otp.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-otp-production.log",
+          "signal": null,
+          "seconds": 7,
+          "logSha256": "51508e3e8437d3be61150a4131cf1912ec3e734829ae9843a2eba00a2d012232",
+          "result": "reports/otp-browser-20261208-112632.json",
+          "resultSha256": "d493d9cfa9a5b1b8a367c29fb72e84d58f09bf07ebe4734864644e4244873048",
+          "passed": 33,
+          "total": 33,
+          "frontendMode": "production"
+        },
+        {
+          "key": "collaboration",
+          "startedIst": "8 Dec 2026, 11:26:38 IST",
+          "finishedIst": "8 Dec 2026, 11:27:36 IST",
+          "command": [
+            "node",
+            "e2e/collaboration.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-collaboration.log",
+          "signal": null,
+          "seconds": 57,
+          "logSha256": "65ece735a0667c087c124f6cfe2facab120e4c3d2fde210caaf1f8319c8b546a",
+          "result": "reports/collaboration-browser-d69f411b984c3b4c.json",
+          "resultSha256": "80ad7af0377e62d6edaed67d59ad2c3b9a9792c9e22e47069618248cabd4dca7",
+          "passed": 43,
+          "total": 43
+        },
+        {
+          "key": "roles-audit",
+          "startedIst": "8 Dec 2026, 11:27:36 IST",
+          "finishedIst": "8 Dec 2026, 11:27:46 IST",
+          "command": [
+            "node",
+            "e2e/rbac.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-roles-audit.log",
+          "signal": null,
+          "seconds": 11,
+          "logSha256": "c16ead44201ecd604c403e1f011fc8571e181b03243c2c6364396f8e2ba1b615",
+          "result": "reports/rbac-browser-20261208-112736-30038b45.json",
+          "resultSha256": "d59659cd30e35e61a3cf4d00777f43c79a5e14db7ac820fe05fca568d9de8c5d",
+          "passed": 29,
+          "total": 29
+        },
+        {
+          "key": "link-strictmode",
+          "startedIst": "8 Dec 2026, 11:27:47 IST",
+          "finishedIst": "8 Dec 2026, 11:27:57 IST",
+          "command": [
+            "node",
+            "e2e/employee.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-link-strictmode.log",
+          "signal": null,
+          "seconds": 10,
+          "logSha256": "96d7e04396cfb1690e401c4bb33fddf8f20f986ae41046131cb62bf900e68073",
+          "result": "reports/employee-browser-20261208-112747.json",
+          "resultSha256": "a07be8373bbadd62bfff2de43cddc666f052aff0d2c13d46c424f6c41f5d5714",
+          "passed": 54,
+          "total": 54,
+          "frontendMode": "development"
+        },
+        {
+          "key": "otp-strictmode",
+          "startedIst": "8 Dec 2026, 11:27:57 IST",
+          "finishedIst": "8 Dec 2026, 11:28:04 IST",
+          "command": [
+            "node",
+            "e2e/otp.mjs"
+          ],
+          "exitCode": 0,
+          "pass": true,
+          "log": ".tmp/acceptance-20261208053937-f81df33d/3-otp-strictmode.log",
+          "signal": null,
+          "seconds": 8,
+          "logSha256": "4b4a2f377984406046104bf01fecb6acc92c816dd9e0eb7157a34f50bbedad50",
+          "result": "reports/otp-browser-20261208-112757.json",
+          "resultSha256": "ef60c26426c7fd2e183c4793db240145e48b2d544d7e850d204582ba1ba2f347",
+          "passed": 33,
+          "total": 33,
+          "frontendMode": "development"
+        }
+      ]
+    }
+  ],
+  "privateDiagnostics": ".tmp/acceptance-20261208053937-f81df33d/",
+  "limitations": [
+    "Local isolated PostgreSQL/browser fixtures only; zero real verification emails.",
+    "Native media uses synthetic devices on one machine, not physical-device or NAT/TURN certification.",
+    "Lint is not configured. Type, syntax and build checks are not lint.",
+    "No live deployment or provider/plan entitlement is established by these results."
+  ]
+}

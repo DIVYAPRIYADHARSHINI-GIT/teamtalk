@@ -1062,10 +1062,22 @@ export async function leaveChannel(channelId: number): Promise<void> {
 export async function updateChannel(channelId: number, patch: UpdateChannelRequest): Promise<void> {
   acceptChannel((await api.patch<ChannelResponse>(`/api/channels/${channelId}`, patch)).channel);
 }
-export async function setArchived(channelId: number, archived: boolean, asAdmin = false): Promise<ChannelDto> {
-  const base = asAdmin ? `/api/admin/channels/${channelId}` : `/api/channels/${channelId}`;
-  const res = await api.post<ChannelResponse>(`${base}/${archived ? 'archive' : 'unarchive'}`, undefined, { idempotent: true });
-  // An admin acting from the admin panel may not be able to see a private channel, so it is only updated if known.
+type AdminArchiveResponse = import('../types.ts').AdminChannelResponse;
+export function setArchived(channelId: number, archived: boolean, asAdmin: true): Promise<AdminArchiveResponse['channel']>;
+export function setArchived(channelId: number, archived: boolean, asAdmin?: false): Promise<ChannelDto>;
+export function setArchived(channelId: number, archived: boolean, asAdmin: boolean): Promise<ChannelDto | AdminArchiveResponse['channel']>;
+export async function setArchived(channelId: number, archived: boolean, asAdmin = false): Promise<ChannelDto | AdminArchiveResponse['channel']> {
+  const action = archived ? 'archive' : 'unarchive';
+  if (asAdmin) {
+    const { channel } = await api.post<AdminArchiveResponse>(`/api/admin/channels/${channelId}/${action}`, undefined, { idempotent: true });
+    // A management-only summary must never enter the ordinary readable-channel cache, even when
+    // the channel was known before membership was revoked. Reuse the existing departure cleanup.
+    if (channel.canRead) {
+      if (get().channels[channelId]) acceptChannel(channel);
+    } else if (get().channels[channelId]) handleEvent({ t: 'channel.left', channelId });
+    return channel;
+  }
+  const res = await api.post<ChannelResponse>(`/api/channels/${channelId}/${action}`, undefined, { idempotent: true });
   if (get().channels[channelId]) acceptChannel(res.channel);
   return res.channel;
 }

@@ -2,10 +2,10 @@
 // Each function changes the database in one transaction and then sends the live events.
 import type { ChannelDto, MembershipDto } from '../api.ts';
 import { hub, LIMITS } from '../context.ts';
-import { db, isUniqueViolation, tx, type Db } from '../db.ts';
+import { db, isUniqueViolation, type Db } from '../db.ts';
 import { badRequest, conflict, forbidden, notFound } from '../http.ts';
-import type { ChannelRow } from '../types.ts';
-import { assertNotArchived, audienceOf, canManage, channelById, isPublic, requireMember, requireRead, type Access, type Who } from './access.ts';
+import type { AuthUser, ChannelRow } from '../types.ts';
+import { assertNotArchived, audienceOf, canManage, channelById, isPublic, lockChannel, requireMember, requireRead, withContentActor, type Access } from './access.ts';
 import { channelDtoById, memberCount, membershipDto, unreadNotifications } from './dto.ts';
 import { announceCreated, insertSystemMessage, type Created } from './messages.ts';
 
@@ -62,11 +62,11 @@ function assertChannel(channel: ChannelRow): void {
 
 export type NewChannel = { name: string; visibility: 'public' | 'private'; description: string; isAnnouncement: boolean; memberIds: number[] };
 
-export async function createChannel(user: Who, input: NewChannel): Promise<Opened> {
-  if (input.isAnnouncement && user.role !== 'admin') throw forbidden('Only admins can create announcement channels.');
+export async function createChannel(user: AuthUser, input: NewChannel): Promise<Opened> {
   const extra = [...new Set(input.memberIds)].filter((id) => id !== user.id);
 
-  const result = await tx(async (t) => {
+  const result = await withContentActor(user, async (t, actor) => {
+    if (input.isAnnouncement && actor.role !== 'admin') throw forbidden('Only admins can create announcement channels.');
     const taken = await t.one<{ archived_at: Date | null }>(`select archived_at from channels where kind = 'channel' and name = $1`, [input.name]);
     if (taken) {
       const why = taken.archived_at ? `An archived channel is already named #${input.name}. Choose another name.` : `A channel named #${input.name} already exists.`;
@@ -119,8 +119,9 @@ export async function ensureDefaultChannels(t: Db): Promise<void> {
 
 // ---- join and leave ---------------------------------------------------------------
 
-export async function joinChannel(user: Who, channelId: number): Promise<Opened> {
-  const result = await tx(async (t) => {
+export async function joinChannel(user: AuthUser, channelId: number): Promise<Opened> {
+  const result = await withContentActor(user, async (t) => {
+    await lockChannel(t, channelId);
     // Reading is only possible for members and for public channels, so only public channels can be joined.
     const access = await requireRead(t, channelId, user);
     assertChannel(access.channel);
@@ -137,8 +138,9 @@ export async function joinChannel(user: Who, channelId: number): Promise<Opened>
   return opened(user.id, channelId);
 }
 
-export async function leaveChannel(user: Who, channelId: number): Promise<void> {
-  const result = await tx(async (t) => {
+export async function leaveChannel(user: AuthUser, channelId: number): Promise<void> {
+  const result = await withContentActor(user, async (t) => {
+    await lockChannel(t, channelId);
     const access = await requireMember(t, channelId, user);
     const { channel } = access;
     assertChannel(channel);
@@ -164,10 +166,11 @@ export async function leaveChannel(user: Who, channelId: number): Promise<void> 
 
 // ---- members ----------------------------------------------------------------------
 
-export async function addMembers(user: Who, channelId: number, userIds: number[]): Promise<number[]> {
+export async function addMembers(user: AuthUser, channelId: number, userIds: number[]): Promise<number[]> {
   const wanted = [...new Set(userIds)].filter((id) => id !== user.id);
   if (wanted.length === 0) throw badRequest('Choose at least one person to add.');
-  const result = await tx(async (t) => {
+  const result = await withContentActor(user, async (t) => {
+    await lockChannel(t, channelId);
     const access = await requireMember(t, channelId, user);
     assertChannel(access.channel);
     assertNotArchived(access.channel);
@@ -182,13 +185,14 @@ export async function addMembers(user: Who, channelId: number, userIds: number[]
   return result.added;
 }
 
-export async function removeMember(user: Who, channelId: number, targetId: number): Promise<void> {
+export async function removeMember(user: AuthUser, channelId: number, targetId: number): Promise<void> {
   if (targetId === user.id) throw badRequest('To remove yourself, leave the channel instead.');
-  const result = await tx(async (t) => {
+  const result = await withContentActor(user, async (t, actor) => {
+    await lockChannel(t, channelId);
     const access = await requireRead(t, channelId, user);
     const { channel } = access;
     assertChannel(channel);
-    if (!canManage(access, user)) throw forbidden('Only the channel creator or an admin can remove people.');
+    if (!canManage(access, actor)) throw forbidden('Only the channel creator or an admin can remove people.');
     if (channel.is_default) throw forbidden(`Everyone stays in #${channel.name}, so people cannot be removed from it.`);
     const removed = await t.query('delete from channel_members where channel_id = $1 and user_id = $2', [channelId, targetId]);
     if (removed.rowCount === 0) throw notFound('That person is not in this channel.');
@@ -205,13 +209,14 @@ export async function removeMember(user: Who, channelId: number, targetId: numbe
 
 export type ChannelPatch = { name?: string; description?: string; topic?: string };
 
-export async function updateChannel(user: Who, channelId: number, patch: ChannelPatch): Promise<ChannelDto> {
-  const result = await tx(async (t) => {
+export async function updateChannel(user: AuthUser, channelId: number, patch: ChannelPatch): Promise<ChannelDto> {
+  const result = await withContentActor(user, async (t, actor) => {
+    await lockChannel(t, channelId);
     const access = await requireMember(t, channelId, user);
     const { channel } = access;
     assertChannel(channel);
     assertNotArchived(channel);
-    const manager = canManage(access, user);
+    const manager = canManage(access, actor);
     const events: Created[] = [];
 
     if (patch.name !== undefined && patch.name !== channel.name) {
@@ -248,16 +253,18 @@ export async function updateChannel(user: Who, channelId: number, patch: Channel
  * Archives or restores a channel. `asAdmin` lets a workspace admin act on a private channel
  * they are not a member of (from the admin panel) without being able to read it.
  */
-export async function setArchived(user: Who, channelId: number, archived: boolean, asAdmin = false): Promise<ChannelDto> {
-  const result = await tx(async (t) => {
+export async function setArchived(user: AuthUser, channelId: number, archived: boolean, asAdmin = false): Promise<ChannelDto> {
+  const result = await withContentActor(user, async (t, actor) => {
+    await lockChannel(t, channelId);
     let access: Access;
-    if (asAdmin && user.role === 'admin') {
+    if (asAdmin) {
+      if (actor.role !== 'admin') throw forbidden('Only workspace admins can do that.');
       const channel = await channelById(t, channelId);
       if (!channel) throw notFound('That channel does not exist.');
       access = { channel, member: null };
     } else {
       access = await requireRead(t, channelId, user);
-      if (!canManage(access, user)) throw forbidden('Only the channel creator or an admin can archive this channel.');
+      if (!canManage(access, actor)) throw forbidden('Only the channel creator or an admin can archive this channel.');
     }
     const { channel } = access;
     assertChannel(channel);
@@ -276,16 +283,18 @@ export async function setArchived(user: Who, channelId: number, archived: boolea
 // ---- direct messages -----------------------------------------------------------------
 
 /** Opens the direct conversation with these people, creating it the first time. */
-export async function openDm(user: Who, otherIds: number[]): Promise<Opened> {
+export async function openDm(user: AuthUser, otherIds: number[]): Promise<Opened> {
   const others = [...new Set(otherIds)].filter((id) => id !== user.id);
   if (others.length === 0) throw badRequest('Choose at least one other person.');
   if (others.length + 1 > LIMITS.groupDmMaxMembers) throw badRequest(`A group conversation can have at most ${LIMITS.groupDmMaxMembers} people.`);
   const all = [user.id, ...others].sort((a, b) => a - b);
   const key = all.join('-');
 
-  const channelId = await tx(async (t) => {
+  const channelId = await withContentActor(user, async (t) => {
     const existing = await t.one<{ id: number }>('select id from channels where dm_key = $1', [key]);
     if (existing) {
+      await lockChannel(t, existing.id);
+      await requireMember(t, existing.id, user);
       await t.query('update channel_members set hidden = false where channel_id = $1 and user_id = $2', [existing.id, user.id]);
       return existing.id;
     }
@@ -303,6 +312,8 @@ export async function openDm(user: Who, otherIds: number[]): Promise<Opened> {
       // Someone else opened the same conversation at the same moment.
       const raced = await t.one<{ id: number }>('select id from channels where dm_key = $1', [key]);
       if (!raced) throw new Error('Direct conversation could not be created');
+      await lockChannel(t, raced.id);
+      await requireMember(t, raced.id, user);
       await t.query('update channel_members set hidden = false where channel_id = $1 and user_id = $2', [raced.id, user.id]);
       return raced.id;
     }
@@ -318,11 +329,14 @@ export async function openDm(user: Who, otherIds: number[]): Promise<Opened> {
 }
 
 /** Closes a direct conversation in the sidebar. It comes back when a new message arrives. */
-export async function hideDm(user: Who, channelId: number): Promise<MembershipDto> {
-  const access = await requireMember(db, channelId, user);
-  if (access.channel.kind === 'channel') throw badRequest('Only direct conversations can be closed. To stop following a channel, leave it.');
-  await db.query('update channel_members set hidden = true where channel_id = $1 and user_id = $2', [channelId, user.id]);
-  const membership = await membershipDto(db, user.id, channelId);
+export async function hideDm(user: AuthUser, channelId: number): Promise<MembershipDto> {
+  const membership = await withContentActor(user, async (t) => {
+    await lockChannel(t, channelId);
+    const access = await requireMember(t, channelId, user);
+    if (access.channel.kind === 'channel') throw badRequest('Only direct conversations can be closed. To stop following a channel, leave it.');
+    await t.query('update channel_members set hidden = true where channel_id = $1 and user_id = $2', [channelId, user.id]);
+    return membershipDto(t, user.id, channelId);
+  });
   hub().sendToUser(user.id, { t: 'membership.updated', membership, notificationsUnread: await unreadNotifications(db, user.id) });
   return membership;
 }
