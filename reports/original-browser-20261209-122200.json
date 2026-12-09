@@ -1,0 +1,2069 @@
+{
+  "runId": "20261209-122200",
+  "finished": "09 Dec 2026, 12:25:32 IST",
+  "seconds": 210,
+  "passed": 256,
+  "failed": 0,
+  "accessibility": {
+    "screenViews": 184,
+    "serious": [],
+    "smaller": [],
+    "needsReviewSettledByMeasuring": 556,
+    "needsReviewNotFine": [],
+    "notJudgedBehindAnOpenDialog": {
+      "dimmed": 4,
+      "lowest": 8.59,
+      "hidden": 126
+    }
+  },
+  "checks": [
+    {
+      "section": "Signing in and out",
+      "name": "Maya is shown the sign-in page of the workspace",
+      "pass": true,
+      "detail": "Sign in to Sunbird Studio",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya is offered the three demo logins",
+      "pass": true,
+      "detail": "3 shown",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya gets the same browser bar colour from the page file and from the running app",
+      "pass": true,
+      "detail": "the running app sets #1d1b33",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya is told what is missing when she presses Sign in with an empty form",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya is refused with a wrong password and stays on the sign-in page",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya signs in with the form and lands in #general",
+      "pass": true,
+      "detail": "general",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya has a live connection (her own dot is green)",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya sees in the tab title how much is waiting for her",
+      "pass": true,
+      "detail": "(3) TeamTalk",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya sees the right badges in the sidebar",
+      "pass": true,
+      "detail": "tech 1 red, announcements 1 red, random 2 grey, Arjun 1 red, general 0/0",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:06 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya is still signed in after reloading the page",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya (second tab) opens already signed in",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya signs out and is back on the sign-in page",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya (second tab) is signed out too and is told why",
+      "pass": true,
+      "detail": "You signed out in another tab.",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya has no working session left on the server after signing out",
+      "pass": true,
+      "detail": "the old session answers 401",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya is still signed out after reloading the page",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya's browser is used by a colleague next: he starts in his own #general, not where Maya was",
+      "pass": true,
+      "detail": "he starts in \"general\"",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Signing in and out",
+      "name": "Maya signs in again with one click on her demo login",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:07 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya is told when a channel name cannot be used",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya is told when a channel name is already taken",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya sees how the name she typed will be written",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya creates a public channel and is taken to it",
+      "pass": true,
+      "detail": "team-lunch-xvbvmhn",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya sees the channel start with a line about who created it",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Arjun finds the new channel in the channel list without reloading",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Arjun joins the channel and can write in it",
+      "pass": true,
+      "detail": "team-lunch-xvbvmhn",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya sees at once that Arjun joined",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:08 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya sets a topic and it shows under the channel name",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Arjun sees the new topic announced in the channel",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya sees both members in the member list, both online",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Arjun leaves the channel and it is gone from his sidebar",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Arjun is taken to #general after leaving",
+      "pass": true,
+      "detail": "general",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya sees at once that Arjun left",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya archives her channel: it becomes read-only and moves to the archived list",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Maya restores the channel and can write in it again",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Arjun previews #marketing without joining: he can read but not write",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Channels",
+      "name": "Arjun joins #marketing from the preview and gets the message box",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:09 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya opens #tech and sees where the new messages start",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:10 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya no longer has a badge on #tech once she has read it",
+      "pass": true,
+      "detail": "{\"alert\":0,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":true,\"preview\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:10 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun sees the message Maya sent, without reloading",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:10 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya sees her own message once, and nothing is left \"sending\"",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:10 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya sees that Arjun is typing",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:11 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya stops seeing \"typing\" once Arjun has stopped",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:16 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun sees bold text and code formatted, not as typed symbols",
+      "pass": true,
+      "detail": "{\"bold\":\"Bold plan\",\"code\":\"inline code\",\"raw\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:16 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun, reading another channel, gets a pop-up about the new message",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:17 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun gets a grey unread badge on #tech",
+      "pass": true,
+      "detail": "{\"alert\":0,\"quiet\":1,\"muted\":false,\"online\":false,\"current\":false,\"preview\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:17 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya is offered Arjun when she types \"@arj\"",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:17 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun gets a pop-up saying Maya mentioned him",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:17 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun gets a red badge on #tech and one more under \"Mentions and replies\"",
+      "pass": true,
+      "detail": "before 2, now 3; {\"alert\":1,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":false,\"preview\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:17 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun presses the pop-up and is taken to the message that mentions him",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:17 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun has no badges left once he has read it",
+      "pass": true,
+      "detail": "{\"alert\":0,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":true,\"preview\":false}; mentions 2",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:18 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun reacts with a thumbs up and Maya sees it at once",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:18 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya adds her own thumbs up by pressing the reaction",
+      "pass": true,
+      "detail": "thumbs up: 2, Arjun Mehta, You",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:18 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun takes his thumbs up back",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:18 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya picks another emoji from the emoji picker",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:18 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya takes her thumbs up back and that reaction disappears",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:18 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya edits her message and both see the new text marked as edited",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:19 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun is not offered to edit or delete a message that Maya wrote",
+      "pass": true,
+      "detail": "{\"copy\":true,\"edit\":false,\"remove\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:19 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Arjun replies in a thread",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:19 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya sees \"1 reply\" under her message and gets a pop-up about it",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:19 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya opens the thread and reads the reply",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:19 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya deletes a message and it disappears for both",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:19 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya deletes a message that has a thread: a placeholder stays and the reply is kept",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:20 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya scrolls up in #standup and is offered a way back to the newest messages",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:20 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya, still scrolled up, is told that one new message is waiting",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:20 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya sees the count on the selected sidebar row, in the darker tone made for that row",
+      "pass": true,
+      "detail": "{\"row\":\"standup\",\"count\":\"1\",\"darker\":true,\"red\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:20 IST"
+    },
+    {
+      "section": "Messages and reactions",
+      "name": "Maya presses it: the new message is on screen and the count is gone",
+      "pass": true,
+      "detail": "{\"alert\":0,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":true,\"preview\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Maya is asked for a question when she posts an empty poll",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Maya is told that two options cannot be the same",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Maya posts a poll and Arjun sees it at once",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Arjun sees the three options, with no votes yet",
+      "pass": true,
+      "detail": "Dosa corner: 0 votes · 0%; Noodle bar: 0 votes · 0%; Salad place: 0 votes · 0%",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Arjun is not offered to close a poll that Maya created",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Maya sees the result change the moment Arjun votes",
+      "pass": true,
+      "detail": "Dosa corner: 1 vote · 100%; Noodle bar: 0 votes · 0%; Salad place: 0 votes · 0%",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Arjun sees his own choice marked, with his name under it",
+      "pass": true,
+      "detail": "Arjun Mehta",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Arjun sees Maya vote for another option",
+      "pass": true,
+      "detail": "Dosa corner: 1 vote · 50% (chosen); Noodle bar: 1 vote · 50%; Salad place: 0 votes · 0%",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Arjun changes his mind: in a single-choice poll his vote moves",
+      "pass": true,
+      "detail": "Dosa corner: 0 votes · 0%; Noodle bar: 1 vote · 50% (chosen); Salad place: 1 vote · 50%",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Arjun takes his vote back by pressing his choice again",
+      "pass": true,
+      "detail": "Dosa corner: 0 votes · 0%; Noodle bar: 1 vote · 100% (chosen); Salad place: 0 votes · 0%",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:21 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Maya closes the poll and Arjun can no longer vote",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Maya posts a poll with several choices and anonymous votes",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Arjun chooses two options and both count",
+      "pass": true,
+      "detail": "Monday: 1 vote · 100%; Tuesday: 1 vote · 100%",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "Polls",
+      "name": "Maya cannot see who voted in an anonymous poll",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya is shown the seven other people, not herself",
+      "pass": true,
+      "detail": "Arjun Mehta, Daniel Okafor, Elena Petrova, Li Wei, Priya Raman, Rohan Kapoor, Sana Qureshi",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya cannot start a conversation before choosing someone",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya searches the list by name",
+      "pass": true,
+      "detail": "Sana Qureshi",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya is told when nobody matches her search",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya ticks one person: the count and the button follow",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya ticks a second person: it becomes a group conversation",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya unticks a person again",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya starts a direct conversation with the person she ticked",
+      "pass": true,
+      "detail": "Sana Qureshi",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:22 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya closes the conversation she has open: it leaves her sidebar",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya is taken to #general after closing that conversation",
+      "pass": true,
+      "detail": "general",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya opens the group with Arjun and Sana: the existing conversation is reused",
+      "pass": true,
+      "detail": "Arjun, Sana",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya chooses \"Private\" and is asked whom to add",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya creates a private channel with the person she picked",
+      "pass": true,
+      "detail": "quiet-plans-xwwqhjv",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Arjun gets the private channel in his sidebar at once",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya is offered only people who are not in the channel yet",
+      "pass": true,
+      "detail": "Daniel Okafor, Elena Petrova, Li Wei, Priya Raman, Rohan Kapoor, Sana Qureshi",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Maya adds one more person and the member count goes up",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Arjun leaves the private channel himself: it is gone and he is taken to #general",
+      "pass": true,
+      "detail": "general",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:23 IST"
+    },
+    {
+      "section": "The people picker",
+      "name": "Arjun, who left on his own, is not told about it as if someone had removed him",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:26 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Maya, a member, has no link to the admin panel",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:27 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Maya is sent away when she opens the address of the admin panel",
+      "pass": true,
+      "detail": "quiet-plans-xwwqhjv",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:27 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya, an admin, opens the admin panel on its Overview tab",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:27 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya sees the overview: eight members, three of them online, and the file storage",
+      "pass": true,
+      "detail": "members 8, online 3",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:27 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya opens the Members tab and sees all eight people",
+      "pass": true,
+      "detail": "8 rows",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:27 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya cannot change her own role or the shared demo logins, but can change other people",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:27 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya filters the member list by name",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:27 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya makes a member an admin and back again",
+      "pass": true,
+      "detail": "admin true, member again true",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya is told what is missing when she adds a member without a name or email",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya is told when the email already belongs to an account",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya no longer sees that message once she types another email",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya adds a member and gets a temporary password that really works",
+      "pass": true,
+      "detail": "9 rows",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya deactivates the account and it can no longer sign in",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya reactivates the account and it can sign in again",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya resets a password: the old one stops working and the new one works",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya, with the Members tab open, sees a person who creates an account meanwhile",
+      "pass": true,
+      "detail": "sign-up answered 201; 10 rows",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:28 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya opens the Channels tab and sees the channels with their kind",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya sees the private channel she is not in by name only: she can archive it but not open or export it",
+      "pass": true,
+      "detail": "quiet-plans-xwwqhjv Private You are not a member Unavailable Unavailable Unavailable Archive",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya creates a channel from the admin panel and is taken to it",
+      "pass": true,
+      "detail": "ops-desk-xvzbnlm",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya finds the channel she just created in the Channels tab",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya, with the Channels tab open, sees a channel that Maya creates meanwhile",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya archives a channel from the list",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya restores it again",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya presses Export on a channel and lands on the Export tab with that channel chosen",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:29 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya downloads the history of #general as CSV: one row per message under the right headings",
+      "pass": true,
+      "detail": "teamtalk-general-2026-12-09.csv: 21 rows, the page says 21",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:30 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya downloads the same history as a PDF",
+      "pass": true,
+      "detail": "teamtalk-general-2026-12-09.pdf: 17612 bytes",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:30 IST"
+    },
+    {
+      "section": "The admin panel",
+      "name": "Priya is asked to choose a channel when none is chosen",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:30 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya opens \"Send later\" and the text she typed is carried over",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya is offered shortcut buttons for the usual times",
+      "pass": true,
+      "detail": "In 30 minutes, Today at 2:00 pm, Tomorrow at 9:00 am, Monday at 9:00 am",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya presses \"Tomorrow at 9:00 am\": the date field shows tomorrow at 9:00",
+      "pass": true,
+      "detail": "2026-12-10T09:00 (expected 2026-12-10T09:00)",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya presses \"Monday at 9:00 am\": the date field shows the coming Monday at 9:00",
+      "pass": true,
+      "detail": "2026-12-14T09:00",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya presses \"Today at 2:00 pm\": the date field shows today at 14:00",
+      "pass": true,
+      "detail": "2026-12-09T14:00 (expected 2026-12-09T14:00)",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya presses \"In 30 minutes\": the date field shows half an hour from now",
+      "pass": true,
+      "detail": "2026-12-09T12:52",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya schedules the message and is told so",
+      "pass": true,
+      "detail": "\"Your message will be sent in 29 min.\"; 2 waiting",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya is told when it will be sent in a sentence that reads properly",
+      "pass": true,
+      "detail": "\"Your message will be sent in 29 min.\"",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya finds it in her list of scheduled messages, marked as waiting",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Sending later: the day shortcut buttons",
+      "name": "Maya cancels it and it is gone from the list",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:31 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya attaches a picture and a document: both are uploaded and wait in the message box",
+      "pass": true,
+      "detail": "team-photo-xnwhtct.png: 1.2 MB; meeting-notes-xnwhtct.txt: 76 B",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:32 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya sends them with a message: the message box is empty again",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:32 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Arjun gets the message with the picture and the document",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:32 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Arjun is shown a small preview of the picture, not the whole file",
+      "pass": true,
+      "detail": "{\"width\":640,\"height\":427,\"shownWidth\":320,\"shownHeight\":213}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:32 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Arjun opens the picture: the full picture is shown, with its size",
+      "pass": true,
+      "detail": "the picture shown is 900 wide",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:32 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Arjun closes the picture and is back in the conversation",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:32 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Arjun downloads the document and gets exactly what Maya shared",
+      "pass": true,
+      "detail": "76 bytes",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:32 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya finds both in the Files tab of the channel",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya narrows the Files tab to pictures",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya narrows the Files tab to documents",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya presses \"show in the conversation\" next to a file and is taken to its message",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya attaches a text file that was renamed to .png: the server refuses it and she is told why",
+      "pass": true,
+      "detail": "\"not-really-a-picture-xnwhtct.png\" does not look like a real .png file, so it was not uploaded.",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya cannot send a message that has only the refused file",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya removes the refused file from the message box",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Uploads and the files tab",
+      "name": "Maya is told at once when a file is of a kind that cannot be shared, is over 5 MB or is empty, and none of them is attached",
+      "pass": true,
+      "detail": "program file: true, over 5 MB: true, empty: true; 0 attached",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:33 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya presses Ctrl+K: the search opens with the cursor in the search box",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:34 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya presses Ctrl+K again while the search is open: the cursor goes back into the search box",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:34 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya searches for a word used in two conversations: both messages are found, with the word marked",
+      "pass": true,
+      "detail": "marked: xchbgfn, xchbgfn",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:34 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya narrows the search to one channel",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:34 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya narrows the search to one person",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:34 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya filters by a start date: nothing from tomorrow on, both messages from today on",
+      "pass": true,
+      "detail": "from tomorrow nothing: true; from today both: true",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:35 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya is told when the start date is after the end date",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:35 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya filters by an end date: the end day itself is included",
+      "pass": true,
+      "detail": "up to yesterday nothing: true; up to today both: true",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:35 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya finds the messages by the first letters of the word and by an exact phrase in quotes, but not by words in another order",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:36 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya presses a result: she is taken to that message in its conversation",
+      "pass": true,
+      "detail": "general",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:36 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya presses \"Search in this conversation\": the search is set to that conversation",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:36 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya switches the search to files: the filter for a person now asks who shared the file",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:37 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya finds a document by a word that is written inside it",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:37 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya finds the picture and the document by a part of their file names",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:37 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Arjun cannot search a private channel he is not in: it is not offered to him and its messages are not found",
+      "pass": true,
+      "detail": "14 conversations offered",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:38 IST"
+    },
+    {
+      "section": "Search",
+      "name": "Maya, who is in that private channel, does find its messages",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:38 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya, a member, can read the announcement channel but has no message box there",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:38 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya cannot post there by going around the page either: the server refuses",
+      "pass": true,
+      "detail": "the server answered 403",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:38 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Priya, an admin, posts an announcement and sees that nobody has read it yet",
+      "pass": true,
+      "detail": "Read by 0 of 9",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:39 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya, reading another channel, gets a pop-up about the announcement and a red badge on the channel",
+      "pass": true,
+      "detail": "{\"alert\":1,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":false,\"preview\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:39 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya opens the channel: the announcement asks her to mark it as read, and she is not shown who has read it",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:39 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya marks it as read: her page says so and Priya sees the count go up at once",
+      "pass": true,
+      "detail": "Read by 1 of 9",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:39 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Arjun marks it as read too: Priya sees two",
+      "pass": true,
+      "detail": "Read by 2 of 9",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:39 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Priya opens the read list: it names the two who have read it and counts the rest",
+      "pass": true,
+      "detail": "2 of 9 people have marked it as read (22%)",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:40 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Priya keeps the read list open while a third person confirms: the list updates by itself",
+      "pass": true,
+      "detail": "the confirmation was answered with 200",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:40 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya may reply in a thread, but is not offered to pin a message in the announcement channel",
+      "pass": true,
+      "detail": "{\"thread\":true,\"pin\":false}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:40 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Priya pins the announcement and Maya sees it marked as pinned",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:40 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya asks a question in a thread under the announcement and Priya sees the reply",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:40 IST"
+    },
+    {
+      "section": "Announcements",
+      "name": "Maya reloads the page: it still shows that she has marked the announcement as read",
+      "pass": true,
+      "detail": "announcements",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:40 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya loses her internet connection: a line at the top tells her that she is offline",
+      "pass": true,
+      "detail": "{\"state\":\"offline\",\"text\":\"You are offline. TeamTalk reconnects by itself when your connection is back.\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:41 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya, offline, does not get the message that Arjun sends meanwhile",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:42 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya is online again: TeamTalk reconnects by itself and says so",
+      "pass": true,
+      "detail": "{\"state\":\"online\",\"text\":\"Connected again. Everything is up to date.\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:43 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya now has the message she missed, once",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:43 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "The server stops: Maya and Arjun are both told that the connection is lost and that TeamTalk is reconnecting",
+      "pass": true,
+      "detail": "{\"state\":\"reconnecting\",\"text\":\"Connection lost. Reconnecting… Try now\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:43 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya writes a message meanwhile: it is kept on her page and shown as still being sent",
+      "pass": true,
+      "detail": "MF Maya Fernandes Sending… Written while the server was away xbjmrwl",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:43 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya is told, after a few tries, that the server is probably waking up, that this can take a minute and that her messages are safe",
+      "pass": true,
+      "detail": "{\"state\":\"reconnecting\",\"text\":\"Waking up the server. On free hosting this can take up to a minute. Your messages are safe. Try now\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:46 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "The server is back and Maya presses \"Try now\": she is connected again at once, without waiting for the next automatic try",
+      "pass": true,
+      "detail": "{\"state\":\"online\",\"text\":\"Connected again. Everything is up to date.\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:22:57 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya does nothing more: the message that was waiting is sent by itself, once",
+      "pass": true,
+      "detail": "1 on her page",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Arjun does nothing at all: TeamTalk reconnects by itself and tells him",
+      "pass": true,
+      "detail": "{\"state\":\"online\",\"text\":\"Connected again. Everything is up to date.\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Arjun has the message that Maya wrote while the server was away, once",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Reconnecting",
+      "name": "Maya and Arjun can talk again right away",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Link previews",
+      "name": "Maya posts a link: a preview with the title, the site and a description appears for Arjun and for her",
+      "pass": true,
+      "detail": "The release notes are up: http://127.0.0.1:5314/release-notes-xhchnvg Sunbird Blog Release notes for version 1.4 Everything that changed in this release. 👍 ❤️ 😂",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Link previews",
+      "name": "The server fetched the linked page once to make that preview",
+      "pass": true,
+      "detail": "1 request(s) to the test website",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Link previews",
+      "name": "Arjun sees the title as a link that opens in a new tab and does not tell the other site where he came from",
+      "pass": true,
+      "detail": "{\"href\":\"http://127.0.0.1:5314/release-notes-xhchnvg\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer nofollow\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Link previews",
+      "name": "Arjun does not see the message marked as edited because of the preview",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Link previews",
+      "name": "Arjun posts the same link again: Maya sees the preview, and the page was not fetched a second time",
+      "pass": true,
+      "detail": "1 request(s) to the test website in all",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Link previews",
+      "name": "Arjun is not offered to remove the preview from a message that Maya wrote",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:01 IST"
+    },
+    {
+      "section": "Link previews",
+      "name": "Maya removes the preview from her message: it disappears for both of them and the link itself stays",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:02 IST"
+    },
+    {
+      "section": "Dark mode",
+      "name": "Maya starts in the light theme, like her device",
+      "pass": true,
+      "detail": "{\"dark\":false,\"page\":\"rgb(255, 255, 255)\",\"bar\":\"#1d1b33\",\"saved\":\"system\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:02 IST"
+    },
+    {
+      "section": "Dark mode",
+      "name": "Maya chooses \"Dark\" in her account menu: the whole page turns dark at once",
+      "pass": true,
+      "detail": "{\"dark\":true,\"page\":\"rgb(20, 21, 26)\",\"bar\":\"#0f1015\",\"saved\":\"dark\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:02 IST"
+    },
+    {
+      "section": "Dark mode",
+      "name": "Maya reloads the page: it is dark from the first moment and stays dark",
+      "pass": true,
+      "detail": "dark before the app had loaded: true; {\"dark\":true,\"page\":\"rgb(20, 21, 26)\",\"bar\":\"#0f1015\",\"saved\":\"dark\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:02 IST"
+    },
+    {
+      "section": "Dark mode",
+      "name": "Maya chooses \"Light\": the page stays light even when her device switches to dark",
+      "pass": true,
+      "detail": "{\"dark\":false,\"page\":\"rgb(255, 255, 255)\",\"bar\":\"#1d1b33\",\"saved\":\"light\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:03 IST"
+    },
+    {
+      "section": "Dark mode",
+      "name": "Maya chooses \"Same as my device\": the page follows the device, which is dark now",
+      "pass": true,
+      "detail": "{\"dark\":true,\"page\":\"rgb(20, 21, 26)\",\"bar\":\"#0f1015\",\"saved\":\"system\"}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:03 IST"
+    },
+    {
+      "section": "Dark mode",
+      "name": "Maya's device goes back to light: the page follows without a reload",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:03 IST"
+    },
+    {
+      "section": "Dark mode",
+      "name": "Maya finds the same choice in Settings, under Appearance, and it works there too",
+      "pass": true,
+      "detail": "shown as chosen: true; dark: true; back to the device: true",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:03 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) gets the page at the width of her phone, not a shrunken desktop page",
+      "pass": true,
+      "detail": "{\"width\":390,\"narrow\":true,\"touch\":true}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:06 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees the sign-in page without anything sticking out sideways",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:06 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) signs in with a tap and lands in a conversation",
+      "pass": true,
+      "detail": "general",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:06 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees the conversation across the whole screen, with the message box in view and the list of conversations tucked away",
+      "pass": true,
+      "detail": "{\"lists\":0,\"main\":390,\"boxBottom\":785,\"height\":844}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:06 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees a conversation without anything sticking out sideways",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:06 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) opens the list of conversations: it slides over the page and leaves its edge in view",
+      "pass": true,
+      "detail": "{\"left\":0,\"right\":320}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees the list of conversations without anything sticking out sideways",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) taps a conversation: it opens and the list closes",
+      "pass": true,
+      "detail": "random",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) writes a message and sends it with the Send button: Maya gets it",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees one \"More actions\" button on a message, in place of the tools that need a mouse",
+      "pass": true,
+      "detail": "More actions",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) finds every action for a message in that menu",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees the menu of a message without anything sticking out sideways",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) opens a thread: it covers the whole screen",
+      "pass": true,
+      "detail": "{\"role\":\"dialog\",\"left\":0,\"width\":390}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) replies in the thread",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees a thread without anything sticking out sideways",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) closes the thread and is back in the conversation, which now shows one reply",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:07 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) opens the admin panel: the wide table of members scrolls inside its own box and the page does not",
+      "pass": true,
+      "detail": "{\"right\":374,\"inner\":755,\"shown\":356}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:08 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees the admin panel without anything sticking out sideways",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:08 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) opens the settings: they come up from the bottom, as wide as the screen",
+      "pass": true,
+      "detail": "{\"left\":0,\"width\":390,\"top\":96,\"bottom\":844,\"height\":844}",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:08 IST"
+    },
+    {
+      "section": "Phone layout",
+      "name": "Priya (phone) sees the settings without anything sticking out sideways",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:08 IST"
+    },
+    {
+      "section": "Pop-up messages keep clear of the controls",
+      "name": "Priya creates a channel and goes straight back to the admin panel: the pop-up message is below the row of tabs and lies on no button",
+      "pass": true,
+      "detail": "the pop-up reaches from 166 to 220, the tabs end at 98; it lies on: nothing",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:09 IST"
+    },
+    {
+      "section": "Pop-up messages keep clear of the controls",
+      "name": "Priya gets a pop-up while on the Members tab: it stays below the search box and the \"Add member\" button",
+      "pass": true,
+      "detail": "the pop-up starts at 166, the bar ends at 158; it lies on: nothing",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:10 IST"
+    },
+    {
+      "section": "Pop-up messages keep clear of the controls",
+      "name": "Priya gets a pop-up while a form is open: it is shown above the form and lies on none of its buttons",
+      "pass": true,
+      "detail": "the pop-up reaches from 100 to 164, the form starts at 171; it lies on: nothing",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:10 IST"
+    },
+    {
+      "section": "Pop-up messages keep clear of the controls",
+      "name": "Priya (phone) creates a channel and goes straight back to the admin panel: the pop-up message is below the row of tabs and lies on no button",
+      "pass": true,
+      "detail": "the pop-up reaches from 282 to 336, the tabs end at 98; it lies on: nothing",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:12 IST"
+    },
+    {
+      "section": "Pop-up messages keep clear of the controls",
+      "name": "Priya (phone) gets a pop-up while on the Members tab: it stays below the search box and the \"Add member\" button",
+      "pass": true,
+      "detail": "the pop-up starts at 162, the bar ends at 154; it lies on: nothing",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:12 IST"
+    },
+    {
+      "section": "Pop-up messages keep clear of the controls",
+      "name": "Priya (phone) gets a pop-up while a form is open: it is shown above the form and lies on none of its buttons",
+      "pass": true,
+      "detail": "the pop-up reaches from 215 to 279, the form starts at 287; it lies on: nothing",
+      "shots": [],
+      "at": "09 Dec 2026, 12:23:13 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya gets every screen open for the checks (desktop)",
+      "pass": true,
+      "detail": "43 of 43 screens",
+      "shots": [],
+      "at": "09 Dec 2026, 12:24:16 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya meets no serious or critical accessibility problem on any screen, in the light or in the dark theme (desktop)",
+      "pass": true,
+      "detail": "43 screens: 43 looked at in the light theme and 43 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
+      "shots": [],
+      "at": "09 Dec 2026, 12:24:16 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya sees nothing sticking out sideways on any screen (desktop)",
+      "pass": true,
+      "detail": "43 screens; 0 with something sticking out",
+      "shots": [],
+      "at": "09 Dec 2026, 12:24:16 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya gets a pop-up message on every screen and it never lies on a header, a row of tabs or a tool bar (desktop)",
+      "pass": true,
+      "detail": "a pop-up was shown on 43 of 43 screens; 0 time(s) it lay on something",
+      "shots": [],
+      "at": "09 Dec 2026, 12:24:16 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya (phone) gets every screen open for the checks (phone)",
+      "pass": true,
+      "detail": "43 of 43 screens",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:22 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya (phone) meets no serious or critical accessibility problem on any screen, in the light or in the dark theme (phone)",
+      "pass": true,
+      "detail": "43 screens: 43 looked at in the light theme and 43 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:22 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya (phone) sees nothing sticking out sideways on any screen (phone)",
+      "pass": true,
+      "detail": "43 screens; 0 with something sticking out",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:22 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Priya (phone) gets a pop-up message on every screen and it never lies on a header, a row of tabs or a tool bar (phone)",
+      "pass": true,
+      "detail": "a pop-up was shown on 43 of 43 screens; 0 time(s) it lay on something",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:22 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Maya gets every screen open for the checks (desktop)",
+      "pass": true,
+      "detail": "2 of 2 screens",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:24 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Maya meets no serious or critical accessibility problem on any screen, in the light or in the dark theme (desktop)",
+      "pass": true,
+      "detail": "2 screens: 2 looked at in the light theme and 2 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:24 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Maya sees nothing sticking out sideways on any screen (desktop)",
+      "pass": true,
+      "detail": "2 screens; 0 with something sticking out",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:24 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Visitor gets every screen open for the checks (desktop)",
+      "pass": true,
+      "detail": "2 of 2 screens",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:28 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Visitor meets no serious or critical accessibility problem on any screen, in the light or in the dark theme (desktop)",
+      "pass": true,
+      "detail": "2 screens: 2 looked at in the light theme and 2 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:28 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Visitor sees nothing sticking out sideways on any screen (desktop)",
+      "pass": true,
+      "detail": "2 screens; 0 with something sticking out",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:28 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Visitor (phone) gets every screen open for the checks (phone)",
+      "pass": true,
+      "detail": "2 of 2 screens",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Visitor (phone) meets no serious or critical accessibility problem on any screen, in the light or in the dark theme (phone)",
+      "pass": true,
+      "detail": "2 screens: 2 looked at in the light theme and 2 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Accessibility and layout on every screen",
+      "name": "Visitor (phone) sees nothing sticking out sideways on any screen (phone)",
+      "pass": true,
+      "detail": "2 screens; 0 with something sticking out",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "No page reported an error while the tests ran",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "The server refused nothing except what the tests asked for on purpose",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "No page asked for anything outside this computer",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "Every live connection went to the test server",
+      "pass": true,
+      "detail": "ws://127.0.0.1:4313/ws",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "The server process could reach only this computer and tried nothing else",
+      "pass": true,
+      "detail": "guard loaded 2 time(s), 0 attempt(s) blocked",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "No pop-up message lay on top of a button that was needed",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "No pop-up message lay on a header, a row of tabs or a tool bar at any moment something was pressed",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "The server logged no errors",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:30 IST"
+    },
+    {
+      "section": "Behind the scenes",
+      "name": "Everything the tests started was stopped again",
+      "pass": true,
+      "detail": "",
+      "shots": [],
+      "at": "09 Dec 2026, 12:25:32 IST"
+    }
+  ]
+}

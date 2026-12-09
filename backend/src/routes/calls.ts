@@ -1,13 +1,19 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { CallResponse, CurrentCallResponse } from '../api.ts';
+import type { CallHistoryResponse, CallResponse, CurrentCallResponse } from '../api.ts';
 import { me, requireAuth } from '../auth/middleware.ts';
 import { h, parse, zId } from '../http.ts';
 import { limiter } from '../limits.ts';
+import { listCallHistory } from '../services/call-history.ts';
 import { acceptCall, callConfig, connectedCall, createCall, currentCall, declineCall, endCall, getCall, heartbeatCall, signalCall } from '../services/calls.ts';
 import { zClientId } from './shared.ts';
 
 const uuid = z.uuid().transform((value) => value.toLowerCase());
+const historySchema = z.object({
+  before: z.string().min(1).max(256).regex(/^[A-Za-z0-9_-]+$/, 'Invalid call history cursor').optional(),
+  limit: z.string().max(3).regex(/^[1-9][0-9]*$/, 'Use a positive whole number')
+    .transform(Number).pipe(z.number().int().min(1).max(100)).default(25),
+}).strict();
 const clientSchema = z.object({ clientId: zClientId }).strict();
 const createSchema = z.object({ channelId: zId, kind: z.enum(['voice', 'video']), clientId: zClientId, meetingId: uuid.optional() }).strict();
 const endSchema = z.object({ clientId: zClientId, reason: z.enum(['hangup', 'media_failed', 'page_closed']).optional() }).strict();
@@ -46,6 +52,10 @@ export function callRoutes(): Router {
   r.get('/calls/config', h(async (req, res) => { res.json(await callConfig(me(req))); }));
   r.get('/calls/current', h(async (req, res) => {
     const body: CurrentCallResponse = { call: await currentCall(me(req)) };
+    res.json(body);
+  }));
+  r.get('/calls/history', h(async (req, res) => {
+    const body: CallHistoryResponse = await listCallHistory(me(req), parse(historySchema, req.query));
     res.json(body);
   }));
   r.get('/calls/:id', h(async (req, res) => {

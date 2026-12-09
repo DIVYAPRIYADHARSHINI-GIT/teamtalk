@@ -8,7 +8,7 @@ import type { Availability, UserDto } from '../types.ts';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
-export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+export const FOCUSABLE = ':is(a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]):not(:disabled):not([tabindex="-1"])';
 
 export function Spinner({ size = 16, className }: { size?: number; className?: string }) {
   return <LoaderCircle size={size} className={cx('anim-spin shrink-0', className)} aria-hidden="true" />;
@@ -147,10 +147,10 @@ export function trapTab(event: ReactKeyboardEvent, node: HTMLElement | null): vo
     return;
   }
   const active = document.activeElement;
-  if (event.shiftKey && (active === first || !node.contains(active))) {
+  if (event.shiftKey && (active === node || active === first || !node.contains(active))) {
     event.preventDefault();
     last.focus();
-  } else if (!event.shiftKey && (active === last || !node.contains(active))) {
+  } else if (!event.shiftKey && (active === node || active === last || !node.contains(active))) {
     event.preventDefault();
     first.focus();
   }
@@ -202,7 +202,8 @@ export function Dialog({ title, onClose, children, footer, wide = false, top = f
             <X size={18} />
           </IconButton>
         </header>
-        <div className="scroll min-h-0 flex-1 px-5 py-4">{children}</div>
+        {/* A read-only body may have no focusable children; make overflow keyboard-scrollable. */}
+        <div role="region" aria-label={`${title} content`} tabIndex={0} className="scroll min-h-0 flex-1 px-5 py-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">{children}</div>
         {footer && <footer role="presentation" className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
       </div>
     </div>
@@ -214,10 +215,12 @@ export function Dialog({ title, onClose, children, footer, wide = false, top = f
 /**
  * A small floating box next to `anchor` (menus, the emoji picker). It is drawn at the top level of the
  * page so nothing can clip it, flips above the anchor when there is no room below, and closes on
- * Escape, on a click elsewhere, and when the page behind it scrolls.
+ * Escape, on a click elsewhere, and when scrolling moves its anchor.
  */
 export function Popover({ anchor, onClose, children, label, align = 'end', className }: { anchor: HTMLElement | null; onClose: () => void; children: ReactNode; label: string; align?: 'start' | 'end'; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const focusedAnchor = useRef<HTMLElement | null>(null);
+  const anchorBox = useRef<{ top: number; left: number } | null>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -226,14 +229,33 @@ export function Popover({ anchor, onClose, children, label, align = 'end', class
     const node = ref.current;
     if (!anchor || !node) return;
     const a = anchor.getBoundingClientRect();
+    anchorBox.current = { top: a.top, left: a.left };
     const p = node.getBoundingClientRect();
     const margin = 8;
     const left = Math.max(margin, Math.min(align === 'end' ? a.right - p.width : a.left, window.innerWidth - p.width - margin));
     const roomBelow = window.innerHeight - a.bottom;
     const top = roomBelow >= p.height + margin || roomBelow >= a.top ? Math.min(a.bottom + 4, window.innerHeight - p.height - margin) : a.top - p.height - 4;
     setPos({ top: Math.max(margin, top), left });
-    (node.querySelector<HTMLElement>('[data-autofocus]') ?? node.querySelector<HTMLElement>(FOCUSABLE))?.focus({ preventScroll: true });
   }, [anchor, align]);
+
+  useLayoutEffect(() => {
+    // Initial measurement renders visibility:hidden. Focusing then is ignored by the browser;
+    // move focus only after the positioned, visible DOM commits, once per opening/anchor.
+    const node = ref.current;
+    if (!node || !anchor || !pos || focusedAnchor.current === anchor) return;
+    (node.querySelector<HTMLElement>('[data-autofocus]') ?? node.querySelector<HTMLElement>(FOCUSABLE))?.focus({ preventScroll: true });
+    focusedAnchor.current = anchor;
+  }, [anchor, pos]);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    return () => {
+      // Scroll/resize/outside-click dismissals must not strand keyboard focus on the body.
+      // Do not steal it if the user has already focused another control.
+      const active = document.activeElement;
+      if (anchor?.isConnected && (active === document.body || node?.contains(active))) anchor.focus({ preventScroll: true });
+    };
+  }, [anchor]);
 
   useEffect(() => {
     const onDown = (event: MouseEvent) => {
@@ -241,13 +263,17 @@ export function Popover({ anchor, onClose, children, label, align = 'end', class
       if (!ref.current?.contains(target) && !anchor?.contains(target)) close.current();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || !ref.current) return;
       event.stopPropagation();
       close.current();
-      anchor?.focus();
+      anchor?.focus({ preventScroll: true });
     };
     const onScroll = (event: Event) => {
-      if (!ref.current?.contains(event.target as Node)) close.current();
+      if (ref.current?.contains(event.target as Node)) return;
+      const current = anchor?.getBoundingClientRect(), before = anchorBox.current;
+      // The fixed sidebar footer must not lose its menu/focus because an unrelated conversation
+      // or sidebar list scrolls. Close only if scrolling actually invalidates its anchor position.
+      if (!anchor?.isConnected || !current || !before || Math.abs(current.top - before.top) > 1 || Math.abs(current.left - before.left) > 1) close.current();
     };
     const onResize = () => close.current();
     document.addEventListener('mousedown', onDown);
@@ -271,6 +297,7 @@ export function Popover({ anchor, onClose, children, label, align = 'end', class
       role="dialog"
       aria-label={label}
       data-popover
+      onKeyDown={(event) => { if (anchor.closest('[role="dialog"][aria-modal="true"]')) trapTab(event, ref.current); }}
       // Above the pop-up messages: a menu the person has just opened is never hidden by one.
       className={cx('anim-pop fixed z-[90] rounded-xl border border-line bg-bg text-fg shadow-pop', className)}
       style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
@@ -301,16 +328,34 @@ export function MenuItem({ icon, children, onClick, danger = false, disabled = f
 
 // ---- tabs, switches, fields ---------------------------------------------------------------------
 
-export function Tabs<T extends string>({ tabs, value, onChange, label, className }: { tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (id: T) => void; label: string; className?: string }) {
+export function Tabs<T extends string>({ tabs, value, onChange, label, className, idPrefix, panelId }: { tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (id: T) => void; label: string; className?: string; idPrefix?: string; panelId?: string }) {
+  const generatedId = useId();
+  const prefix = idPrefix ?? generatedId;
   return (
     <div role="tablist" aria-label={label} className={cx('flex shrink-0 gap-1 overflow-x-auto border-b border-line px-3', className)}>
-      {tabs.map((tab) => (
+      {tabs.map((tab, index) => (
         <button
           key={tab.id}
+          id={`${prefix}-${tab.id}`}
           type="button"
           role="tab"
           aria-selected={tab.id === value}
+          aria-controls={tab.id === value ? panelId : undefined}
+          tabIndex={tab.id === value ? 0 : -1}
           onClick={() => onChange(tab.id)}
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const direction = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+              : event.key === 'ArrowRight' ? (index + direction + tabs.length) % tabs.length
+                : event.key === 'ArrowLeft' ? (index - direction + tabs.length) % tabs.length : null;
+            if (next === null) return;
+            const target = tabs[next];
+            if (!target) return;
+            event.preventDefault(); event.stopPropagation();
+            event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+            onChange(target.id);
+          }}
           className={cx('-mb-px shrink-0 border-b-2 px-2.5 py-2.5 text-sm font-medium', tab.id === value ? 'border-accent text-accent-text' : 'border-transparent text-fg-mute hover:text-fg')}
         >
           {tab.label}

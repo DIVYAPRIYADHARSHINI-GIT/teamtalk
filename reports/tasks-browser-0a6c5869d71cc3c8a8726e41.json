@@ -1,0 +1,1826 @@
+{
+  "runId": "0a6c5869d71cc3c8a8726e41",
+  "policy": "PROVISIONAL_LOCAL_NOT_APPROVED_FOR_LIVE_GRANTS_OR_DEPLOYMENT",
+  "startedIst": "8 Dec 2026, 16:29:35 IST",
+  "finishedIst": "8 Dec 2026, 16:30:38 IST",
+  "elapsedMs": 63185,
+  "success": true,
+  "passed": 56,
+  "failed": 0,
+  "notRun": 0,
+  "planned": 56,
+  "checks": [
+    {
+      "id": "preflight",
+      "name": "Fixed local targets, fresh owner-only paths and no shared port reuse",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 4
+    },
+    {
+      "id": "approved-tools",
+      "name": "Load only installed approved browser/database helpers",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 620
+    },
+    {
+      "id": "production-build",
+      "name": "Actual production Vite build with child NODE_ENV=production and local CSP",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1033
+    },
+    {
+      "id": "real-stack",
+      "name": "Real app and new loopback PostgreSQL; mail, seeding, purge and calling disabled",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1258
+    },
+    {
+      "id": "fixtures",
+      "name": "Nine private synthetic accounts; first signup Admin, all others Member",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 119
+    },
+    {
+      "id": "isolated-signin",
+      "name": "Seven incognito contexts with genuine sign-ins and independent localStorage",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 6163
+    },
+    {
+      "id": "empty-navigation",
+      "name": "Task Management navigation, honest empty tasks and unassigned hierarchy",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 3252
+    },
+    {
+      "id": "reporting-form",
+      "name": "Admin selects Employee and assigns three actual people through the form",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 567
+    },
+    {
+      "id": "hr-form",
+      "name": "Admin grants only the separate local HR read capability through its checkbox",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 564
+    },
+    {
+      "id": "hierarchy-and-authority",
+      "name": "Employee sees all three supervisors; global roles and explicit scopes remain distinct",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 34
+    },
+    {
+      "id": "hierarchy-rejections",
+      "name": "Self, cyclic and stale hierarchy writes reject without audit or WS invalidation",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 887
+    },
+    {
+      "id": "manager-create-form",
+      "name": "Primary Manager creates a real assignment; Employee receives it live",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1862
+    },
+    {
+      "id": "monitor-permissions",
+      "name": "Team Lead, Higher Manager and HR monitor only; Manager cannot set owner progress",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 4912
+    },
+    {
+      "id": "outsider-denials",
+      "name": "Outsider cannot read tasks/reviews/scopes or mutate any business rows",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 934
+    },
+    {
+      "id": "owner-progress-live",
+      "name": "Only Employee saves progress, visible live to Manager and HR without reload",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1942
+    },
+    {
+      "id": "metadata-and-conflict",
+      "name": "Manager edits metadata through UI; stale expectedRevision returns 409 without overwrite",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1430
+    },
+    {
+      "id": "pagination-fixtures",
+      "name": "Twenty-five explicitly labelled Admin API fixtures for a distinct second employee",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 639
+    },
+    {
+      "id": "real-pagination",
+      "name": "UI next/previous pages match real API cursors, unique IDs and PostgreSQL totals",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 844
+    },
+    {
+      "id": "real-filters",
+      "name": "Status, employee and search filters use real scoped API/database counts",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1371
+    },
+    {
+      "id": "completion-form",
+      "name": "Employee marks Done at 100%; completion alone produces no rating",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 2213
+    },
+    {
+      "id": "final-manual-review",
+      "name": "Manager submits one manual rating/comment; Employee and HR see the review live",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1586
+    },
+    {
+      "id": "review-locks",
+      "name": "Reviewed metadata/progress and duplicate review are locked; monitors still cannot evaluate",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 935
+    },
+    {
+      "id": "manual-performance",
+      "name": "Performance UI/API and bounded employee pages use actual manual ratings, not automatic ranks",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1161
+    },
+    {
+      "id": "axe-task-list-1440-light",
+      "name": "task-list: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 893
+    },
+    {
+      "id": "axe-task-details-1440-light",
+      "name": "task-details: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 978
+    },
+    {
+      "id": "axe-hierarchy-1440-light",
+      "name": "hierarchy: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 164
+    },
+    {
+      "id": "axe-administration-1440-light",
+      "name": "administration: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 247
+    },
+    {
+      "id": "axe-hr-performance-1440-light",
+      "name": "hr-performance: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1037
+    },
+    {
+      "id": "axe-task-list-390-light",
+      "name": "task-list: 390px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 718
+    },
+    {
+      "id": "axe-task-details-390-light",
+      "name": "task-details: 390px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1353
+    },
+    {
+      "id": "axe-hierarchy-390-light",
+      "name": "hierarchy: 390px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 230
+    },
+    {
+      "id": "axe-administration-390-light",
+      "name": "administration: 390px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 142
+    },
+    {
+      "id": "axe-hr-performance-390-light",
+      "name": "hr-performance: 390px light, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 899
+    },
+    {
+      "id": "axe-task-list-1440-dark",
+      "name": "task-list: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 827
+    },
+    {
+      "id": "axe-task-details-1440-dark",
+      "name": "task-details: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1004
+    },
+    {
+      "id": "axe-hierarchy-1440-dark",
+      "name": "hierarchy: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 162
+    },
+    {
+      "id": "axe-administration-1440-dark",
+      "name": "administration: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 344
+    },
+    {
+      "id": "axe-hr-performance-1440-dark",
+      "name": "hr-performance: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 966
+    },
+    {
+      "id": "axe-task-list-390-dark",
+      "name": "task-list: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 723
+    },
+    {
+      "id": "axe-task-details-390-dark",
+      "name": "task-details: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1366
+    },
+    {
+      "id": "axe-hierarchy-390-dark",
+      "name": "hierarchy: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 234
+    },
+    {
+      "id": "axe-administration-390-dark",
+      "name": "administration: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 107
+    },
+    {
+      "id": "axe-hr-performance-390-dark",
+      "name": "hr-performance: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 867
+    },
+    {
+      "id": "deactivate-fixture",
+      "name": "Admin deactivates only fresh Employee; assignments/tasks persist and sessions are revoked",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1335
+    },
+    {
+      "id": "reactivate-fixture",
+      "name": "Explicit Admin reactivation restores sign-in but not the revoked old session",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1246
+    },
+    {
+      "id": "inactive-and-offline",
+      "name": "Inactive fixture stays inactive after reporting changes; active offline account stays Active",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1440
+    },
+    {
+      "id": "revoke-hr",
+      "name": "HR revocation clears the populated performance view and denies future all/read scope",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 2163
+    },
+    {
+      "id": "revoke-hierarchy",
+      "name": "Removing all explicit links clears populated team views and future Manager/Lead/Higher access",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1922
+    },
+    {
+      "id": "future-audience",
+      "name": "New task after revocation reaches only current authorized browsers and sockets",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1818
+    },
+    {
+      "id": "access-audit",
+      "name": "Five exact module-access events and only three intended fixture account-status events",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 23
+    },
+    {
+      "id": "reload-persistence",
+      "name": "Real browser reloads re-read durable tasks/reviews/access without changing business fingerprints",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 3128
+    },
+    {
+      "id": "api-restart-persistence",
+      "name": "Actual API close/pool drain/restart preserves state and reconnects real browsers",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 2074
+    },
+    {
+      "id": "final-integrity",
+      "name": "Original global roles/inactive fixture and unrelated core message/file data remain unchanged",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 8
+    },
+    {
+      "id": "runtime-policy",
+      "name": "No unexpected browser/root errors, blocked external requests, media attempts or audit waivers",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 3
+    },
+    {
+      "id": "ordered-teardown",
+      "name": "Browsers -> API -> physical pool drain -> web -> PG; all owned ports released",
+      "pass": true,
+      "status": "passed"
+    },
+    {
+      "id": "runtime-through-teardown",
+      "name": "Privacy-safe runtime counters remain clean through teardown",
+      "pass": true,
+      "status": "passed"
+    }
+  ],
+  "execution": {
+    "frontendMode": "production",
+    "frontendBuild": "passed",
+    "backendMode": "test",
+    "api": "http://127.0.0.1:4321",
+    "web": "http://127.0.0.1:5321",
+    "pgPort": 54351,
+    "limitsMs": {
+      "stepAndBuild": 180000,
+      "journey": 480000,
+      "browserTeardown": 35000,
+      "otherTeardownStages": 25000
+    },
+    "noExternalTargetsAccepted": true
+  },
+  "fixturePolicy": {
+    "newDatabaseOnly": true,
+    "noSharedReset": true,
+    "signupRoles": "first Admin, remaining Member",
+    "syntheticAccountsPlanned": 9,
+    "browserContextsPlanned": 7,
+    "apiPaginationFixtureTasks": 25,
+    "fixturePasswordsAndTokensRetainedInMemoryOnly": true,
+    "preservedBusinessSnapshotsExcludeOnlyPresenceTimestampAndAuthenticationBookkeeping": true
+  },
+  "accessibility": [
+    {
+      "label": "task-list-1440-light",
+      "view": "task-list",
+      "width": 1440,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "task-details-1440-light",
+      "view": "task-details",
+      "width": 1440,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hierarchy-1440-light",
+      "view": "hierarchy",
+      "width": 1440,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "administration-1440-light",
+      "view": "administration",
+      "width": 1440,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hr-performance-1440-light",
+      "view": "hr-performance",
+      "width": 1440,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "task-list-390-light",
+      "view": "task-list",
+      "width": 390,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "task-details-390-light",
+      "view": "task-details",
+      "width": 390,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": true,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 2
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hierarchy-390-light",
+      "view": "hierarchy",
+      "width": 390,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "administration-390-light",
+      "view": "administration",
+      "width": 390,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hr-performance-390-light",
+      "view": "hr-performance",
+      "width": 390,
+      "theme": "light",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "task-list-1440-dark",
+      "view": "task-list",
+      "width": 1440,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "task-details-1440-dark",
+      "view": "task-details",
+      "width": 1440,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hierarchy-1440-dark",
+      "view": "hierarchy",
+      "width": 1440,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "administration-1440-dark",
+      "view": "administration",
+      "width": 1440,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hr-performance-1440-dark",
+      "view": "hr-performance",
+      "width": 1440,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "task-list-390-dark",
+      "view": "task-list",
+      "width": 390,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "task-details-390-dark",
+      "view": "task-details",
+      "width": 390,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": true,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 2
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hierarchy-390-dark",
+      "view": "hierarchy",
+      "width": 390,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "administration-390-dark",
+      "view": "administration",
+      "width": 390,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    },
+    {
+      "label": "hr-performance-390-dark",
+      "view": "hr-performance",
+      "width": 390,
+      "theme": "dark",
+      "themeVerified": true,
+      "keyboardScrollVerified": false,
+      "fullAxeReport": {
+        "serious": [],
+        "lesser": [],
+        "undecided": [],
+        "settled": 0,
+        "dimmed": [],
+        "hidden": 0
+      },
+      "violationsWaived": 0
+    }
+  ],
+  "captures": [
+    {
+      "label": "task-list-1440-light",
+      "actor": "employee",
+      "filename": "task-list-1440-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "task-details-1440-light",
+      "actor": "employee",
+      "filename": "task-details-1440-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hierarchy-1440-light",
+      "actor": "employee",
+      "filename": "hierarchy-1440-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "administration-1440-light",
+      "actor": "admin",
+      "filename": "administration-1440-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hr-performance-1440-light",
+      "actor": "hr",
+      "filename": "hr-performance-1440-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "task-list-390-light",
+      "actor": "employee",
+      "filename": "task-list-390-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "task-details-390-light",
+      "actor": "employee",
+      "filename": "task-details-390-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hierarchy-390-light",
+      "actor": "employee",
+      "filename": "hierarchy-390-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "administration-390-light",
+      "actor": "admin",
+      "filename": "administration-390-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hr-performance-390-light",
+      "actor": "hr",
+      "filename": "hr-performance-390-light.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "task-list-1440-dark",
+      "actor": "employee",
+      "filename": "task-list-1440-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "task-details-1440-dark",
+      "actor": "employee",
+      "filename": "task-details-1440-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hierarchy-1440-dark",
+      "actor": "employee",
+      "filename": "hierarchy-1440-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "administration-1440-dark",
+      "actor": "admin",
+      "filename": "administration-1440-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hr-performance-1440-dark",
+      "actor": "hr",
+      "filename": "hr-performance-1440-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "task-list-390-dark",
+      "actor": "employee",
+      "filename": "task-list-390-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "task-details-390-dark",
+      "actor": "employee",
+      "filename": "task-details-390-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hierarchy-390-dark",
+      "actor": "employee",
+      "filename": "hierarchy-390-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "administration-390-dark",
+      "actor": "admin",
+      "filename": "administration-390-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    },
+    {
+      "label": "hr-performance-390-dark",
+      "actor": "hr",
+      "filename": "hr-performance-390-dark.png",
+      "inputsCodeAndMessagesHidden": true
+    }
+  ],
+  "negativeBatches": [
+    {
+      "label": "self-cycle-stale-hierarchy",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "54b982eb1284e94fc11903ad8ee52ef4511527f3f1bed114dda6dcdb636ee019",
+      "after": "54b982eb1284e94fc11903ad8ee52ef4511527f3f1bed114dda6dcdb636ee019"
+    },
+    {
+      "label": "read-only-role-writes",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "ae5634656742753338cb464518063e55ba2e07341b46d8cbfc79f88877ab7739",
+      "after": "ae5634656742753338cb464518063e55ba2e07341b46d8cbfc79f88877ab7739"
+    },
+    {
+      "label": "outsider-read-write-scope",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "ae5634656742753338cb464518063e55ba2e07341b46d8cbfc79f88877ab7739",
+      "after": "ae5634656742753338cb464518063e55ba2e07341b46d8cbfc79f88877ab7739"
+    },
+    {
+      "label": "stale-metadata-409",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "e7aeee534b3afb76a354a088cc7f9c779574a0f01fdce93eb5b1f8b9d3955c75",
+      "after": "e7aeee534b3afb76a354a088cc7f9c779574a0f01fdce93eb5b1f8b9d3955c75"
+    },
+    {
+      "label": "final-review-locks",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "6f22d91191858632c238674d8f5ea9bc2c105bea4b2a9d54f86b171e2f987c2e",
+      "after": "6f22d91191858632c238674d8f5ea9bc2c105bea4b2a9d54f86b171e2f987c2e"
+    },
+    {
+      "label": "inactive-owner-no-auto-reactivation",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "f034ea9f9b007bd9e102ac66575a39c5b02f210656c7a597fc88667352f5775a",
+      "after": "f034ea9f9b007bd9e102ac66575a39c5b02f210656c7a597fc88667352f5775a"
+    },
+    {
+      "label": "inactive-fixture-assignment-denied",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "86f13ab78de219737a81de4f12ad1eb13b3acd9fd397a5fc03dac1806999504d",
+      "after": "86f13ab78de219737a81de4f12ad1eb13b3acd9fd397a5fc03dac1806999504d"
+    },
+    {
+      "label": "revoked-hr-denials",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "cf58cdcbdc35da17ee6e1bf90515231d774dcfd04b8f799be30b93545e00962b",
+      "after": "cf58cdcbdc35da17ee6e1bf90515231d774dcfd04b8f799be30b93545e00962b"
+    },
+    {
+      "label": "revoked-hierarchy-denials",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "7ba135012ac3ac95af8be89790314d80c841651178209826fd96de9661f095a6",
+      "after": "7ba135012ac3ac95af8be89790314d80c841651178209826fd96de9661f095a6"
+    },
+    {
+      "label": "future-record-read-denied",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "b4093411148eb56bb78716b034ac7569406234099ec65dd4b72b43e9921684e6",
+      "after": "b4093411148eb56bb78716b034ac7569406234099ec65dd4b72b43e9921684e6"
+    }
+  ],
+  "evidence": {
+    "baseline": {
+      "accounts": [
+        {
+          "table": "users",
+          "rows": 9,
+          "sha256": "5a6ea09c0e0b0df1d5a4dd50e4ee9046cae7ab5aa9afe79b89f186b3e1bb610f"
+        }
+      ],
+      "unrelatedCore": [
+        {
+          "table": "channels",
+          "rows": 2,
+          "sha256": "c359fb4732d0181ae24a32393d97fb500c8b47e7a03683584790536138af639e"
+        },
+        {
+          "table": "channel_members",
+          "rows": 18,
+          "sha256": "f329cd3bb85116e75f68ad9324672b4cd0ae13617ba7e064f09809bca3836f66"
+        },
+        {
+          "table": "messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "files",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "reactions",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "saved_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "message_acks",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "polls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_options",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_votes",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "notifications",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "scheduled_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "link_previews",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "calls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "meetings",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ]
+    },
+    "reload": {
+      "before": [
+        {
+          "table": "task_hierarchy",
+          "rows": 3,
+          "sha256": "1606fd2178bedc135e3349549cc38f3d5bd1973f530c008953a0efe44a7ffa50"
+        },
+        {
+          "table": "work_tasks",
+          "rows": 27,
+          "sha256": "b7d5d3c8ad231595043540367bc3bc7f320230981a6ab279522d9a1733b01c4c"
+        },
+        {
+          "table": "task_evaluations",
+          "rows": 1,
+          "sha256": "84a17cc40a411b029e06fa702cb751929f1a5fffd05fdf376d5508020a89314a"
+        },
+        {
+          "table": "task_access_history",
+          "rows": 5,
+          "sha256": "7a1307b3d4b05e42d68d698a003db152a77a404bd0048df7d0dc57747e925d31"
+        },
+        {
+          "table": "admin_account_audit",
+          "rows": 3,
+          "sha256": "5b9550d3eff715927f17d9255a22379d6a89536c739dad3e10f3c4f2d2fb7982"
+        },
+        {
+          "table": "users",
+          "rows": 9,
+          "sha256": "5a6ea09c0e0b0df1d5a4dd50e4ee9046cae7ab5aa9afe79b89f186b3e1bb610f"
+        },
+        {
+          "table": "channels",
+          "rows": 2,
+          "sha256": "c359fb4732d0181ae24a32393d97fb500c8b47e7a03683584790536138af639e"
+        },
+        {
+          "table": "channel_members",
+          "rows": 18,
+          "sha256": "f329cd3bb85116e75f68ad9324672b4cd0ae13617ba7e064f09809bca3836f66"
+        },
+        {
+          "table": "messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "files",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "reactions",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "saved_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "message_acks",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "polls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_options",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_votes",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "notifications",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "scheduled_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "link_previews",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "calls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "meetings",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "after": [
+        {
+          "table": "task_hierarchy",
+          "rows": 3,
+          "sha256": "1606fd2178bedc135e3349549cc38f3d5bd1973f530c008953a0efe44a7ffa50"
+        },
+        {
+          "table": "work_tasks",
+          "rows": 27,
+          "sha256": "b7d5d3c8ad231595043540367bc3bc7f320230981a6ab279522d9a1733b01c4c"
+        },
+        {
+          "table": "task_evaluations",
+          "rows": 1,
+          "sha256": "84a17cc40a411b029e06fa702cb751929f1a5fffd05fdf376d5508020a89314a"
+        },
+        {
+          "table": "task_access_history",
+          "rows": 5,
+          "sha256": "7a1307b3d4b05e42d68d698a003db152a77a404bd0048df7d0dc57747e925d31"
+        },
+        {
+          "table": "admin_account_audit",
+          "rows": 3,
+          "sha256": "5b9550d3eff715927f17d9255a22379d6a89536c739dad3e10f3c4f2d2fb7982"
+        },
+        {
+          "table": "users",
+          "rows": 9,
+          "sha256": "5a6ea09c0e0b0df1d5a4dd50e4ee9046cae7ab5aa9afe79b89f186b3e1bb610f"
+        },
+        {
+          "table": "channels",
+          "rows": 2,
+          "sha256": "c359fb4732d0181ae24a32393d97fb500c8b47e7a03683584790536138af639e"
+        },
+        {
+          "table": "channel_members",
+          "rows": 18,
+          "sha256": "f329cd3bb85116e75f68ad9324672b4cd0ae13617ba7e064f09809bca3836f66"
+        },
+        {
+          "table": "messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "files",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "reactions",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "saved_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "message_acks",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "polls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_options",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_votes",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "notifications",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "scheduled_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "link_previews",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "calls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "meetings",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "unchanged": true
+    },
+    "restartDrain": {
+      "initial": 0,
+      "final": 0,
+      "checks": 1
+    },
+    "restart": {
+      "before": [
+        {
+          "table": "task_hierarchy",
+          "rows": 3,
+          "sha256": "1606fd2178bedc135e3349549cc38f3d5bd1973f530c008953a0efe44a7ffa50"
+        },
+        {
+          "table": "work_tasks",
+          "rows": 27,
+          "sha256": "b7d5d3c8ad231595043540367bc3bc7f320230981a6ab279522d9a1733b01c4c"
+        },
+        {
+          "table": "task_evaluations",
+          "rows": 1,
+          "sha256": "84a17cc40a411b029e06fa702cb751929f1a5fffd05fdf376d5508020a89314a"
+        },
+        {
+          "table": "task_access_history",
+          "rows": 5,
+          "sha256": "7a1307b3d4b05e42d68d698a003db152a77a404bd0048df7d0dc57747e925d31"
+        },
+        {
+          "table": "admin_account_audit",
+          "rows": 3,
+          "sha256": "5b9550d3eff715927f17d9255a22379d6a89536c739dad3e10f3c4f2d2fb7982"
+        },
+        {
+          "table": "users",
+          "rows": 9,
+          "sha256": "5a6ea09c0e0b0df1d5a4dd50e4ee9046cae7ab5aa9afe79b89f186b3e1bb610f"
+        },
+        {
+          "table": "channels",
+          "rows": 2,
+          "sha256": "c359fb4732d0181ae24a32393d97fb500c8b47e7a03683584790536138af639e"
+        },
+        {
+          "table": "channel_members",
+          "rows": 18,
+          "sha256": "f329cd3bb85116e75f68ad9324672b4cd0ae13617ba7e064f09809bca3836f66"
+        },
+        {
+          "table": "messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "files",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "reactions",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "saved_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "message_acks",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "polls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_options",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_votes",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "notifications",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "scheduled_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "link_previews",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "calls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "meetings",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "after": [
+        {
+          "table": "task_hierarchy",
+          "rows": 3,
+          "sha256": "1606fd2178bedc135e3349549cc38f3d5bd1973f530c008953a0efe44a7ffa50"
+        },
+        {
+          "table": "work_tasks",
+          "rows": 27,
+          "sha256": "b7d5d3c8ad231595043540367bc3bc7f320230981a6ab279522d9a1733b01c4c"
+        },
+        {
+          "table": "task_evaluations",
+          "rows": 1,
+          "sha256": "84a17cc40a411b029e06fa702cb751929f1a5fffd05fdf376d5508020a89314a"
+        },
+        {
+          "table": "task_access_history",
+          "rows": 5,
+          "sha256": "7a1307b3d4b05e42d68d698a003db152a77a404bd0048df7d0dc57747e925d31"
+        },
+        {
+          "table": "admin_account_audit",
+          "rows": 3,
+          "sha256": "5b9550d3eff715927f17d9255a22379d6a89536c739dad3e10f3c4f2d2fb7982"
+        },
+        {
+          "table": "users",
+          "rows": 9,
+          "sha256": "5a6ea09c0e0b0df1d5a4dd50e4ee9046cae7ab5aa9afe79b89f186b3e1bb610f"
+        },
+        {
+          "table": "channels",
+          "rows": 2,
+          "sha256": "c359fb4732d0181ae24a32393d97fb500c8b47e7a03683584790536138af639e"
+        },
+        {
+          "table": "channel_members",
+          "rows": 18,
+          "sha256": "f329cd3bb85116e75f68ad9324672b4cd0ae13617ba7e064f09809bca3836f66"
+        },
+        {
+          "table": "messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "files",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "reactions",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "saved_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "message_acks",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "polls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_options",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_votes",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "notifications",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "scheduled_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "link_previews",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "calls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "meetings",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "unchanged": true
+    },
+    "final": {
+      "accounts": [
+        {
+          "table": "users",
+          "rows": 9,
+          "sha256": "5a6ea09c0e0b0df1d5a4dd50e4ee9046cae7ab5aa9afe79b89f186b3e1bb610f"
+        }
+      ],
+      "unrelatedCore": [
+        {
+          "table": "channels",
+          "rows": 2,
+          "sha256": "c359fb4732d0181ae24a32393d97fb500c8b47e7a03683584790536138af639e"
+        },
+        {
+          "table": "channel_members",
+          "rows": 18,
+          "sha256": "f329cd3bb85116e75f68ad9324672b4cd0ae13617ba7e064f09809bca3836f66"
+        },
+        {
+          "table": "messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "files",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "reactions",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "saved_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "message_acks",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "polls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_options",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_votes",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "notifications",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "scheduled_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "link_previews",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "calls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "meetings",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "module": [
+        {
+          "table": "task_hierarchy",
+          "rows": 3,
+          "sha256": "1606fd2178bedc135e3349549cc38f3d5bd1973f530c008953a0efe44a7ffa50"
+        },
+        {
+          "table": "work_tasks",
+          "rows": 27,
+          "sha256": "b7d5d3c8ad231595043540367bc3bc7f320230981a6ab279522d9a1733b01c4c"
+        },
+        {
+          "table": "task_evaluations",
+          "rows": 1,
+          "sha256": "84a17cc40a411b029e06fa702cb751929f1a5fffd05fdf376d5508020a89314a"
+        },
+        {
+          "table": "task_access_history",
+          "rows": 5,
+          "sha256": "7a1307b3d4b05e42d68d698a003db152a77a404bd0048df7d0dc57747e925d31"
+        }
+      ],
+      "counts": {
+        "accounts": 9,
+        "browserActors": 7,
+        "tasks": 27,
+        "manualReviews": 1,
+        "moduleAccessEvents": 5,
+        "intentionalAccountStatusEvents": 3
+      }
+    }
+  },
+  "httpStatuses": {
+    "200": 108,
+    "201": 35,
+    "400": 4,
+    "401": 2,
+    "403": 39,
+    "404": 18,
+    "409": 5
+  },
+  "counters": {
+    "rootErrors": 0,
+    "rootWarnings": 0,
+    "asyncErrors": 0,
+    "guardBlocked": 0,
+    "postgresErrors": 0,
+    "buildGuardBlocked": 0,
+    "webErrors": 0,
+    "captureErrors": 0
+  },
+  "cleanup": {
+    "browsers": {
+      "pass": true
+    },
+    "api": {
+      "pass": true
+    },
+    "poolDrain": {
+      "initial": 0,
+      "final": 0,
+      "checks": 1
+    },
+    "poolConnections": {
+      "pass": true
+    },
+    "web": {
+      "pass": true
+    },
+    "postgres": {
+      "pass": true
+    },
+    "portChecks": {
+      "checked": true,
+      "ports": [
+        4321,
+        5321,
+        54351
+      ],
+      "free": [
+        true,
+        true,
+        true
+      ]
+    },
+    "ports": {
+      "pass": true
+    }
+  },
+  "actors": [
+    {
+      "key": "admin",
+      "ready": 3,
+      "changed": 36,
+      "updated": 2,
+      "created": 0,
+      "wireChanges": 36,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 25
+    },
+    {
+      "key": "employee",
+      "ready": 4,
+      "changed": 8,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 8,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 1
+    },
+    {
+      "key": "manager",
+      "ready": 3,
+      "changed": 7,
+      "updated": 2,
+      "created": 0,
+      "wireChanges": 7,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 1
+    },
+    {
+      "key": "lead",
+      "ready": 3,
+      "changed": 7,
+      "updated": 2,
+      "created": 0,
+      "wireChanges": 7,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 1
+    },
+    {
+      "key": "higher",
+      "ready": 3,
+      "changed": 7,
+      "updated": 2,
+      "created": 0,
+      "wireChanges": 7,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 1
+    },
+    {
+      "key": "hr",
+      "ready": 3,
+      "changed": 33,
+      "updated": 2,
+      "created": 0,
+      "wireChanges": 33,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 25
+    },
+    {
+      "key": "outsider",
+      "ready": 3,
+      "changed": 0,
+      "updated": 2,
+      "created": 0,
+      "wireChanges": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 1
+    }
+  ],
+  "safety": {
+    "mailProvider": "disabled",
+    "employeeAuth": false,
+    "purgeUnusedUploads": false,
+    "seedDemo": false,
+    "callsEnabled": false,
+    "stunTurnConfigured": false,
+    "mediaAttempts": 0,
+    "externalRequestsBlocked": 0,
+    "guardBlocks": 0,
+    "traceOrHarRecorded": false,
+    "automaticFailureCapture": false,
+    "violationsWaived": 0
+  },
+  "screenshots": "reports/screenshots/tasks/0a6c5869d71cc3c8a8726e41/",
+  "privateRuntimeDirectory": ".tmp/tasks-0a6c5869d71cc3c8a8726e41/",
+  "limitations": [
+    "Provisional LOCAL policy only; no approval of employee grants or deployment.",
+    "Synthetic accounts and an isolated real PostgreSQL/API, not live data, physical cameras/microphones or physical-device validation.",
+    "Chrome 1440/390 viewport emulation only; not cross-browser, distributed, TLS, load or security certification.",
+    "25 API-labelled pagination fixtures plus one form-created task and one post-revocation fixture; no load test.",
+    "Revocation starts from populated team lists and HR performance; no unsaved draft is typed across unrelated fixture writes.",
+    "Reviewed tasks have one manual rating; this journey does not invent productivity scores or infer reporting links.",
+    "Private cluster/build artifacts are retained without plaintext fixture credentials; do not reuse this run directory.",
+    "A report is attempted in finally on every run including import/build/timeouts; an unwritable report filesystem or external SIGKILL cannot be recovered by JavaScript."
+  ]
+}

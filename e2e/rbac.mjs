@@ -199,7 +199,8 @@ try {
     need(policy.status === 200 && policy.data.roles.join(',') === 'admin,member', 'ROLE_SET_CHANGED');
     const required = ['admin.access', 'accounts.create', 'accounts.manage', 'profile.self', 'content.read',
       'channels.create', 'channels.edit', 'channels.members', 'channels.archive', 'messages.post',
-      'messages.edit', 'messages.delete', 'channels.export', 'meetings.manage', 'audit.read'];
+      'messages.edit', 'messages.delete', 'channels.export', 'meetings.manage', 'audit.read',
+      'tasks.read', 'tasks.manage', 'tasks.progress', 'tasks.hierarchy'];
     const ids = policy.data.rules.map(rule => rule.id);
     need(required.every(key => ids.includes(key)) && new Set(ids).size === ids.length, 'POLICY_CONTRACT_INCOMPLETE');
     need(await sees(a.page, 'Roles and permissions') && await until(a.page, ids => {

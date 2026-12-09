@@ -21,6 +21,7 @@ import { messageRoutes } from './routes/messages.ts';
 import { presenceRoutes } from './routes/presence.ts';
 import { callRoutes } from './routes/calls.ts';
 import { meetingRoutes } from './routes/meetings.ts';
+import { taskRoutes } from './routes/tasks.ts';
 import { startCallMaintenance, stopCallMaintenance } from './services/calls.ts';
 import { startCleanup, stopCleanup } from './services/cleanup.ts';
 import { enforceEmployeeAccess } from './services/email-verification.ts';
@@ -108,6 +109,7 @@ export function createApp(): Express {
   api.use(presenceRoutes());
   api.use(callRoutes());
   api.use(meetingRoutes());
+  api.use('/tasks', taskRoutes());
   api.use(channelRoutes());
   api.use(messageRoutes());
   api.use(inboxRoutes());

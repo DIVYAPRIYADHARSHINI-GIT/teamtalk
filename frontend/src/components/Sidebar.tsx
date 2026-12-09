@@ -1,6 +1,6 @@
 // The left pane: the workspace, quick links, channels, direct messages and the signed-in person.
-import { AtSign, BellOff, Bookmark, CalendarClock, Check, ChevronDown, Compass, LogOut, Monitor, Moon, Plus, Search, Settings, ShieldCheck, Sun, X } from 'lucide-react';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { AtSign, BellOff, Bookmark, CalendarClock, Check, ChevronDown, ClipboardList, Compass, Ellipsis, ExternalLink, Files, LogOut, Megaphone, MessageSquareText, Monitor, Moon, Phone, Plus, Search, Settings, ShieldCheck, Sparkles, Star, Sun, Users, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../lib/api.ts';
 import { channelLabel } from '../lib/format.ts';
@@ -10,15 +10,15 @@ import { attempt, hideDm, setModal, setPanel, setPrefs, signOut, useApp, type Pa
 import type { Availability, ChannelDto, MembershipDto, MeResponse } from '../types.ts';
 import { ConversationMark } from './common.tsx';
 import { openMeetings } from './Collaboration.tsx';
-import { Avatar, CountBadge, cx, IconButton, MenuItem, Popover, PresenceDot, useDialogFocus, useMedia } from './ui.tsx';
+import { Avatar, CountBadge, cx, IconButton, MenuItem, Popover, PresenceDot, trapTab, useDialogFocus, useMedia } from './ui.tsx';
 
 const ROW = 'flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm';
 const IDLE = 'text-side-mute hover:bg-side-hover hover:text-side-fg';
 
-function QuickLink({ icon, label, active, count, plainCount, onClick }: { icon: ReactNode; label: string; active: boolean; count?: number; plainCount?: number; onClick: () => void }) {
+function QuickLink({ icon, label, active, count, plainCount, onClick, large = false, hint }: { icon: ReactNode; label: string; active: boolean; count?: number; plainCount?: number; onClick: () => void; large?: boolean; hint?: string }) {
   return (
     <li>
-      <button type="button" aria-pressed={active} onClick={onClick} className={cx(ROW, 'w-full text-left', active ? 'bg-side-hover text-side-fg' : IDLE)}>
+      <button type="button" aria-pressed={active} aria-label={hint ? label : undefined} aria-description={hint} title={hint} onClick={onClick} className={cx(ROW, 'w-full text-left', large && 'min-h-11', active ? 'bg-side-hover text-side-fg' : IDLE)}>
         <span className="shrink-0" aria-hidden="true">
           {icon}
         </span>
@@ -28,6 +28,13 @@ function QuickLink({ icon, label, active, count, plainCount, onClick }: { icon: 
       </button>
     </li>
   );
+}
+
+function SectionLink({ icon, label, to, active, current = active, onNavigate, hint, external = false }: { icon: ReactNode; label: string; to: string; active: boolean; current?: boolean; onNavigate: () => void; hint?: string; external?: boolean }) {
+  return <li><Link to={to} onClick={() => { setPanel(null); onNavigate(); }} aria-current={current ? 'page' : undefined} title={hint} aria-description={hint} className={cx(ROW, 'min-h-11', active ? 'bg-side-hover font-medium text-side-fg' : IDLE)}>
+    <span className="shrink-0" aria-hidden="true">{icon}</span><span className="min-w-0 flex-1 truncate">{label}</span>
+    {external && <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-1 text-xs">External<ExternalLink size={14} /></span>}
+  </Link></li>;
 }
 
 function ConversationRow({ channel, membership, label, active, onNavigate, preview = false }: { channel: ChannelDto; membership: MembershipDto | undefined; label: string; active: boolean; onNavigate: () => void; preview?: boolean }) {
@@ -87,6 +94,7 @@ const THEMES: { id: Theme; label: string; icon: ReactNode }[] = [
 ];
 
 function Content({ onNavigate }: { onNavigate: () => void }) {
+  const desktop = useMedia('(min-width: 768px)');
   const me = useApp((s) => s.me);
   const workspace = useApp((s) => s.workspace);
   const channels = useApp((s) => s.channels);
@@ -98,7 +106,14 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
   const notificationsUnread = useApp((s) => s.notificationsUnread);
   const scheduledPending = useApp((s) => s.scheduledPending);
   const theme = useApp((s) => s.prefs.theme);
-  const onAdmin = useLocation().pathname.startsWith('/admin');
+  const pathname = useLocation().pathname;
+  const onAdmin = pathname.startsWith('/admin');
+  const onTasks = pathname.startsWith('/tasks');
+  const onChats = pathname === '/' || pathname.startsWith('/c/');
+  const browsing = useApp((s) => s.modal?.kind === 'browse');
+  const [moreMenu, setMoreMenu] = useState<HTMLElement | null>(null);
+  const mobileStarred = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (!desktop && moreMenu) mobileStarred.current?.focus(); }, [desktop, moreMenu]);
   const [channelMenu, setChannelMenu] = useState<HTMLElement | null>(null);
   const [userMenu, setUserMenu] = useState<HTMLElement | null>(null);
   const [availabilityBusy, setAvailabilityBusy] = useState(false);
@@ -146,10 +161,12 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
   const preview = active && active.kind === 'channel' && !memberships[active.id] ? active : undefined;
 
   const openPanel = (next: NonNullable<Panel>) => {
-    setPanel(panel?.kind === next.kind ? null : next);
+    const same = panel?.kind === next.kind && (next.kind !== 'search' || (panel?.kind === 'search' && (panel.initialType ?? 'messages') === (next.initialType ?? 'messages')));
+    setPanel(same ? null : next);
     onNavigate();
   };
   const openModal = (modal: Parameters<typeof setModal>[0]) => {
+    setMoreMenu(null);
     setChannelMenu(null);
     setUserMenu(null);
     onNavigate();
@@ -167,12 +184,37 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
       </div>
 
       <div className="scroll min-h-0 flex-1 px-2 pb-3 pt-2">
-        <ul>
-          <QuickLink icon={<Search size={16} />} label="Search" active={panel?.kind === 'search'} onClick={() => openPanel({ kind: 'search' })} />
+        <ul aria-label="Workspace sections">
+          {/* Chats is the conversation group; the actual channel retains the sole current-page link. */}
+          <SectionLink icon={<MessageSquareText size={18} />} label="Chats" to="/" active={onChats && panel === null} current={pathname === '/'} hint="Open your last TeamTalk conversation" onNavigate={onNavigate} />
+          <SectionLink icon={<Megaphone size={18} />} label="Updates" to="/updates" active={pathname === '/updates'} hint="Existing announcement channels, not status posts" onNavigate={onNavigate} />
+          <QuickLink large icon={<Users size={18} />} label="Communities" hint="Browse existing channels" active={browsing} onClick={() => openModal({ kind: 'browse' })} />
+          <SectionLink icon={<Phone size={18} />} label="Calls" to="/calls" active={pathname === '/calls'} hint="Your existing one-to-one call history" onNavigate={onNavigate} />
+          <QuickLink large icon={<Files size={18} />} label="Media" active={panel?.kind === 'search' && panel.initialType === 'files'} onClick={() => openPanel({ kind: 'search', initialType: 'files' })} />
+          <SectionLink external icon={<Sparkles size={18} />} label="Meta AI" to="/meta-ai" active={pathname === '/meta-ai'} hint="External service · read the disclosure before opening" onNavigate={onNavigate} />
+          <li><button type="button" aria-haspopup={desktop ? 'dialog' : undefined} aria-controls={!desktop && moreMenu ? 'mobile-workspace-more' : undefined} aria-expanded={moreMenu !== null} onClick={(event) => { setChannelMenu(null); setUserMenu(null); setMoreMenu(moreMenu ? null : event.currentTarget); }} className={cx(ROW, 'min-h-11 w-full text-left', moreMenu ? 'bg-side-hover text-side-fg' : IDLE)}>
+            <Ellipsis size={18} className="shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1 truncate">More</span><ChevronDown size={14} aria-hidden="true" />
+          </button>
+            {!desktop && moreMenu && <div id="mobile-workspace-more" role="group" aria-label="More workspace sections" className="ml-3 border-l border-white/10 pl-2" onKeyDown={(event) => {
+              if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setMoreMenu(null); moreMenu.focus(); }
+            }}>
+              <button ref={mobileStarred} type="button" onClick={() => { setMoreMenu(null); setPanel({ kind: 'saved' }); onNavigate(); }} className={cx(ROW, 'min-h-11 w-full text-left', IDLE)}><Star size={17} aria-hidden="true" />Starred</button>
+              <p className="px-2 pb-2 text-xs text-side-mute">Starred opens your existing saved messages. The Saved messages shortcut remains available.</p>
+            </div>}
+          </li>
+        </ul>
+        <ul aria-label="Workspace tools" className="mt-2 border-t border-white/10 pt-2">
+          <QuickLink icon={<Search size={16} />} label="Search" active={panel?.kind === 'search' && panel.initialType !== 'files'} onClick={() => openPanel({ kind: 'search' })} />
           <QuickLink icon={<AtSign size={16} />} label="Mentions and replies" active={panel?.kind === 'activity'} count={notificationsUnread} onClick={() => openPanel({ kind: 'activity' })} />
           <QuickLink icon={<Bookmark size={16} />} label="Saved messages" active={panel?.kind === 'saved'} onClick={() => openPanel({ kind: 'saved' })} />
           <QuickLink icon={<CalendarClock size={16} />} label="Scheduled messages" active={panel?.kind === 'scheduled'} plainCount={scheduledPending} onClick={() => openPanel({ kind: 'scheduled' })} />
           <QuickLink icon={<CalendarClock size={16} />} label="Meetings" active={false} onClick={() => { openMeetings(); onNavigate(); }} />
+          <li>
+            <Link to="/tasks" onClick={() => { setPanel(null); onNavigate(); }} aria-current={onTasks ? 'page' : undefined} className={cx(ROW, onTasks ? 'bg-side-active font-medium text-white' : IDLE)}>
+              <ClipboardList size={16} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">Task Management</span>
+            </Link>
+          </li>
           {me?.role === 'admin' && (
             <li>
               <Link to="/admin" onClick={onNavigate} aria-current={onAdmin ? 'page' : undefined} className={cx(ROW, onAdmin ? 'bg-side-active font-medium text-white' : IDLE)}>
@@ -261,6 +303,14 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
         </button>
       </div>
 
+      {moreMenu && desktop && (
+        <Popover anchor={moreMenu} onClose={() => setMoreMenu(null)} label="More workspace sections" align="start" className="w-64 p-1">
+          <button type="button" onClick={() => { setMoreMenu(null); setPanel({ kind: 'saved' }); onNavigate(); }} className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm hover:bg-mute">
+            <Star size={17} aria-hidden="true" className="shrink-0 text-fg-mute" />Starred
+          </button>
+          <p className="px-2.5 pb-2 text-xs text-fg-mute">Starred opens your existing saved messages. The Saved messages shortcut remains available.</p>
+        </Popover>
+      )}
       {channelMenu && (
         <Popover anchor={channelMenu} onClose={() => setChannelMenu(null)} label="Add a channel" align="start" className="w-56 p-1">
           <MenuItem icon={<Plus size={16} />} onClick={() => openModal({ kind: 'createChannel' })}>
@@ -350,7 +400,10 @@ function Drawer() {
         aria-label="List of conversations"
         tabIndex={-1}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setDrawer(false);
+          // Portalled popovers own their own focus/keys; don't pull their Tab back into the drawer.
+          if (event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
+          if (event.key === 'Escape') { event.stopPropagation(); setDrawer(false); }
+          else trapTab(event, ref.current);
         }}
         className="on-side relative flex w-[85%] max-w-xs flex-col bg-side text-side-fg shadow-pop outline-none"
       >

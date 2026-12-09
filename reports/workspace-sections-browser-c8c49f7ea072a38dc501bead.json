@@ -1,0 +1,993 @@
+{
+  "runId": "c8c49f7ea072a38dc501bead",
+  "startedIst": "9 Dec 2026, 10:53:00 IST",
+  "finishedIst": "9 Dec 2026, 10:54:00 IST",
+  "elapsedMs": 60676,
+  "success": false,
+  "passed": 43,
+  "failed": 1,
+  "notRun": 39,
+  "planned": 83,
+  "checks": [
+    {
+      "id": "preflight",
+      "name": "Fixed loopback ports and fresh owner-only retained paths, no target overrides",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 4
+    },
+    {
+      "id": "installed-tools",
+      "name": "Only installed helpers, native binaries and dependencies; no install/reset helpers",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 383
+    },
+    {
+      "id": "production-build",
+      "name": "Actual Vite production build into this run only, with unmodified production CSP",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 701
+    },
+    {
+      "id": "real-stack",
+      "name": "Fresh real PostgreSQL/API/web; disabled mail, seed, purge, previews and all ICE servers",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 948
+    },
+    {
+      "id": "accounts",
+      "name": "Four API-created synthetic accounts, first Admin and three Members, no seed worker",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 58
+    },
+    {
+      "id": "signin",
+      "name": "Four separate incognito contexts, real form sign-ins and authenticated browser WebSockets",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 6624
+    },
+    {
+      "id": "navigation-contract",
+      "name": "Screenshot mappings are internal links/real existing tools; old labels remain",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 8
+    },
+    {
+      "id": "calls-empty",
+      "name": "Call history begins honestly empty for every actor, without media or side effects",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 5909
+    },
+    {
+      "id": "api-setup",
+      "name": "Real API conversations and public/private/archived announcement channels in this database",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1020
+    },
+    {
+      "id": "chats-message",
+      "name": "Chats keeps the last conversation path; genuine composed message persists and reaches peer",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 2147
+    },
+    {
+      "id": "communities-private-boundary",
+      "name": "Communities is real Browse channels; nonmembers and Admin cannot discover private huddle",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 365
+    },
+    {
+      "id": "communities-join",
+      "name": "Outsider browses and joins an allowed public channel using its existing Join control",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 122
+    },
+    {
+      "id": "updates-membership",
+      "name": "Updates lists real public and joined private announcements, not ordinary channels/statuses",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 647
+    },
+    {
+      "id": "updates-archived",
+      "name": "Show archived includes actual archived announcement metadata and restores default filter",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 44
+    },
+    {
+      "id": "updates-links",
+      "name": "Announcement links open the actual public preview/private conversations without auto-joining",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 798
+    },
+    {
+      "id": "upload-public",
+      "name": "Real small synthetic PNG/text uploads attach to a message; stored bytes match inputs",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1954
+    },
+    {
+      "id": "upload-private",
+      "name": "Real small synthetic private PNG attachment is stored only in the restricted conversation",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1911
+    },
+    {
+      "id": "media-empty",
+      "name": "Media opens existing SearchPanel in files mode; blank state sends no file-browse search",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 703
+    },
+    {
+      "id": "media-search",
+      "name": "Keyword file search returns actual permitted uploads and matches server/database metadata",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1020
+    },
+    {
+      "id": "media-filters",
+      "name": "Conversation/person filters work with blank text; clearing filters restores no-browse guidance",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 2934
+    },
+    {
+      "id": "media-picture",
+      "name": "File search opens the actual uploaded picture; authorized bytes and image dimensions match",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1193
+    },
+    {
+      "id": "media-message",
+      "name": "Show file in conversation navigates to the actual attached message, not a placeholder",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 180
+    },
+    {
+      "id": "media-outsiders",
+      "name": "Outsider and nonmember Admin see public uploads only; private search/file reads are masked",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 2476
+    },
+    {
+      "id": "media-revocation",
+      "name": "Real private-channel removal and WS clear open private picture, file results and filter choices",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1311
+    },
+    {
+      "id": "media-readonly",
+      "name": "Real denied file/search reads change no business rows; Admin has no private override",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 658
+    },
+    {
+      "id": "save-message",
+      "name": "Actual message Save for later action creates the signed-in person’s durable saved entry",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 148
+    },
+    {
+      "id": "starred",
+      "name": "More > Starred opens the existing saved-message list and its real entry opens the source",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 846
+    },
+    {
+      "id": "saved-alias",
+      "name": "Original Saved messages shortcut resolves the same entry; other accounts have separate lists",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 3201
+    },
+    {
+      "id": "search-alias",
+      "name": "Original Search remains message-first and finds the actual composed conversation message",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 545
+    },
+    {
+      "id": "legacy-tools",
+      "name": "Meetings stays its existing dialog, Task Management stays /tasks and Admin stays /admin",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1476
+    },
+    {
+      "id": "calls-live-invite-decline",
+      "name": "Real API invite and UI Decline refresh history over WS with no media, acceptance or manual refresh",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 6086
+    },
+    {
+      "id": "terminal-call-fixtures",
+      "name": "31 labelled synthetic terminal metadata rows, including tied timestamps and known durations",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 41
+    },
+    {
+      "id": "history-api-pagination",
+      "name": "Opaque 25-row cursor pages match stored order, DTO allowlist and all metadata exactly",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 97
+    },
+    {
+      "id": "history-browser-pagination",
+      "name": "Calls Refresh and Load earlier use actual 25-row pages; counts/durations equal SQL",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 2635
+    },
+    {
+      "id": "history-peer-view",
+      "name": "Peer sees inverse directions and missed/no-answer labels, with the same stored durations",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1554
+    },
+    {
+      "id": "history-outsiders",
+      "name": "Outsider and Admin see ONLY their own three calls, even with another actor’s cursor",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1533
+    },
+    {
+      "id": "history-readonly",
+      "name": "History browser/API reads and pagination change no business rows, MVCC or call events",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 6109
+    },
+    {
+      "id": "history-hidden-dm",
+      "name": "Closing a DM in the sidebar is not losing membership or eligible history",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 753
+    },
+    {
+      "id": "history-conversation-link",
+      "name": "Read-only history opens the existing DM without starting a call or capturing media",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 53
+    },
+    {
+      "id": "meta-disclosure",
+      "name": "Meta AI is internal disclosure then exact opt-in external link; zero automatic outside traffic",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 821
+    },
+    {
+      "id": "keyboard-desktop",
+      "name": "Real Tab/Enter/Space/Escape navigates sections and More without activating external Meta AI",
+      "pass": false,
+      "status": "failed",
+      "code": "META_DISCLOSURE_OR_EXTERNAL_LINK_POLICY_WRONG",
+      "elapsedMs": 214
+    },
+    {
+      "id": "visual-updates-1440-light",
+      "name": "updates: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-calls-1440-light",
+      "name": "calls: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-communities-1440-light",
+      "name": "communities: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-empty-1440-light",
+      "name": "media-empty: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-results-1440-light",
+      "name": "media-results: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-starred-1440-light",
+      "name": "starred: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-meta-ai-1440-light",
+      "name": "meta-ai: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-more-1440-light",
+      "name": "more: strict axe, layout and privacy-masked screenshot at 1440px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-updates-390-light",
+      "name": "updates: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-calls-390-light",
+      "name": "calls: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-communities-390-light",
+      "name": "communities: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-empty-390-light",
+      "name": "media-empty: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-results-390-light",
+      "name": "media-results: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-starred-390-light",
+      "name": "starred: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-meta-ai-390-light",
+      "name": "meta-ai: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-more-390-light",
+      "name": "more: strict axe, layout and privacy-masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-updates-1440-dark",
+      "name": "updates: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-calls-1440-dark",
+      "name": "calls: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-communities-1440-dark",
+      "name": "communities: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-empty-1440-dark",
+      "name": "media-empty: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-results-1440-dark",
+      "name": "media-results: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-starred-1440-dark",
+      "name": "starred: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-meta-ai-1440-dark",
+      "name": "meta-ai: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-more-1440-dark",
+      "name": "more: strict axe, layout and privacy-masked screenshot at 1440px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-updates-390-dark",
+      "name": "updates: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-calls-390-dark",
+      "name": "calls: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-communities-390-dark",
+      "name": "communities: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-empty-390-dark",
+      "name": "media-empty: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-media-results-390-dark",
+      "name": "media-results: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-starred-390-dark",
+      "name": "starred: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-meta-ai-390-dark",
+      "name": "meta-ai: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-more-390-dark",
+      "name": "more: strict axe, layout and privacy-masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-drawer-390-light",
+      "name": "Mobile drawer: strict axe/layout and masked screenshot at 390px light",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "visual-drawer-390-dark",
+      "name": "Mobile drawer: strict axe/layout and masked screenshot at 390px dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "keyboard-mobile",
+      "name": "Mobile drawer keyboard focus containment, Escape return and internal section navigation",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "eligible-counterpart-revocation",
+      "name": "Real account eligibility change removes old calls; terminal metadata itself remains intact",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "history-revoked-readonly",
+      "name": "Filtered-out history and other actors’ reads remain read-only after actual eligibility revocation",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "final-integrity",
+      "name": "Only declared synthetic fixtures/actions exist; no mail, task grants, live calls or data deletion",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "runtime-policy",
+      "name": "All planned visual cases and runtime/network/media/privacy counters pass with no waivers",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "ordered-teardown",
+      "name": "Browser -> API -> physical pool drain -> web -> PG; owned ports released",
+      "pass": true,
+      "status": "passed"
+    },
+    {
+      "id": "runtime-through-teardown",
+      "name": "Strict runtime/privacy counters remain clean through teardown",
+      "pass": true,
+      "status": "passed"
+    },
+    {
+      "id": "report-privacy",
+      "name": "Report contains no credentials, identities, raw diagnostics, requests or frames",
+      "pass": true,
+      "status": "passed"
+    }
+  ],
+  "realEmailsSent": 0,
+  "execution": {
+    "frontendMode": "production",
+    "frontendBuild": "passed",
+    "backendMode": "test",
+    "api": "http://127.0.0.1:4322",
+    "web": "http://127.0.0.1:5322",
+    "pgPort": 54352,
+    "limitsMs": {
+      "step": 120000,
+      "journey": 600000,
+      "browserTeardown": 40000,
+      "apiTeardown": 25000,
+      "poolDrain": 8000,
+      "webTeardown": 5000,
+      "pgTeardown": 20000,
+      "portVerification": 9000
+    },
+    "targetOverridesAccepted": false
+  },
+  "fixtureProvenance": {
+    "freshRetainedDatabaseOnly": true,
+    "sharedDatabaseResetOrReuse": false,
+    "syntheticAccountsPlanned": 4,
+    "isolatedIncognitoContextsPlanned": 4,
+    "setup": "Real signup/channel/DM/message APIs; uploads and sign-ins use real forms; one API call invite and UI decline.",
+    "callMetadata": "31 synthetic terminal metadata fixtures, NOT native-media evidence; 28 primary-pair and 3 unrelated-pair rows.",
+    "actualTerminalFixtureRows": 31,
+    "actualInviteDeclineCompleted": true,
+    "collaborationJourneyRerun": false,
+    "metadataOnlyDoesNotProveMedia": true,
+    "passwordsAndBearerTokensMemoryOnly": true,
+    "initdbPasswordViaStdin": true,
+    "historySnapshotsExcludeOnlyAuthenticationBookkeepingAndPresenceTimestamp": true
+  },
+  "safety": {
+    "emailProvider": "disabled",
+    "realEmailsSent": 0,
+    "demoMode": false,
+    "seedDemo": false,
+    "purgeUnusedUploads": false,
+    "linkPreviews": false,
+    "callsEnabledForExplicitInviteDeclineOnly": true,
+    "callAccepts": 0,
+    "stunTurnConfigured": false,
+    "nativeMediaProhibited": true,
+    "mediaAttempts": 0,
+    "rtcAttempts": 0,
+    "externalRequests": 0,
+    "metaRequests": 0,
+    "externalLinkActivated": false,
+    "guardBlocks": 0,
+    "historyWriteAttempts": 0,
+    "traceOrHarRecorded": false,
+    "rawDiagnosticsOrHeadersRecorded": false,
+    "automaticFailureScreenshot": false,
+    "axeRulesDisabled": 0,
+    "violationsWaived": 0,
+    "unresolvedWaived": 0
+  },
+  "warningDisclosure": {
+    "build": {
+      "stdoutChunks": 8,
+      "stderrChunks": 3,
+      "warningLines": 3,
+      "rawTextRetained": false
+    },
+    "root": 0,
+    "node": 0,
+    "postgres": 0,
+    "browser": 0,
+    "runtimeWarningsFail": true,
+    "note": "Raw diagnostics are drained, never saved. Vite may warn that the new private outDir is outside its project; build warning counts are disclosed, not hidden as browser runtime exceptions. No runtime/a11y waivers."
+  },
+  "counters": {
+    "rootErrors": 0,
+    "rootWarnings": 0,
+    "nodeWarnings": 0,
+    "asyncErrors": 0,
+    "guardBlocked": 0,
+    "childGuardBlocked": 0,
+    "postgresErrors": 0,
+    "postgresWarnings": 0,
+    "webErrors": 0,
+    "captureErrors": 0,
+    "unexpectedBrowserExit": 0,
+    "prohibitedHarnessWrites": 0
+  },
+  "httpStatuses": {
+    "200": 42,
+    "201": 13,
+    "204": 1,
+    "400": 2,
+    "401": 1,
+    "404": 18
+  },
+  "actors": [
+    {
+      "key": "admin",
+      "ready": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "payloadErrors": 0,
+      "socketErrors": 0,
+      "externalRequests": 0,
+      "externalSockets": 0,
+      "externalWindows": 0,
+      "metaRequests": 0,
+      "mediaAttempts": 0,
+      "rtcAttempts": 0,
+      "forbiddenCallWrites": 0,
+      "callSignals": 0,
+      "callUpdated": 0,
+      "callTerminal": 0,
+      "userUpdated": 0,
+      "channelLeft": 0,
+      "historyRequests": 13,
+      "historyResponses": 13,
+      "historyCursors": 0,
+      "searchRequests": 1,
+      "fileResponses": 1,
+      "savedResponses": 1,
+      "mutations": 1,
+      "cancelledReads": 0,
+      "cancelledPreflights": 12,
+      "navigations": 12,
+      "declineRequests": 0
+    },
+    {
+      "key": "member",
+      "ready": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "payloadErrors": 0,
+      "socketErrors": 0,
+      "externalRequests": 0,
+      "externalSockets": 0,
+      "externalWindows": 0,
+      "metaRequests": 0,
+      "mediaAttempts": 0,
+      "rtcAttempts": 0,
+      "forbiddenCallWrites": 0,
+      "callSignals": 0,
+      "callUpdated": 2,
+      "callTerminal": 1,
+      "userUpdated": 0,
+      "channelLeft": 0,
+      "historyRequests": 20,
+      "historyResponses": 19,
+      "historyCursors": 2,
+      "searchRequests": 7,
+      "fileResponses": 3,
+      "savedResponses": 2,
+      "mutations": 10,
+      "cancelledReads": 0,
+      "cancelledPreflights": 10,
+      "navigations": 36,
+      "declineRequests": 0
+    },
+    {
+      "key": "peer",
+      "ready": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "payloadErrors": 0,
+      "socketErrors": 0,
+      "externalRequests": 0,
+      "externalSockets": 0,
+      "externalWindows": 0,
+      "metaRequests": 0,
+      "mediaAttempts": 0,
+      "rtcAttempts": 0,
+      "forbiddenCallWrites": 0,
+      "callSignals": 0,
+      "callUpdated": 2,
+      "callTerminal": 1,
+      "userUpdated": 0,
+      "channelLeft": 1,
+      "historyRequests": 17,
+      "historyResponses": 17,
+      "historyCursors": 2,
+      "searchRequests": 2,
+      "fileResponses": 3,
+      "savedResponses": 1,
+      "mutations": 3,
+      "cancelledReads": 0,
+      "cancelledPreflights": 6,
+      "navigations": 11,
+      "declineRequests": 1
+    },
+    {
+      "key": "outsider",
+      "ready": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "payloadErrors": 0,
+      "socketErrors": 0,
+      "externalRequests": 0,
+      "externalSockets": 0,
+      "externalWindows": 0,
+      "metaRequests": 0,
+      "mediaAttempts": 0,
+      "rtcAttempts": 0,
+      "forbiddenCallWrites": 0,
+      "callSignals": 0,
+      "callUpdated": 0,
+      "callTerminal": 0,
+      "userUpdated": 0,
+      "channelLeft": 0,
+      "historyRequests": 11,
+      "historyResponses": 11,
+      "historyCursors": 0,
+      "searchRequests": 1,
+      "fileResponses": 1,
+      "savedResponses": 1,
+      "mutations": 2,
+      "cancelledReads": 0,
+      "cancelledPreflights": 4,
+      "navigations": 12,
+      "declineRequests": 0
+    }
+  ],
+  "accessibility": [],
+  "captures": [],
+  "readOnlyEvidence": [
+    {
+      "label": "empty-call-history",
+      "tables": [
+        "users",
+        "channels",
+        "channel_members",
+        "messages",
+        "files",
+        "reactions",
+        "saved_messages",
+        "message_acks",
+        "polls",
+        "poll_options",
+        "poll_votes",
+        "notifications",
+        "scheduled_messages",
+        "link_previews",
+        "calls",
+        "meetings",
+        "admin_account_audit",
+        "task_hierarchy",
+        "work_tasks",
+        "task_evaluations",
+        "task_access_history"
+      ],
+      "before": "84cbfd5d5dc494bdd0eb28d16d7c3faf50020261e544b74197368eb52de67afa",
+      "after": "84cbfd5d5dc494bdd0eb28d16d7c3faf50020261e544b74197368eb52de67afa",
+      "unchanged": true,
+      "callMvccUnchanged": true,
+      "browserWrites": 0,
+      "callEvents": 0
+    },
+    {
+      "label": "file-acl-negative-reads",
+      "tables": [
+        "users",
+        "channels",
+        "channel_members",
+        "messages",
+        "files",
+        "reactions",
+        "saved_messages",
+        "message_acks",
+        "polls",
+        "poll_options",
+        "poll_votes",
+        "notifications",
+        "scheduled_messages",
+        "link_previews",
+        "calls",
+        "meetings",
+        "admin_account_audit",
+        "task_hierarchy",
+        "work_tasks",
+        "task_evaluations",
+        "task_access_history"
+      ],
+      "before": "696bc6473d3caa7f52f69d98e1c0a0c2a88347001735703796fa294cd40526b1",
+      "after": "696bc6473d3caa7f52f69d98e1c0a0c2a88347001735703796fa294cd40526b1",
+      "unchanged": true,
+      "callMvccUnchanged": true,
+      "browserWrites": 0,
+      "callEvents": 0
+    },
+    {
+      "label": "populated-call-history-and-pagination",
+      "tables": [
+        "users",
+        "channels",
+        "channel_members",
+        "messages",
+        "files",
+        "reactions",
+        "saved_messages",
+        "message_acks",
+        "polls",
+        "poll_options",
+        "poll_votes",
+        "notifications",
+        "scheduled_messages",
+        "link_previews",
+        "calls",
+        "meetings",
+        "admin_account_audit",
+        "task_hierarchy",
+        "work_tasks",
+        "task_evaluations",
+        "task_access_history"
+      ],
+      "before": "9bf47593f96989da995811d1025866250eb7ae9f2e4c4d5b1a38cadf2fca4fa0",
+      "after": "9bf47593f96989da995811d1025866250eb7ae9f2e4c4d5b1a38cadf2fca4fa0",
+      "unchanged": true,
+      "callMvccUnchanged": true,
+      "browserWrites": 0,
+      "callEvents": 0
+    }
+  ],
+  "evidence": {
+    "originalSearch": {
+      "exactApiMessageAndBody": true,
+      "exactHeadlineRendered": true,
+      "openedOriginalMessageById": true
+    },
+    "realLifecycle": {
+      "source": "REAL_API_INVITE_AND_UI_DECLINE",
+      "callsCreated": 1,
+      "accepted": 0,
+      "connected": 0,
+      "recordedDuration": "Not recorded",
+      "browserWsRefreshesAtLeast": 2,
+      "manualHistoryRefreshes": 0,
+      "nativeMediaProof": false
+    },
+    "metadataFixtures": {
+      "source": "SYNTHETIC_TERMINAL_METADATA_FIXTURES_NOT_NATIVE_MEDIA",
+      "rows": 31,
+      "primaryPair": 28,
+      "unrelatedPair": 3,
+      "tiedMicrosecondCreationTimes": true,
+      "knownDurationsSeconds": [
+        0,
+        67,
+        3665
+      ],
+      "unconnectedDurations": "Not recorded",
+      "liveRowsInserted": 0,
+      "sessionIdsInserted": 0
+    },
+    "historyPagination": {
+      "pageSizes": [
+        25,
+        4
+      ],
+      "unique": 29,
+      "allNamedDisplayFieldsCompared": true,
+      "opaqueCursorPassedUnchanged": true,
+      "cursorDecodedByHarness": false
+    },
+    "metaAi": {
+      "exactHref": "https://www.meta.ai/",
+      "target": "_blank",
+      "rel": [
+        "noopener",
+        "noreferrer"
+      ],
+      "referrerPolicy": "no-referrer",
+      "disclosureVerified": true,
+      "externalLinkActivated": false,
+      "automaticExternalRequests": 0
+    }
+  },
+  "cleanup": {
+    "browsers": {
+      "pass": true
+    },
+    "api": {
+      "pass": true
+    },
+    "poolDrain": {
+      "initial": 0,
+      "final": 0,
+      "checks": 1
+    },
+    "poolConnections": {
+      "pass": true
+    },
+    "web": {
+      "pass": true
+    },
+    "postgres": {
+      "pass": true
+    },
+    "portChecks": {
+      "preflightPassed": true,
+      "owned": [
+        4322,
+        5322,
+        54352
+      ],
+      "free": [
+        true,
+        true,
+        true
+      ],
+      "noSharedServiceTouched": true
+    },
+    "ports": {
+      "pass": true
+    }
+  },
+  "screenshots": "reports/screenshots/workspace-sections/c8c49f7ea072a38dc501bead/",
+  "retainedPrivateRun": ".tmp/workspace-sections-c8c49f7ea072a38dc501bead/",
+  "limitations": [
+    "Local synthetic fixtures only; no live targets, mail, provider, seed worker, purge, installs or shared database reset.",
+    "Production frontend against backend test mode (fast fixture password hashes and disabled rate limits), not a deployment approval or task-policy grant.",
+    "One real unaccepted invite/decline proves metadata/WS lifecycle only. The 31 labelled SQL call fixtures are not real-media proof; use the existing collaboration journey for that separate evidence.",
+    "No microphone/camera/display/device enumeration or native RTC is allowed. Safety refusal probes are not successful-media mocks.",
+    "Only the exact external-link DOM contract is checked. Meta AI is never opened or requested; external account, regional availability and provider behavior are intentionally untested.",
+    "History no-write fingerprints cover real declined and synthetic terminal rows, not an artificial expired live call. Authentication bookkeeping/presence timestamps are excluded; call MVCC is included.",
+    "Four accounts, small synthetic files and bounded 25-row pagination; not load testing, TLS/NAT/TURN validation, security certification or cross-browser/physical-device testing.",
+    "34 strict default-axe/layout cases use 1440/390 Chrome viewports in both themes. Raw unresolved axe results fail; no automatic settling/exclusion or severity waiver.",
+    "Report output is attempted in finally even on setup/build/check/watchdog failure. An unwritable output filesystem or external SIGKILL cannot be recovered by JavaScript."
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "mode": "after",
+  "startedIst": "08 Dec 2026, 13:43:18 IST",
+  "finishedIst": "08 Dec 2026, 13:43:43 IST",
+  "success": true,
+  "checks": [
+    {
+      "name": "OTP remains off and normal demo/password access remains",
+      "pass": true
+    },
+    {
+      "name": "Existing demo accounts can be used without creating users",
+      "pass": true
+    },
+    {
+      "name": "Every pre-release account retains its identity, role and active flags",
+      "pass": true
+    },
+    {
+      "name": "Message, attached-file and original-byte counts did not decrease",
+      "pass": true
+    },
+    {
+      "name": "admin: normal password sign-in form loads",
+      "pass": true
+    },
+    {
+      "name": "admin: existing account signs in",
+      "pass": true
+    },
+    {
+      "name": "admin: authenticated WebSocket is ready",
+      "pass": true
+    },
+    {
+      "name": "member: normal password sign-in form loads",
+      "pass": true
+    },
+    {
+      "name": "member: existing account signs in",
+      "pass": true
+    },
+    {
+      "name": "member: authenticated WebSocket is ready",
+      "pass": true
+    },
+    {
+      "name": "Existing message history still loads for Member",
+      "pass": true
+    },
+    {
+      "name": "Member UI does not expose Admin tools",
+      "pass": true
+    },
+    {
+      "name": "Live permissions API retains exactly Admin and Member",
+      "pass": true
+    },
+    {
+      "name": "Permissions view renders all live policy rules",
+      "pass": true
+    },
+    {
+      "name": "Audit API reads the new stored-history table",
+      "pass": true
+    },
+    {
+      "name": "Audit view renders returned events or the honest empty state",
+      "pass": true
+    },
+    {
+      "name": "Audit history offers no event edit or delete control",
+      "pass": true
+    },
+    {
+      "name": "Unreadable private channel summaries expose only approved management fields",
+      "pass": true
+    },
+    {
+      "name": "No non-read-only application operation was attempted",
+      "pass": true
+    },
+    {
+      "name": "No media capture was requested",
+      "pass": true
+    },
+    {
+      "name": "Both browsers have no runtime, console or third-party errors",
+      "pass": true
+    }
+  ],
+  "effects": {
+    "ownLogins": 3,
+    "ownLogouts": 3,
+    "suppressedReadMarkers": 1,
+    "otherBlockedWrites": 0
+  },
+  "limits": [
+    "No account/role/status/content change, QA record, reset, upload or call is permitted by this probe.",
+    "Own login/logout sessions and ordinary online/last-seen metadata are disclosed exceptions.",
+    "Automatic unread updates are intercepted; read receipts are not tested.",
+    "Only normal authorized Admin/Member views are checked; no live negative security probe or write test.",
+    "Aggregate counts/fingerprints do not replace a full backup or byte-level production audit."
+  ],
+  "counts": {
+    "users": 9,
+    "active": 9,
+    "messages": 196,
+    "files": 7,
+    "fileBytes": 93916,
+    "channels": 8
+  },
+  "permissionRuleCount": 15,
+  "privateScreenshots": [
+    ".tmp/access-live-20261208-134318-75bfa237/permissions-live-main.png",
+    ".tmp/access-live-20261208-134318-75bfa237/audit-live-main.png"
+  ],
+  "auditRowsReturned": 0,
+  "restrictedChannelRows": 0,
+  "restrictedProjectionObserved": false,
+  "browser": [
+    {
+      "label": "admin",
+      "ready": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "external": 0
+    },
+    {
+      "label": "member",
+      "ready": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "external": 0
+    }
+  ],
+  "untestedLive": [
+    "Role/status/password/account writes and their new audit entries",
+    "Message/file writes, concurrency/rollback and negative security cases",
+    "Actual call connection, TURN, microphone/camera"
+  ],
+  "cleanup": {
+    "browsers": 2,
+    "ownSessionsRevoked": true,
+    "failures": []
+  },
+  "passed": 21,
+  "total": 21
+}

@@ -6,7 +6,7 @@ import { me, requireAuth } from '../auth/middleware.ts';
 import { hub } from '../context.ts';
 import { db } from '../db.ts';
 import { h, paramId, parse, zId, zLine } from '../http.ts';
-import { requireMember, requireRead } from '../services/access.ts';
+import { lockChannel, requireMember, requireRead, withContentActor } from '../services/access.ts';
 import { addMembers, createChannel, hideDm, joinChannel, leaveChannel, openDm, removeMember, setArchived, updateChannel } from '../services/channels.ts';
 import { channelDtoById, membershipDto, membershipDtos, unreadNotifications } from '../services/dto.ts';
 import { CHANNEL_NAME_RE, normaliseChannelName } from '../services/text.ts';
@@ -27,6 +27,18 @@ const createSchema = z.object({
 const updateSchema = z.object({ name: zChannelName.optional(), description: zLine('Description', 0, 250).optional(), topic: zLine('Topic', 0, 120).optional() });
 const peopleSchema = z.object({ userIds: z.array(zId).min(1, 'Choose at least one person').max(50, 'Add at most 50 people at once') });
 const notifySchema = z.object({ notify: z.enum(['default', 'all', 'mentions', 'muted'], { error: 'Unknown notification setting' }) });
+
+/** Post-commit only: other tabs follow along, but delivery failure cannot undo a saved change. */
+function announceMembership(userId: number, state: ReadResponse, readIds: number[] = []): void {
+  try {
+    const h = hub();
+    h.sendToUser(userId, { t: 'membership.updated', membership: state.membership, notificationsUnread: state.notificationsUnread });
+    if (readIds.length) h.sendToUser(userId, { t: 'notifications.read', ids: readIds, notificationsUnread: state.notificationsUnread });
+  } catch {
+    // Fixed warning: delivery errors may contain private payloads or connection details.
+    console.warn('[membership] Change committed; live update unavailable.');
+  }
+}
 
 export function channelRoutes(): Router {
   const r = Router();
@@ -155,19 +167,22 @@ export function channelRoutes(): Router {
       const user = me(req);
       const id = paramId(req, 'id');
       const input = parse(z.object({ lastReadId: zId.optional() }), req.body ?? {});
-      await requireMember(db, id, user);
-      const newest = await db.one<{ id: number | null }>('select max(id) as id from messages where channel_id = $1 and thread_root_id is null', [id]);
-      const upTo = Math.min(input.lastReadId ?? Number.MAX_SAFE_INTEGER, newest?.id ?? 0);
-      await db.query('update channel_members set last_read_id = greatest(last_read_id, $3) where channel_id = $1 and user_id = $2', [id, user.id, upTo]);
-      const read = await db.many<{ id: number }>(
-        `update notifications set read_at = now()
-          where user_id = $1 and channel_id = $2 and read_at is null and thread_root_id is null and message_id <= $3 returning id`,
-        [user.id, id, upTo],
-      );
-      const body: ReadResponse = { membership: await membershipDto(db, user.id, id), notificationsUnread: await unreadNotifications(db, user.id) };
-      // The person's other tabs and devices follow along.
-      hub().sendToUser(user.id, { t: 'membership.updated', membership: body.membership, notificationsUnread: body.notificationsUnread });
-      if (read.length) hub().sendToUser(user.id, { t: 'notifications.read', ids: read.map((n) => n.id), notificationsUnread: body.notificationsUnread });
+      const { body, readIds } = await withContentActor(user, async (t, actor) => {
+        // Match ACL writers: actor -> channel lock -> fresh membership, held through DTO reads.
+        await lockChannel(t, id);
+        await requireMember(t, id, actor);
+        const newest = await t.one<{ id: number | null }>('select max(id) as id from messages where channel_id = $1 and thread_root_id is null', [id]);
+        const upTo = Math.min(input.lastReadId ?? Number.MAX_SAFE_INTEGER, newest?.id ?? 0);
+        await t.query('update channel_members set last_read_id = greatest(last_read_id, $3) where channel_id = $1 and user_id = $2', [id, actor.id, upTo]);
+        const read = await t.many<{ id: number }>(
+          `update notifications set read_at = now()
+            where user_id = $1 and channel_id = $2 and read_at is null and thread_root_id is null and message_id <= $3 returning id`,
+          [actor.id, id, upTo],
+        );
+        const body: ReadResponse = { membership: await membershipDto(t, actor.id, id), notificationsUnread: await unreadNotifications(t, actor.id) };
+        return { body, readIds: read.map((n) => n.id) };
+      });
+      announceMembership(user.id, body, readIds);
       res.json(body);
     }),
   );
@@ -179,10 +194,13 @@ export function channelRoutes(): Router {
       const user = me(req);
       const id = paramId(req, 'id');
       const input = parse(z.object({ messageId: zId }), req.body);
-      await requireMember(db, id, user);
-      await db.query('update channel_members set last_read_id = least(last_read_id, $3) where channel_id = $1 and user_id = $2', [id, user.id, input.messageId - 1]);
-      const body: ReadResponse = { membership: await membershipDto(db, user.id, id), notificationsUnread: await unreadNotifications(db, user.id) };
-      hub().sendToUser(user.id, { t: 'membership.updated', membership: body.membership, notificationsUnread: body.notificationsUnread });
+      const body: ReadResponse = await withContentActor(user, async (t, actor) => {
+        await lockChannel(t, id);
+        await requireMember(t, id, actor);
+        await t.query('update channel_members set last_read_id = least(last_read_id, $3) where channel_id = $1 and user_id = $2', [id, actor.id, input.messageId - 1]);
+        return { membership: await membershipDto(t, actor.id, id), notificationsUnread: await unreadNotifications(t, actor.id) };
+      });
+      announceMembership(user.id, body);
       res.json(body);
     }),
   );
@@ -194,10 +212,14 @@ export function channelRoutes(): Router {
       const user = me(req);
       const id = paramId(req, 'id');
       const input = parse(notifySchema, req.body);
-      await requireMember(db, id, user);
-      await db.query('update channel_members set notify = $3 where channel_id = $1 and user_id = $2', [id, user.id, input.notify]);
-      const body: MembershipResponse = { membership: await membershipDto(db, user.id, id) };
-      hub().sendToUser(user.id, { t: 'membership.updated', membership: body.membership, notificationsUnread: await unreadNotifications(db, user.id) });
+      const state = await withContentActor(user, async (t, actor) => {
+        await lockChannel(t, id);
+        await requireMember(t, id, actor);
+        await t.query('update channel_members set notify = $3 where channel_id = $1 and user_id = $2', [id, actor.id, input.notify]);
+        return { membership: await membershipDto(t, actor.id, id), notificationsUnread: await unreadNotifications(t, actor.id) };
+      });
+      const body: MembershipResponse = { membership: state.membership };
+      announceMembership(user.id, state);
       res.json(body);
     }),
   );

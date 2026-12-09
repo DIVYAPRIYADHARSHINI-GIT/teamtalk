@@ -403,6 +403,7 @@ export function applyEvent(state: Live, event: ServerEvent, now: number): Partia
     case 'call.updated':
     case 'call.signal':
     case 'meeting.updated':
+    case 'tasks.changed':
     case 'pong':
     case 'error':
       return null;

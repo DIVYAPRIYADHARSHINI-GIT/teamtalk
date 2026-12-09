@@ -6,6 +6,8 @@ import { channelTitle, isDndActive, messageSummary, newClientId, shouldAlert, ty
 import { playPing, showDesktopNotification } from '../lib/notify.ts';
 import { LiveSocket, type ConnState } from '../lib/socket.ts';
 import { emitCollaborationEvent } from '../lib/collaboration-events.ts';
+import { emitTaskEvent } from '../lib/task-events.ts';
+import { emitWorkspaceAccessEvent } from '../lib/workspace-events.ts';
 import type {
   AckResponse,
   AuthResponse,
@@ -53,7 +55,7 @@ export type SettingsTab = 'profile' | 'notifications' | 'appearance' | 'password
 export type Panel =
   | { kind: 'thread'; rootId: number }
   | { kind: 'details'; tab: DetailsTab }
-  | { kind: 'search'; channelId?: number }
+  | { kind: 'search'; channelId?: number; initialType?: 'messages' | 'files' }
   | { kind: 'activity' }
   | { kind: 'saved' }
   | { kind: 'scheduled' }
@@ -370,8 +372,6 @@ export const completeEmailVerification = (token: string, password: string): Prom
 function clearSession(notice: string | null): void {
   socket.stop();
   store(TOKEN_KEY, null);
-  for (const timer of readTimers.values()) clearTimeout(timer);
-  readTimers.clear();
   alerted.clear();
   deletedIds.clear();
   set({ ...emptyLive(), ...freshUi(), phase: 'signedOut', token: null, fileToken: null, toasts: [], notice });
@@ -447,11 +447,10 @@ export function sendTyping(channelId: number, threadRootId: number | null): void
 const alerted = new Set<number>();
 /** Delete events already applied. This person's own delete arrives twice: as the API answer and as a live event. */
 const deletedIds = new Set<string>();
-/** Channels this person is leaving right now, so that their own leaving is not announced to them as news. */
-const leaving = new Set<number>();
 
 function handleEvent(event: ServerEvent): void {
   emitCollaborationEvent(event);
+  emitTaskEvent(event);
   if (event.t === 'demo.reset') {
     forceSignOut('The demo workspace was just reset to its starting state. Please sign in again.');
     return;
@@ -465,6 +464,7 @@ function handleEvent(event: ServerEvent): void {
   const before = get();
   const patch = applyEvent(before, event, Date.now());
   if (patch) set(patch);
+  emitWorkspaceAccessEvent(event);
   afterEvent(event, before);
 }
 
@@ -508,7 +508,7 @@ function afterEvent(event: ServerEvent, before: AppState): void {
       const channel = before.channels[event.channelId];
       if (channel && !s.channels[event.channelId] && before.activeChannelId === event.channelId) {
         // Someone else took this person out. When they leave by themselves, they already know.
-        if (!leaving.has(event.channelId)) toast('info', `You are no longer a member of ${channelTitle(channel, s.users, me.id)}.`);
+        if (!isLeavingChannel(event.channelId)) toast('info', `You are no longer a member of ${channelTitle(channel, s.users, me.id)}.`);
         set({ panel: null });
         go('/', { replace: true });
       }
@@ -561,29 +561,91 @@ function alertFor(kind: AlertKind, messageId: number, channelId: number, threadR
 
 // ---- which conversation is on screen, and marking it as read -------------------------------------------
 
-const readTimers = new Map<number, ReturnType<typeof setTimeout>>();
+type ChannelReadState = {
+  generation: number;
+  timer?: ReturnType<typeof setTimeout>;
+  flight?: Promise<void>;
+  followUp: boolean;
+  leave?: Promise<void>;
+};
+type ChannelReadSession = { token: string; userId: number; channels: Map<number, ChannelReadState> };
+let readSession: ChannelReadSession | null = null;
 
-function scheduleMarkRead(channelId: number): void {
-  if (readTimers.has(channelId)) return;
-  readTimers.set(
-    channelId,
-    setTimeout(() => {
-      readTimers.delete(channelId);
-      void markRead(channelId);
-    }, 350),
-  );
+function cancelQueuedRead(read: ChannelReadState): void {
+  clearTimeout(read.timer);
+  read.timer = undefined;
+  read.followUp = false;
+  // Never abort a dispatched write: cancellation does not imply server rollback.
 }
 
-async function markRead(channelId: number): Promise<void> {
+// Observe all identity/membership replacements (bootstrap, live events and join responses alike).
+// A fresh owner also distinguishes signing away and back in with the same token. A generation
+// distinguishes removal/rejoin even if joinedAt is reused; counter/notify updates are not rejoins.
+useApp.subscribe((s, before) => {
+  if (s.token !== before.token || s.me?.id !== before.me?.id) {
+    for (const read of readSession?.channels.values() ?? []) cancelQueuedRead(read);
+    readSession = s.token && s.me ? { token: s.token, userId: s.me.id, channels: new Map() } : null;
+  } else if (s.memberships !== before.memberships) {
+    for (const [id, read] of readSession?.channels ?? []) {
+      if (s.memberships[id]?.joinedAt !== before.memberships[id]?.joinedAt) {
+        read.generation += 1;
+        cancelQueuedRead(read);
+      }
+    }
+  }
+});
+
+function currentReadSession(session: ChannelReadSession): boolean {
+  return readSession === session && get().token === session.token && get().me?.id === session.userId;
+}
+function channelReadState(session: ChannelReadSession, channelId: number): ChannelReadState {
+  let read = session.channels.get(channelId);
+  if (!read) {
+    read = { generation: 0, followUp: false };
+    session.channels.set(channelId, read);
+  }
+  return read;
+}
+function isLeavingChannel(channelId: number): boolean {
+  return readSession?.channels.get(channelId)?.leave !== undefined;
+}
+function channelReadCancelled(): DOMException {
+  return new DOMException('The action was cancelled because the session or channel membership changed.', 'AbortError');
+}
+
+function scheduleMarkRead(channelId: number): void {
+  const session = readSession;
+  if (!session || get().phase !== 'ready' || !get().memberships[channelId]) return;
+  const read = channelReadState(session, channelId);
+  if (read.leave || read.timer !== undefined) return;
+  if (read.flight) {
+    read.followUp = true; // Coalesce messages/focus during this flight; recheck eligibility afterwards.
+    return;
+  }
+  const generation = read.generation;
+  read.timer = setTimeout(() => {
+    read.timer = undefined;
+    read.flight = markRead(channelId, session, read, generation).finally(() => {
+      read.flight = undefined;
+      const followUp = read.followUp;
+      read.followUp = false;
+      if (followUp && currentReadSession(session)) scheduleMarkRead(channelId);
+    });
+  }, 350);
+}
+
+async function markRead(channelId: number, session: ChannelReadSession, read: ChannelReadState, generation: number): Promise<void> {
   const s = get();
   const membership = s.memberships[channelId];
-  if (!membership || s.reading !== channelId) return;
+  const current = () => currentReadSession(session) && read.generation === generation && !read.leave;
+  if (!current() || !membership || s.phase !== 'ready' || s.reading !== channelId) return;
   const ids = s.views[channelId]?.ids ?? [];
   const newest = ids[ids.length - 1] ?? 0;
   if (membership.unread === 0 && membership.mentions === 0 && membership.lastReadId >= newest) return;
   try {
     const res = await api.post<ReadResponse>(`/api/channels/${channelId}/read`, {}, { idempotent: true, patienceMs: 20_000 });
-    set((st) => ({ memberships: st.memberships[channelId] ? { ...st.memberships, [channelId]: res.membership } : st.memberships, notificationsUnread: res.notificationsUnread }));
+    if (!current() || !get().memberships[channelId]) return;
+    set((st) => ({ memberships: { ...st.memberships, [channelId]: res.membership }, notificationsUnread: res.notificationsUnread }));
   } catch {
     // it is tried again when the next message arrives or the window gets focus
   }
@@ -595,7 +657,7 @@ export function syncReading(): void {
   const id = s.activeChannelId;
   const view = id !== null ? s.views[id] : undefined;
   const visible = isLooking() && !s.scrolledUp && view?.loaded === true && !view.hasMoreAfter;
-  const reading = id !== null && s.phase === 'ready' && visible && s.memberships[id] !== undefined && s.readHold !== id ? id : null;
+  const reading = id !== null && s.phase === 'ready' && visible && s.memberships[id] !== undefined && s.readHold !== id && !isLeavingChannel(id) ? id : null;
   if (reading !== s.reading) set({ reading });
   if (reading !== null) scheduleMarkRead(reading);
 }
@@ -1047,17 +1109,36 @@ export async function joinChannel(channelId: number): Promise<void> {
   acceptOpened(await api.post<ChannelOpenedResponse>(`/api/channels/${channelId}/join`, undefined, { idempotent: true }));
   syncReading();
 }
-export async function leaveChannel(channelId: number): Promise<void> {
-  leaving.add(channelId);
-  try {
-    await api.post(`/api/channels/${channelId}/leave`);
-    // A channel that was just left is not the place to return to: "home" is #general again.
-    if (lastChannelId() === channelId) store(LAST_KEY, null);
-    handleEvent({ t: 'channel.left', channelId });
-  } finally {
-    leaving.delete(channelId);
-  }
-  if (get().activeChannelId === channelId || get().activeChannelId === null) go('/', { replace: true });
+export function leaveChannel(channelId: number): Promise<void> {
+  const session = readSession;
+  if (!session) return Promise.reject(channelReadCancelled());
+  const read = channelReadState(session, channelId);
+  // Duplicates share the same outcome, including failure/cancellation, never a retargeted leave.
+  if (read.leave) return read.leave;
+  const generation = read.generation;
+  cancelQueuedRead(read);
+  read.leave = (async () => {
+    try {
+      // Includes the complete body/retries and failed reads. The API already bounds each attempt.
+      // Await even when absent so the leaving guard is installed before any request can start.
+      await read.flight;
+      if (!currentReadSession(session) || read.generation !== generation) throw channelReadCancelled();
+      // No yield between the identity check and dispatch: api.post pins this same token for retries.
+      await api.post(`/api/channels/${channelId}/leave`);
+      // Our own channel.left may arrive first. Absence is safe; a new membership is not ours to remove.
+      if (!currentReadSession(session) || (read.generation !== generation && get().memberships[channelId])) throw channelReadCancelled();
+      // A channel that was just left is not the place to return to: "home" is #general again.
+      if (lastChannelId() === channelId) store(LAST_KEY, null);
+      handleEvent({ t: 'channel.left', channelId });
+      if (get().activeChannelId === channelId || get().activeChannelId === null) go('/', { replace: true });
+    } finally {
+      read.leave = undefined;
+      // On failure, reading and later leave attempts work again. An old owner cannot unblock a new one.
+      if (currentReadSession(session)) syncReading();
+    }
+  })();
+  syncReading();
+  return read.leave;
 }
 export async function updateChannel(channelId: number, patch: UpdateChannelRequest): Promise<void> {
   acceptChannel((await api.patch<ChannelResponse>(`/api/channels/${channelId}`, patch)).channel);

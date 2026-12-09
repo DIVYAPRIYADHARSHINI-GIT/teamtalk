@@ -128,6 +128,20 @@ async function browser(pipeline, key, script, prefix, minimum, extra = {}) {
     stage.frontendMode = evidence.frontendMode;
     if (evidence.frontendMode !== (extra.TEAMTALK_E2E_REACT_MODE ?? 'production')) stage.pass = false;
   }
+  if (key === 'tasks') {
+    stage.frontendMode = evidence.execution?.frontendMode;
+    if (stage.frontendMode !== 'production' || evidence.notRun !== 0 || evidence.planned !== stage.total
+      || evidence.execution?.frontendBuild !== 'passed' || evidence.safety?.mailProvider !== 'disabled'
+      || evidence.safety?.mediaAttempts !== 0 || evidence.safety?.guardBlocks !== 0 || evidence.safety?.violationsWaived !== 0) stage.pass = false;
+  }
+  if (key === 'workspace-sections') {
+    stage.frontendMode = evidence.execution?.frontendMode;
+    if (stage.frontendMode !== 'production' || evidence.notRun !== 0 || evidence.planned !== stage.total
+      || evidence.execution?.frontendBuild !== 'passed' || evidence.safety?.emailProvider !== 'disabled'
+      || evidence.safety?.mediaAttempts !== 0 || evidence.safety?.rtcAttempts !== 0 || evidence.safety?.guardBlocks !== 0
+      || evidence.safety?.externalRequests !== 0 || evidence.safety?.metaRequests !== 0 || evidence.safety?.historyWriteAttempts !== 0
+      || evidence.safety?.violationsWaived !== 0 || evidence.safety?.unresolvedWaived !== 0 || evidence.accessibility?.length < 34) stage.pass = false;
+  }
   save();
   if (failure) throw failure;
   if (!stage.pass) throw new Error('BROWSER_RESULT_NOT_COMPLETE');
@@ -146,14 +160,16 @@ try {
     pipeline.stages.at(-1).scriptsChecked = scripts.length;
     await command(pipeline, 'typecheck', 'npm', ['run', 'typecheck']);
     await unit(pipeline, 'tools', ['run', 'test:tools'], 5);
-    await unit(pipeline, 'backend', ['test', '--prefix', 'backend'], 648);
-    await unit(pipeline, 'frontend', ['test', '--prefix', 'frontend'], 209);
+    await unit(pipeline, 'backend', ['test', '--prefix', 'backend'], 874);
+    await unit(pipeline, 'frontend', ['test', '--prefix', 'frontend'], 423);
     await command(pipeline, 'production-build', 'npm', ['run', 'build'], { NODE_ENV: 'production' });
-    await browser(pipeline, 'original', 'e2e/run.mjs', null, 255);
+    await browser(pipeline, 'original', 'e2e/run.mjs', null, 256);
     await browser(pipeline, 'link-production', 'e2e/employee.mjs', 'employee-browser-', 54, { TEAMTALK_E2E_REACT_MODE: 'production' });
     await browser(pipeline, 'otp-production', 'e2e/otp.mjs', 'otp-browser-', 33, { TEAMTALK_E2E_REACT_MODE: 'production' });
     await browser(pipeline, 'collaboration', 'e2e/collaboration.mjs', 'collaboration-browser-', 43);
     await browser(pipeline, 'roles-audit', 'e2e/rbac.mjs', 'rbac-browser-', 29);
+    await browser(pipeline, 'tasks', 'e2e/tasks.mjs', 'tasks-browser-', 62);
+    await browser(pipeline, 'workspace-sections', 'e2e/workspace-sections.mjs', 'workspace-sections-browser-', 83);
     await browser(pipeline, 'link-strictmode', 'e2e/employee.mjs', 'employee-browser-', 54, { TEAMTALK_E2E_REACT_MODE: 'development' });
     await browser(pipeline, 'otp-strictmode', 'e2e/otp.mjs', 'otp-browser-', 33, { TEAMTALK_E2E_REACT_MODE: 'development' });
     assertFrozen(); pipeline.pass = true; pipeline.finishedIst = ist();

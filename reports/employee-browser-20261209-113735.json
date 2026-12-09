@@ -1,0 +1,246 @@
+{
+  "runId": "20261209-113735",
+  "mode": "employee-auth-local",
+  "frontendMode": "production",
+  "passed": 54,
+  "failed": 0,
+  "success": true,
+  "apiStarted": true,
+  "checks": [
+    {
+      "name": "Production frontend builds for the isolated employee API",
+      "pass": true
+    },
+    {
+      "name": "Employee sign-in exposes no shared demo buttons",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: employee sign-in desktop light has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "Direct conversation URL stays behind the sign-in gate",
+      "pass": true
+    },
+    {
+      "name": "A lookalike/suffix domain cannot register in the UI",
+      "pass": true
+    },
+    {
+      "name": "employee: registration does not ask for a password before mailbox proof",
+      "pass": true
+    },
+    {
+      "name": "employee: registration stays signed out and asks for email verification",
+      "pass": true
+    },
+    {
+      "name": "employee: one in-memory email is addressed only to the intended fixture mailbox",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: check-email desktop light has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "Check-email screen has no horizontal overflow at phone width",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: check-email phone light has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "employee: verification page appears without consuming the link or signing in",
+      "pass": true
+    },
+    {
+      "name": "employee: verification fragment is scrubbed and not persisted",
+      "pass": true
+    },
+    {
+      "name": "employee: merely opening the email link leaves it unused",
+      "pass": true
+    },
+    {
+      "name": "employee: password confirmation mismatch cannot activate an account",
+      "pass": true
+    },
+    {
+      "name": "employee: verified email still requires an explicit sign-in",
+      "pass": true
+    },
+    {
+      "name": "employee: explicit continue returns to sign-in",
+      "pass": true
+    },
+    {
+      "name": "employee: verified email/password signs in and opens a live connection",
+      "pass": true
+    },
+    {
+      "name": "The first arbitrary employee is not the administrator",
+      "pass": true
+    },
+    {
+      "name": "owner: registration does not ask for a password before mailbox proof",
+      "pass": true
+    },
+    {
+      "name": "owner: registration stays signed out and asks for email verification",
+      "pass": true
+    },
+    {
+      "name": "owner: one in-memory email is addressed only to the intended fixture mailbox",
+      "pass": true
+    },
+    {
+      "name": "owner: verification page appears without consuming the link or signing in",
+      "pass": true
+    },
+    {
+      "name": "owner: verification fragment is scrubbed and not persisted",
+      "pass": true
+    },
+    {
+      "name": "owner: merely opening the email link leaves it unused",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: verification desktop light has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: verification phone light has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "The dark verification audit actually uses the dark theme",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: verification phone dark has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "Verification page fits phone width in dark mode",
+      "pass": true
+    },
+    {
+      "name": "owner: verification page appears without consuming the link or signing in",
+      "pass": true
+    },
+    {
+      "name": "owner: verification fragment is scrubbed and not persisted",
+      "pass": true
+    },
+    {
+      "name": "owner: merely opening the email link leaves it unused",
+      "pass": true
+    },
+    {
+      "name": "owner: verified email still requires an explicit sign-in",
+      "pass": true
+    },
+    {
+      "name": "owner: explicit continue returns to sign-in",
+      "pass": true
+    },
+    {
+      "name": "owner: verified email/password signs in and opens a live connection",
+      "pass": true
+    },
+    {
+      "name": "Only the configured verified owner becomes initial administrator",
+      "pass": true
+    },
+    {
+      "name": "Employee admin cannot bypass mailbox proof by adding a temporary-password account",
+      "pass": true
+    },
+    {
+      "name": "Verified employees communicate live without recipient refresh",
+      "pass": true
+    },
+    {
+      "name": "Verified owner reply reaches the employee once",
+      "pass": true
+    },
+    {
+      "name": "Verified employee can upload a file",
+      "pass": true
+    },
+    {
+      "name": "The other verified employee sees the uploaded image",
+      "pass": true
+    },
+    {
+      "name": "Verified session survives reload",
+      "pass": true
+    },
+    {
+      "name": "Employee messages remain once after a reload",
+      "pass": true
+    },
+    {
+      "name": "Invalid link shows recovery without exposing or persisting its fragment",
+      "pass": true
+    },
+    {
+      "name": "Accessibility: invalid-link recovery has no axe violations",
+      "pass": true
+    },
+    {
+      "name": "A used verification link cannot be replayed",
+      "pass": true
+    },
+    {
+      "name": "Signing out removes chat access",
+      "pass": true
+    },
+    {
+      "name": "Chat remains gated after signed-out deep-link refresh",
+      "pass": true
+    },
+    {
+      "name": "Provider failure is shown honestly instead of claiming mail was sent",
+      "pass": true
+    },
+    {
+      "name": "A failed verification send is not automatically replayed",
+      "pass": true
+    },
+    {
+      "name": "Provider failure creates no account or chat session",
+      "pass": true
+    },
+    {
+      "name": "No unexpected browser errors or external requests",
+      "pass": true
+    },
+    {
+      "name": "Browsers, API connections, web server and private PostgreSQL shut down",
+      "pass": true
+    }
+  ],
+  "issues": [],
+  "cleanup": {
+    "browsers": "stopped",
+    "api": "stopped",
+    "databaseConnections": "stopped",
+    "web": "stopped",
+    "postgres": "stopped"
+  },
+  "cleanupErrors": [],
+  "poolDrain": {
+    "initial": 0,
+    "final": 0,
+    "checks": 1
+  },
+  "realEmailsSent": 0,
+  "mailTransport": "in-process test only",
+  "screenshots": "reports/screenshots/employee/20261209-113735/",
+  "appMode": "employee",
+  "dataRetainedUnderIgnoredTmp": true
+}

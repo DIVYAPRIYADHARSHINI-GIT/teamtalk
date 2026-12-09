@@ -1,6 +1,8 @@
 // The API contract between the TeamTalk backend and frontend.
 // Types only: both sides import this file with `import type`, so nothing here exists at runtime.
 
+export type * from './task-types.ts';
+
 export type Role = 'admin' | 'member';
 export type ChannelKind = 'channel' | 'dm' | 'group';
 export type Visibility = 'public' | 'private';
@@ -262,6 +264,9 @@ export type CallSignalDto =
   | { type: 'candidate'; candidate: { candidate: string; sdpMid: string | null; sdpMLineIndex: number | null; usernameFragment?: string | null } };
 export type CallResponse = { call: CallDto };
 export type CurrentCallResponse = { call: CallDto | null };
+/** Participant-scoped display history only: no session/client IDs, signaling or relay credentials. */
+export type CallHistoryDto = Pick<CallDto, 'id' | 'channelId' | 'callerId' | 'calleeId' | 'kind' | 'state' | 'createdAt' | 'answeredAt' | 'startedAt' | 'endedAt' | 'reason'>;
+export type CallHistoryResponse = { calls: CallHistoryDto[]; nextCursor: string | null };
 export type CallConfigResponse = {
   enabled: boolean;
   iceServers: { urls: string[]; username?: string; credential?: string }[];
@@ -488,6 +493,8 @@ export type ServerEvent =
   | { t: 'call.updated'; call: CallDto }
   | { t: 'call.signal'; callId: string; fromUserId: number; fromClientId: string; toClientId: string; payload: CallSignalDto }
   | { t: 'meeting.updated'; meeting: MeetingDto }
+  /** Invalidation only: task titles, assignees and evaluations never go to an unauthorized audience. */
+  | { t: 'tasks.changed' }
   | { t: 'demo.reset' };
 
 export type ClientEvent =

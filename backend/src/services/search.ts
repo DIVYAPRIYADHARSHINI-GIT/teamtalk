@@ -1,4 +1,5 @@
 // Full-text search over messages and files, limited to the conversations the person can read.
+import { SEARCH_MAX_OFFSET } from '../../../shared/search-limits.ts';
 import type { SearchResponse } from '../api.ts';
 import { db } from '../db.ts';
 import { badRequest } from '../http.ts';
@@ -63,7 +64,8 @@ export async function search(user: Who, p: SearchParams): Promise<SearchResponse
     const messages = await hydrateMessages(db, rows, user);
     result.messages = messages.map((message, i) => ({ message, snippet: rows[i]?.snippet ?? '' }));
     result.total = rows[0]?.total ?? 0;
-    result.hasMore = p.offset + rows.length < result.total;
+    const nextOffset = p.offset + rows.length;
+    result.hasMore = nextOffset <= SEARCH_MAX_OFFSET && nextOffset < result.total;
     return result;
   }
 
@@ -88,6 +90,7 @@ export async function search(user: Who, p: SearchParams): Promise<SearchResponse
   );
   result.files = rows.map((row) => ({ file: fileDto(row), snippet: row.snippet }));
   result.total = rows[0]?.total ?? 0;
-  result.hasMore = p.offset + rows.length < result.total;
+  const nextOffset = p.offset + rows.length;
+  result.hasMore = nextOffset <= SEARCH_MAX_OFFSET && nextOffset < result.total;
   return result;
 }

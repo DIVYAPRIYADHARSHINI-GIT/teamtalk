@@ -1,6 +1,7 @@
 // The signed-in user's own lists: notifications, saved messages, scheduled messages, and search.
 import { Router } from 'express';
 import { z } from 'zod';
+import { SEARCH_MAX_OFFSET } from '../../../shared/search-limits.ts';
 import type { NotificationsPage, NotificationsReadResponse, SavedResponse, ScheduledListResponse, ScheduledResponse } from '../api.ts';
 import { me, requireAuth } from '../auth/middleware.ts';
 import { hub, LIMITS } from '../context.ts';
@@ -38,7 +39,7 @@ const searchSchema = z.object({
   from: zDate.optional(),
   to: zDate.optional(),
   sort: z.enum(['newest', 'relevance']).optional(),
-  offset: z.coerce.number().int().min(0).max(2000).default(0),
+  offset: z.coerce.number().int().min(0).max(SEARCH_MAX_OFFSET).default(0),
   limit: zLimit(20, 50),
 });
 const scheduleSchema = z.object({ channelId: zId, body: zText('Message', 1, LIMITS.messageMaxLength), sendAt: zDate });

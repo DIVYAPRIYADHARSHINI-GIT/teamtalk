@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "mode": "before",
+  "status": "passed",
+  "failure": "NONE",
+  "elapsedMs": 3508,
+  "checks": [
+    {
+      "label": "local-preflight",
+      "status": "passed"
+    },
+    {
+      "label": "existing-demo-config",
+      "status": "passed"
+    },
+    {
+      "label": "fresh-account-snapshot",
+      "status": "passed"
+    },
+    {
+      "label": "fixed-network-boundaries",
+      "status": "passed"
+    },
+    {
+      "label": "only-own-auth-writes",
+      "status": "passed"
+    },
+    {
+      "label": "no-media-or-external-navigation",
+      "status": "passed"
+    },
+    {
+      "label": "browser-http-network-runtime-clean",
+      "status": "passed"
+    },
+    {
+      "label": "own-session-budget",
+      "status": "passed"
+    },
+    {
+      "label": "cleanup-accounted",
+      "status": "passed"
+    },
+    {
+      "label": "private-baseline-written",
+      "status": "passed"
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "baselineWritten": true,
+  "snapshots": {
+    "baseline": null,
+    "initial": {
+      "users": 9,
+      "active": 9,
+      "messages": 196,
+      "files": 7,
+      "fileBytes": 93916,
+      "channels": 8
+    },
+    "final": null
+  },
+  "effects": {
+    "nodeRequests": 5,
+    "refusedNodeRequests": 0,
+    "nodeNetworkErrors": 0,
+    "nodeHttpErrors": 0,
+    "loginRequests": 1,
+    "apiLoginRequests": 1,
+    "browserLoginRequests": 0,
+    "sessionsCaptured": 1,
+    "logoutRequests": 1,
+    "sessionsRevoked": 1,
+    "recoveredBrowserSessions": 0,
+    "readMarkersIntercepted": 0,
+    "readPreflightsIntercepted": 0,
+    "currentCallGetsIntercepted": 0,
+    "currentCallHeadsIntercepted": 0,
+    "currentCallPreflightsIntercepted": 0,
+    "currentCallRequestsForwarded": 0,
+    "readMarkersForwarded": 0,
+    "otherWritesForwarded": 0,
+    "browserGetRequestsForwarded": 0,
+    "browserHeadRequestsForwarded": 0,
+    "browserPreflightsForwarded": 0,
+    "browserLoginPostsForwarded": 0,
+    "nodeLogMessages": 0,
+    "nodeWarnings": 0,
+    "asyncFailures": 0
+  },
+  "browser": [],
+  "httpStatuses": [
+    {
+      "status": 200,
+      "count": 4
+    },
+    {
+      "status": 204,
+      "count": 1
+    }
+  ],
+  "cleanup": {
+    "actorsCreated": 0,
+    "actorsClosed": 0,
+    "browsersStarted": 0,
+    "browsersClosed": 0,
+    "browsersKilled": 0,
+    "sessionsCaptured": 1,
+    "sessionsRevoked": 1,
+    "remainingOwnedSessions": 0,
+    "possibleUnrecoveredSessions": 0,
+    "fixtureCreated": false,
+    "fixtureRemoved": false,
+    "failures": 0,
+    "completed": true
+  },
+  "limits": {
+    "backupInspected": false,
+    "rawDatabaseInspected": false,
+    "unmaskedEmailsVerified": false,
+    "atomicSnapshot": false,
+    "rawFileBytesCompared": false,
+    "newModulePathsProbedBeforeDeployment": false,
+    "allAccountsExactlyCompared": false,
+    "automaticReadMarkersSent": false,
+    "readReceiptsTested": false,
+    "currentCallEndpointTested": false,
+    "currentCallInterceptionEnabled": false,
+    "callConnectivityTested": false,
+    "mediaCaptureTested": false,
+    "callConfigMayLoadDuringBootstrap": false,
+    "paginationTested": false,
+    "taskDetailsOrReviewsTested": false,
+    "taskWritesTested": false,
+    "hierarchyOrHrWritesTested": false,
+    "mediaFilterOrPopulatedResultsTested": false,
+    "metaDestinationVisited": false,
+    "negativeSecurityProbes": false,
+    "concurrentServerOrOtherUserWritesExcluded": false,
+    "screenshots": 0,
+    "firstTaskAndCallPagesOnly": true,
+    "automaticMessagePagingMayOccur": true,
+    "maskedAccountFingerprintsPrivate": true
+  }
+}

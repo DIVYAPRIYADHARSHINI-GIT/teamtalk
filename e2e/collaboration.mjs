@@ -702,9 +702,25 @@ async function responsiveAudit(theme, phone) {
   await audit(a, `meetings-phone-${theme}`);
   await press(a, 'Close');
   await press(a, 'Open the list of conversations');
+  requireThat(await until(a.page, () => Boolean(document.querySelector('[role="dialog"][aria-label="List of conversations"]'))), 'PHONE_DRAWER_DID_NOT_OPEN');
+  await act(() => a.page.evaluate(async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }));
   await act(() => clickLike(a.page, 'account menu'));
+  requireThat(await until(a.page, () => document.querySelector('[data-popover][aria-label="Account"]')?.checkVisibility()), 'PHONE_ACCOUNT_MENU_DID_NOT_OPEN');
+  // Scrolling a separate list must not dismiss a menu whose fixed footer anchor has not moved.
+  await act(() => a.page.evaluate(() => { const list = document.querySelector('nav[aria-label="Conversations"] .scroll'); if (list) list.scrollTop = list.scrollTop > 0 ? 0 : list.scrollHeight; }));
+  await act(() => a.page.evaluate(async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }));
+  requireThat(await until(a.page, () => Boolean(document.activeElement?.closest('[data-popover][aria-label="Account"]'))), 'PHONE_ACCOUNT_MENU_LOST_FOCUS_ON_UNRELATED_SCROLL');
   await audit(a, `account-phone-${theme}`);
-  await escape(a); await escape(a);
+  requireThat(await a.page.evaluate(() => Boolean(document.querySelector('[data-popover][aria-label="Account"]'))), 'PHONE_ACCOUNT_MENU_DISAPPEARED_DURING_AUDIT');
+  // The popover captures Escape; React removes its document listener after the close commits.
+  // Two back-to-back CDP keypresses can both hit that listener and leave the drawer open. Verify
+  // each actual dismissal instead of carrying an occluding drawer into the next viewport case.
+  await escape(a);
+  requireThat(await until(a.page, () => !document.querySelector('[data-popover]')), 'ACCOUNT_MENU_DID_NOT_CLOSE');
+  await act(() => a.page.evaluate(async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }));
+  requireThat(await a.page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"][aria-label="List of conversations"]'))), 'ACCOUNT_DISMISSAL_DID_NOT_RESTORE_DRAWER_FOCUS');
+  await escape(a);
+  requireThat(await until(a.page, () => !document.querySelector('[role="dialog"][aria-label="List of conversations"]')), 'PHONE_DRAWER_DID_NOT_CLOSE');
   requireThat(await a.page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= innerWidth + 1), 'PHONE_OVERFLOW');
   await act(() => a.page.setViewport({ width: 1440, height: 1000 }));
 }

@@ -11,7 +11,9 @@ import { ConfirmDialog, ModalHost } from './components/modals.tsx';
 import { SidePanel } from './components/panels.tsx';
 import { Sidebar } from './components/Sidebar.tsx';
 import { ThreadPanel } from './components/ThreadPanel.tsx';
+import { TasksPage } from './components/TasksPage.tsx';
 import { VerifyEmailPage } from './components/VerifyEmailPage.tsx';
+import { CallsPage, MetaAiPage, UpdatesPage } from './components/WorkspaceSections.tsx';
 import { Button, cx, Empty, IconButton, Spinner, trapTab, useDialogFocus, useMedia } from './components/ui.tsx';
 import { setDrawer } from './store/drawer.ts';
 import { boot, dismissToast, homeChannelId, reconnectNow, retryBoot, setEditing, setModal, setNavigator, setPanel, signOut, startBackground, useApp } from './store/store.ts';
@@ -344,6 +346,10 @@ function Workspace() {
           <Routes>
             <Route path="/c/:id" element={<ChannelView />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/tasks" element={<TasksPage />} />
+            <Route path="/updates" element={<UpdatesPage />} />
+            <Route path="/calls" element={<CallsPage />} />
+            <Route path="/meta-ai" element={<MetaAiPage />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </main>
@@ -418,6 +424,14 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 function SessionApp() {
   const phase = useApp((s) => s.phase);
+  const token = useApp((s) => s.token);
+  const userId = useApp((s) => s.me?.id ?? 0);
+  const identity = useRef({ token, userId, revision: 0 });
+  // Local queries/menus must not survive an account or session replacement. The React key is
+  // a local revision, never the token itself. Calling's separate host keeps its own lifecycle.
+  if (identity.current.token !== token || identity.current.userId !== userId) {
+    identity.current = { token, userId, revision: identity.current.revision + 1 };
+  }
   useEffect(() => {
     startBackground();
     void boot();
@@ -425,7 +439,7 @@ function SessionApp() {
 
   return (
     <>
-      {phase === 'boot' || phase === 'loading' ? <Loading /> : phase === 'failed' ? <Failed /> : phase === 'signedOut' ? <AuthPage /> : <Workspace />}
+      {phase === 'boot' || phase === 'loading' ? <Loading /> : phase === 'failed' ? <Failed /> : phase === 'signedOut' ? <AuthPage /> : <Workspace key={identity.current.revision} />}
       <CollaborationHost />
       <ModalHost />
       <ConfirmDialog />

@@ -10,13 +10,38 @@ Historical demo evidence, carrying **4 December 2026 runner timestamps**: live s
 
 ## Features
 
+**Task Management and workspace sections:** `/tasks` provides employee assignments/progress,
+explicit team monitoring, HR read-all views, final manual reviews and Admin-owned reporting/status
+management. Global roles remain Admin/Member; no links, HR grants or account activation are automatic.
+The screenshot-inspired sidebar reuses existing **Chats, Updates (announcements), Communities
+(channel browsing), Media (file search), More → Starred (saved messages)** and adds participant-only
+**Calls history**. **Meta AI** is a disclosed external link, not a built-in assistant or content-sharing integration.
+
+The owner authorized publication on **9 December 2026**, accepted the risk for recreatable
+demo/sample data and explicitly chose the reuse-existing feature scope. No database reset or real
+employee grants are implied. The public demo remains unsuitable for confidential employee/HR data.
+Rollout scope and exact combined-source verification are recorded in the pre-publication
+[release report](reports/TeamTalk_Task_Navigation_Release.md).
+
+**Final combined-source acceptance, 9 December 2026 at 12:49:32 IST:** **3/3 full pipelines,
+45/45 stages** on unchanged source, including **874/874 backend, 423/423 frontend, 62/62 tasks
+and 83/83 workspace-section browser checks per run**. Existing chat/auth/collaboration/Admin
+stages remain included. [Exact acceptance record](reports/acceptance-20261209064120-f5839b33.json).
+Build and test-process timing caveats are retained in the report; automated checks are not a security certification.
+
+**Historical task-only acceptance:** 8 December 2026 at 23:02:54 IST, 3/3 pipelines, 42/42 stages,
+681/681 backend, 291/291 frontend and 62/62 task-browser checks per run.
+[Exact earlier task acceptance](reports/acceptance-20261208165906-0e3180f6.json) and
+[historical local review](reports/TeamTalk_Task_Management_Local.md). It is not reused for the
+subsequent navigation, call-history, privacy and release-wording changes. Warning caveats are retained.
+
 **Roles and database-security upgrade:** Admin tools include a fixed Admin/Member permissions overview
 and atomic account audit history, with tighter database/authorization checks. No existing role is
 automatically changed. The owner approved a rollout with read-only live checks; exact publication and
 verification status are recorded in [BUILD_LOG](reports/BUILD_LOG.md) and the
 [update report](reports/TeamTalk_Roles_Database_Security_Update.md).
 
-Local verification completed **8 December 2026 at 11:28 IST: 3 of 3 complete pipelines passed**,
+Historical roles/audit verification completed **8 December 2026 at 11:28 IST: 3 of 3 complete pipelines passed**,
 including 648 of 648 backend, 209 of 209 frontend and 29 of 29 new roles/audit browser checks per run.
 [Exact new acceptance record](reports/acceptance-20261208053937-f81df33d.json).
 

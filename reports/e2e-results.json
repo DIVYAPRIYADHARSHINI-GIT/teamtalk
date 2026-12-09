@@ -1,19 +1,19 @@
 {
-  "runId": "20261208-112246",
-  "finished": "08 Dec 2026, 11:26:21 IST",
-  "seconds": 214,
+  "runId": "20261209-123628",
+  "finished": "09 Dec 2026, 12:40:13 IST",
+  "seconds": 223,
   "passed": 256,
   "failed": 0,
   "accessibility": {
     "screenViews": 184,
     "serious": [],
     "smaller": [],
-    "needsReviewSettledByMeasuring": 560,
+    "needsReviewSettledByMeasuring": 556,
     "needsReviewNotFine": [],
     "notJudgedBehindAnOpenDialog": {
       "dimmed": 4,
       "lowest": 8.59,
-      "hidden": 128
+      "hidden": 126
     }
   },
   "checks": [
@@ -23,7 +23,7 @@
       "pass": true,
       "detail": "Sign in to Sunbird Studio",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:49 IST"
+      "at": "09 Dec 2026, 12:36:33 IST"
     },
     {
       "section": "Signing in and out",
@@ -31,7 +31,7 @@
       "pass": true,
       "detail": "3 shown",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:49 IST"
+      "at": "09 Dec 2026, 12:36:33 IST"
     },
     {
       "section": "Signing in and out",
@@ -39,7 +39,7 @@
       "pass": true,
       "detail": "the running app sets #1d1b33",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:49 IST"
+      "at": "09 Dec 2026, 12:36:33 IST"
     },
     {
       "section": "Signing in and out",
@@ -47,7 +47,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:49 IST"
+      "at": "09 Dec 2026, 12:36:33 IST"
     },
     {
       "section": "Signing in and out",
@@ -55,7 +55,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -63,7 +63,7 @@
       "pass": true,
       "detail": "general",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -71,7 +71,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -79,7 +79,7 @@
       "pass": true,
       "detail": "(3) TeamTalk",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -87,7 +87,7 @@
       "pass": true,
       "detail": "tech 1 red, announcements 1 red, random 2 grey, Arjun 1 red, general 0/0",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -95,7 +95,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -103,7 +103,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -111,7 +111,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -119,7 +119,7 @@
       "pass": true,
       "detail": "You signed out in another tab.",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -127,7 +127,7 @@
       "pass": true,
       "detail": "the old session answers 401",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -135,7 +135,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:50 IST"
+      "at": "09 Dec 2026, 12:36:34 IST"
     },
     {
       "section": "Signing in and out",
@@ -143,7 +143,7 @@
       "pass": true,
       "detail": "he starts in \"general\"",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:51 IST"
+      "at": "09 Dec 2026, 12:36:35 IST"
     },
     {
       "section": "Signing in and out",
@@ -151,7 +151,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:51 IST"
+      "at": "09 Dec 2026, 12:36:35 IST"
     },
     {
       "section": "Channels",
@@ -159,7 +159,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:51 IST"
+      "at": "09 Dec 2026, 12:36:35 IST"
     },
     {
       "section": "Channels",
@@ -167,7 +167,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:51 IST"
+      "at": "09 Dec 2026, 12:36:35 IST"
     },
     {
       "section": "Channels",
@@ -175,15 +175,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:51 IST"
+      "at": "09 Dec 2026, 12:36:35 IST"
     },
     {
       "section": "Channels",
       "name": "Maya creates a public channel and is taken to it",
       "pass": true,
-      "detail": "team-lunch-xwpftvr",
+      "detail": "team-lunch-xtnvbpv",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -191,7 +191,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -199,15 +199,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
       "name": "Arjun joins the channel and can write in it",
       "pass": true,
-      "detail": "team-lunch-xwpftvr",
+      "detail": "team-lunch-xtnvbpv",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -215,7 +215,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -223,7 +223,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -231,7 +231,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -239,7 +239,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -247,7 +247,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -255,7 +255,7 @@
       "pass": true,
       "detail": "general",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -263,7 +263,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -271,7 +271,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -279,7 +279,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:52 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -287,7 +287,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:53 IST"
+      "at": "09 Dec 2026, 12:36:36 IST"
     },
     {
       "section": "Channels",
@@ -295,7 +295,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:53 IST"
+      "at": "09 Dec 2026, 12:36:37 IST"
     },
     {
       "section": "Messages and reactions",
@@ -303,7 +303,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:53 IST"
+      "at": "09 Dec 2026, 12:36:37 IST"
     },
     {
       "section": "Messages and reactions",
@@ -311,7 +311,7 @@
       "pass": true,
       "detail": "{\"alert\":0,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":true,\"preview\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:53 IST"
+      "at": "09 Dec 2026, 12:36:37 IST"
     },
     {
       "section": "Messages and reactions",
@@ -319,7 +319,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:53 IST"
+      "at": "09 Dec 2026, 12:36:37 IST"
     },
     {
       "section": "Messages and reactions",
@@ -327,7 +327,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:53 IST"
+      "at": "09 Dec 2026, 12:36:37 IST"
     },
     {
       "section": "Messages and reactions",
@@ -335,7 +335,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:54 IST"
+      "at": "09 Dec 2026, 12:36:38 IST"
     },
     {
       "section": "Messages and reactions",
@@ -343,7 +343,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:22:59 IST"
+      "at": "09 Dec 2026, 12:36:42 IST"
     },
     {
       "section": "Messages and reactions",
@@ -351,7 +351,7 @@
       "pass": true,
       "detail": "{\"bold\":\"Bold plan\",\"code\":\"inline code\",\"raw\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:00 IST"
+      "at": "09 Dec 2026, 12:36:43 IST"
     },
     {
       "section": "Messages and reactions",
@@ -359,7 +359,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:00 IST"
+      "at": "09 Dec 2026, 12:36:43 IST"
     },
     {
       "section": "Messages and reactions",
@@ -367,7 +367,7 @@
       "pass": true,
       "detail": "{\"alert\":0,\"quiet\":1,\"muted\":false,\"online\":false,\"current\":false,\"preview\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:00 IST"
+      "at": "09 Dec 2026, 12:36:43 IST"
     },
     {
       "section": "Messages and reactions",
@@ -375,7 +375,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:00 IST"
+      "at": "09 Dec 2026, 12:36:43 IST"
     },
     {
       "section": "Messages and reactions",
@@ -383,7 +383,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:01 IST"
+      "at": "09 Dec 2026, 12:36:43 IST"
     },
     {
       "section": "Messages and reactions",
@@ -391,7 +391,7 @@
       "pass": true,
       "detail": "before 2, now 3; {\"alert\":1,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":false,\"preview\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:01 IST"
+      "at": "09 Dec 2026, 12:36:43 IST"
     },
     {
       "section": "Messages and reactions",
@@ -399,7 +399,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:01 IST"
+      "at": "09 Dec 2026, 12:36:44 IST"
     },
     {
       "section": "Messages and reactions",
@@ -407,7 +407,7 @@
       "pass": true,
       "detail": "{\"alert\":0,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":true,\"preview\":false}; mentions 2",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:01 IST"
+      "at": "09 Dec 2026, 12:36:44 IST"
     },
     {
       "section": "Messages and reactions",
@@ -415,7 +415,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:01 IST"
+      "at": "09 Dec 2026, 12:36:44 IST"
     },
     {
       "section": "Messages and reactions",
@@ -423,7 +423,7 @@
       "pass": true,
       "detail": "thumbs up: 2, Arjun Mehta, You",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:01 IST"
+      "at": "09 Dec 2026, 12:36:44 IST"
     },
     {
       "section": "Messages and reactions",
@@ -431,7 +431,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:02 IST"
+      "at": "09 Dec 2026, 12:36:44 IST"
     },
     {
       "section": "Messages and reactions",
@@ -439,7 +439,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:02 IST"
+      "at": "09 Dec 2026, 12:36:45 IST"
     },
     {
       "section": "Messages and reactions",
@@ -447,7 +447,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:02 IST"
+      "at": "09 Dec 2026, 12:36:45 IST"
     },
     {
       "section": "Messages and reactions",
@@ -455,7 +455,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:02 IST"
+      "at": "09 Dec 2026, 12:36:45 IST"
     },
     {
       "section": "Messages and reactions",
@@ -463,7 +463,7 @@
       "pass": true,
       "detail": "{\"copy\":true,\"edit\":false,\"remove\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:02 IST"
+      "at": "09 Dec 2026, 12:36:45 IST"
     },
     {
       "section": "Messages and reactions",
@@ -471,7 +471,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:02 IST"
+      "at": "09 Dec 2026, 12:36:45 IST"
     },
     {
       "section": "Messages and reactions",
@@ -479,7 +479,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:02 IST"
+      "at": "09 Dec 2026, 12:36:45 IST"
     },
     {
       "section": "Messages and reactions",
@@ -487,7 +487,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:03 IST"
+      "at": "09 Dec 2026, 12:36:45 IST"
     },
     {
       "section": "Messages and reactions",
@@ -495,7 +495,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:03 IST"
+      "at": "09 Dec 2026, 12:36:46 IST"
     },
     {
       "section": "Messages and reactions",
@@ -503,7 +503,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:03 IST"
+      "at": "09 Dec 2026, 12:36:46 IST"
     },
     {
       "section": "Messages and reactions",
@@ -511,7 +511,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:03 IST"
+      "at": "09 Dec 2026, 12:36:46 IST"
     },
     {
       "section": "Messages and reactions",
@@ -519,7 +519,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:46 IST"
     },
     {
       "section": "Messages and reactions",
@@ -527,7 +527,7 @@
       "pass": true,
       "detail": "{\"row\":\"standup\",\"count\":\"1\",\"darker\":true,\"red\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:46 IST"
     },
     {
       "section": "Messages and reactions",
@@ -535,7 +535,7 @@
       "pass": true,
       "detail": "{\"alert\":0,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":true,\"preview\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -543,7 +543,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -551,7 +551,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -559,7 +559,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -567,7 +567,7 @@
       "pass": true,
       "detail": "Dosa corner: 0 votes · 0%; Noodle bar: 0 votes · 0%; Salad place: 0 votes · 0%",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -575,7 +575,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:04 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -583,7 +583,7 @@
       "pass": true,
       "detail": "Dosa corner: 1 vote · 100%; Noodle bar: 0 votes · 0%; Salad place: 0 votes · 0%",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:05 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -591,7 +591,7 @@
       "pass": true,
       "detail": "Arjun Mehta",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:05 IST"
+      "at": "09 Dec 2026, 12:36:47 IST"
     },
     {
       "section": "Polls",
@@ -599,7 +599,7 @@
       "pass": true,
       "detail": "Dosa corner: 1 vote · 50% (chosen); Noodle bar: 1 vote · 50%; Salad place: 0 votes · 0%",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:05 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "Polls",
@@ -607,7 +607,7 @@
       "pass": true,
       "detail": "Dosa corner: 0 votes · 0%; Noodle bar: 1 vote · 50% (chosen); Salad place: 1 vote · 50%",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:05 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "Polls",
@@ -615,7 +615,7 @@
       "pass": true,
       "detail": "Dosa corner: 0 votes · 0%; Noodle bar: 1 vote · 100% (chosen); Salad place: 0 votes · 0%",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:05 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "Polls",
@@ -623,7 +623,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:05 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "Polls",
@@ -631,7 +631,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:05 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "Polls",
@@ -639,7 +639,7 @@
       "pass": true,
       "detail": "Monday: 1 vote · 100%; Tuesday: 1 vote · 100%",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "Polls",
@@ -647,7 +647,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "The people picker",
@@ -655,7 +655,7 @@
       "pass": true,
       "detail": "Arjun Mehta, Daniel Okafor, Elena Petrova, Li Wei, Priya Raman, Rohan Kapoor, Sana Qureshi",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "The people picker",
@@ -663,7 +663,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "The people picker",
@@ -671,7 +671,7 @@
       "pass": true,
       "detail": "Sana Qureshi",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "The people picker",
@@ -679,7 +679,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "The people picker",
@@ -687,7 +687,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "The people picker",
@@ -695,7 +695,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:48 IST"
     },
     {
       "section": "The people picker",
@@ -703,7 +703,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -711,7 +711,7 @@
       "pass": true,
       "detail": "Sana Qureshi",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -719,7 +719,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -727,7 +727,7 @@
       "pass": true,
       "detail": "general",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -735,7 +735,7 @@
       "pass": true,
       "detail": "Arjun, Sana",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -743,15 +743,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
       "name": "Maya creates a private channel with the person she picked",
       "pass": true,
-      "detail": "quiet-plans-xfjrtwc",
+      "detail": "quiet-plans-xkkfflt",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -759,7 +759,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -767,7 +767,7 @@
       "pass": true,
       "detail": "Daniel Okafor, Elena Petrova, Li Wei, Priya Raman, Rohan Kapoor, Sana Qureshi",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:06 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -775,7 +775,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:07 IST"
+      "at": "09 Dec 2026, 12:36:49 IST"
     },
     {
       "section": "The people picker",
@@ -783,7 +783,7 @@
       "pass": true,
       "detail": "general",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:07 IST"
+      "at": "09 Dec 2026, 12:36:50 IST"
     },
     {
       "section": "The people picker",
@@ -791,7 +791,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:10 IST"
+      "at": "09 Dec 2026, 12:36:53 IST"
     },
     {
       "section": "The admin panel",
@@ -799,15 +799,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:10 IST"
+      "at": "09 Dec 2026, 12:36:53 IST"
     },
     {
       "section": "The admin panel",
       "name": "Maya is sent away when she opens the address of the admin panel",
       "pass": true,
-      "detail": "quiet-plans-xfjrtwc",
+      "detail": "quiet-plans-xkkfflt",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:10 IST"
+      "at": "09 Dec 2026, 12:36:53 IST"
     },
     {
       "section": "The admin panel",
@@ -815,7 +815,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -823,7 +823,7 @@
       "pass": true,
       "detail": "members 8, online 3",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -831,7 +831,7 @@
       "pass": true,
       "detail": "8 rows",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -839,7 +839,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -847,7 +847,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -855,7 +855,7 @@
       "pass": true,
       "detail": "admin true, member again true",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -863,7 +863,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -871,7 +871,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -879,7 +879,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -887,7 +887,7 @@
       "pass": true,
       "detail": "9 rows",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:54 IST"
     },
     {
       "section": "The admin panel",
@@ -895,7 +895,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:11 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
@@ -903,7 +903,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
@@ -911,7 +911,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
@@ -919,7 +919,7 @@
       "pass": true,
       "detail": "sign-up answered 201; 10 rows",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
@@ -927,23 +927,23 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
       "name": "Priya sees the private channel she is not in by name only: she can archive it but not open or export it",
       "pass": true,
-      "detail": "quiet-plans-xfjrtwc Private You are not a member Unavailable Unavailable Unavailable Archive",
+      "detail": "quiet-plans-xkkfflt Private You are not a member Unavailable Unavailable Unavailable Archive",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
       "name": "Priya creates a channel from the admin panel and is taken to it",
       "pass": true,
-      "detail": "ops-desk-xjmmftb",
+      "detail": "ops-desk-xjprlqv",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
@@ -951,7 +951,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
@@ -959,7 +959,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:12 IST"
+      "at": "09 Dec 2026, 12:36:55 IST"
     },
     {
       "section": "The admin panel",
@@ -967,7 +967,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:13 IST"
+      "at": "09 Dec 2026, 12:36:56 IST"
     },
     {
       "section": "The admin panel",
@@ -975,7 +975,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:13 IST"
+      "at": "09 Dec 2026, 12:36:56 IST"
     },
     {
       "section": "The admin panel",
@@ -983,23 +983,23 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:13 IST"
+      "at": "09 Dec 2026, 12:36:56 IST"
     },
     {
       "section": "The admin panel",
       "name": "Priya downloads the history of #general as CSV: one row per message under the right headings",
       "pass": true,
-      "detail": "teamtalk-general-2026-12-08.csv: 21 rows, the page says 21",
+      "detail": "teamtalk-general-2026-12-09.csv: 21 rows, the page says 21",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:13 IST"
+      "at": "09 Dec 2026, 12:36:56 IST"
     },
     {
       "section": "The admin panel",
       "name": "Priya downloads the same history as a PDF",
       "pass": true,
-      "detail": "teamtalk-general-2026-12-08.pdf: 17622 bytes",
+      "detail": "teamtalk-general-2026-12-09.pdf: 17618 bytes",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:13 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "The admin panel",
@@ -1007,7 +1007,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
@@ -1015,7 +1015,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
@@ -1023,15 +1023,15 @@
       "pass": true,
       "detail": "In 30 minutes, Today at 2:00 pm, Tomorrow at 9:00 am, Monday at 9:00 am",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
       "name": "Maya presses \"Tomorrow at 9:00 am\": the date field shows tomorrow at 9:00",
       "pass": true,
-      "detail": "2026-12-09T09:00 (expected 2026-12-09T09:00)",
+      "detail": "2026-12-10T09:00 (expected 2026-12-10T09:00)",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
@@ -1039,39 +1039,39 @@
       "pass": true,
       "detail": "2026-12-14T09:00",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
       "name": "Maya presses \"Today at 2:00 pm\": the date field shows today at 14:00",
       "pass": true,
-      "detail": "2026-12-08T14:00 (expected 2026-12-08T14:00)",
+      "detail": "2026-12-09T14:00 (expected 2026-12-09T14:00)",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
       "name": "Maya presses \"In 30 minutes\": the date field shows half an hour from now",
       "pass": true,
-      "detail": "2026-12-08T11:53",
+      "detail": "2026-12-09T13:06",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:57 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
       "name": "Maya schedules the message and is told so",
       "pass": true,
-      "detail": "\"Your message will be sent in 30 min.\"; 2 waiting",
+      "detail": "\"Your message will be sent in 29 min.\"; 2 waiting",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
       "name": "Maya is told when it will be sent in a sentence that reads properly",
       "pass": true,
-      "detail": "\"Your message will be sent in 30 min.\"",
+      "detail": "\"Your message will be sent in 29 min.\"",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
@@ -1079,7 +1079,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:14 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Sending later: the day shortcut buttons",
@@ -1087,15 +1087,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:15 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Uploads and the files tab",
       "name": "Maya attaches a picture and a document: both are uploaded and wait in the message box",
       "pass": true,
-      "detail": "team-photo-xfmppgr.png: 1.2 MB; meeting-notes-xfmppgr.txt: 76 B",
+      "detail": "team-photo-xpfjvnk.png: 1.2 MB; meeting-notes-xpfjvnk.txt: 76 B",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:15 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1103,7 +1103,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:15 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1111,7 +1111,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:15 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1119,7 +1119,7 @@
       "pass": true,
       "detail": "{\"width\":640,\"height\":427,\"shownWidth\":320,\"shownHeight\":213}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:15 IST"
+      "at": "09 Dec 2026, 12:36:58 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1127,7 +1127,7 @@
       "pass": true,
       "detail": "the picture shown is 900 wide",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:15 IST"
+      "at": "09 Dec 2026, 12:36:59 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1135,7 +1135,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:15 IST"
+      "at": "09 Dec 2026, 12:36:59 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1143,7 +1143,7 @@
       "pass": true,
       "detail": "76 bytes",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:16 IST"
+      "at": "09 Dec 2026, 12:36:59 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1151,7 +1151,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:16 IST"
+      "at": "09 Dec 2026, 12:36:59 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1159,7 +1159,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:16 IST"
+      "at": "09 Dec 2026, 12:36:59 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1167,7 +1167,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:16 IST"
+      "at": "09 Dec 2026, 12:36:59 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1175,15 +1175,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:16 IST"
+      "at": "09 Dec 2026, 12:37:00 IST"
     },
     {
       "section": "Uploads and the files tab",
       "name": "Maya attaches a text file that was renamed to .png: the server refuses it and she is told why",
       "pass": true,
-      "detail": "\"not-really-a-picture-xfmppgr.png\" does not look like a real .png file, so it was not uploaded.",
+      "detail": "\"not-really-a-picture-xpfjvnk.png\" does not look like a real .png file, so it was not uploaded.",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:17 IST"
+      "at": "09 Dec 2026, 12:37:00 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1191,7 +1191,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:17 IST"
+      "at": "09 Dec 2026, 12:37:00 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1199,7 +1199,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:17 IST"
+      "at": "09 Dec 2026, 12:37:00 IST"
     },
     {
       "section": "Uploads and the files tab",
@@ -1207,7 +1207,7 @@
       "pass": true,
       "detail": "program file: true, over 5 MB: true, empty: true; 0 attached",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:17 IST"
+      "at": "09 Dec 2026, 12:37:00 IST"
     },
     {
       "section": "Search",
@@ -1215,7 +1215,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:17 IST"
+      "at": "09 Dec 2026, 12:37:00 IST"
     },
     {
       "section": "Search",
@@ -1223,15 +1223,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:17 IST"
+      "at": "09 Dec 2026, 12:37:00 IST"
     },
     {
       "section": "Search",
       "name": "Maya searches for a word used in two conversations: both messages are found, with the word marked",
       "pass": true,
-      "detail": "marked: xcbwbbz, xcbwbbz",
+      "detail": "marked: xkgvvkl, xkgvvkl",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:17 IST"
+      "at": "09 Dec 2026, 12:37:01 IST"
     },
     {
       "section": "Search",
@@ -1239,7 +1239,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:18 IST"
+      "at": "09 Dec 2026, 12:37:01 IST"
     },
     {
       "section": "Search",
@@ -1247,7 +1247,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:18 IST"
+      "at": "09 Dec 2026, 12:37:01 IST"
     },
     {
       "section": "Search",
@@ -1255,7 +1255,7 @@
       "pass": true,
       "detail": "from tomorrow nothing: true; from today both: true",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:18 IST"
+      "at": "09 Dec 2026, 12:37:01 IST"
     },
     {
       "section": "Search",
@@ -1263,7 +1263,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:18 IST"
+      "at": "09 Dec 2026, 12:37:01 IST"
     },
     {
       "section": "Search",
@@ -1271,7 +1271,7 @@
       "pass": true,
       "detail": "up to yesterday nothing: true; up to today both: true",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:18 IST"
+      "at": "09 Dec 2026, 12:37:02 IST"
     },
     {
       "section": "Search",
@@ -1279,7 +1279,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:20 IST"
+      "at": "09 Dec 2026, 12:37:03 IST"
     },
     {
       "section": "Search",
@@ -1287,7 +1287,7 @@
       "pass": true,
       "detail": "general",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:20 IST"
+      "at": "09 Dec 2026, 12:37:03 IST"
     },
     {
       "section": "Search",
@@ -1295,7 +1295,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:20 IST"
+      "at": "09 Dec 2026, 12:37:03 IST"
     },
     {
       "section": "Search",
@@ -1303,7 +1303,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:20 IST"
+      "at": "09 Dec 2026, 12:37:03 IST"
     },
     {
       "section": "Search",
@@ -1311,7 +1311,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:20 IST"
+      "at": "09 Dec 2026, 12:37:04 IST"
     },
     {
       "section": "Search",
@@ -1319,7 +1319,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:21 IST"
+      "at": "09 Dec 2026, 12:37:04 IST"
     },
     {
       "section": "Search",
@@ -1327,7 +1327,7 @@
       "pass": true,
       "detail": "14 conversations offered",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:21 IST"
+      "at": "09 Dec 2026, 12:37:04 IST"
     },
     {
       "section": "Search",
@@ -1335,7 +1335,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:21 IST"
+      "at": "09 Dec 2026, 12:37:05 IST"
     },
     {
       "section": "Announcements",
@@ -1343,7 +1343,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:22 IST"
+      "at": "09 Dec 2026, 12:37:05 IST"
     },
     {
       "section": "Announcements",
@@ -1351,7 +1351,7 @@
       "pass": true,
       "detail": "the server answered 403",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:22 IST"
+      "at": "09 Dec 2026, 12:37:05 IST"
     },
     {
       "section": "Announcements",
@@ -1359,7 +1359,7 @@
       "pass": true,
       "detail": "Read by 0 of 9",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:22 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1367,7 +1367,7 @@
       "pass": true,
       "detail": "{\"alert\":1,\"quiet\":0,\"muted\":false,\"online\":false,\"current\":false,\"preview\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:22 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1375,7 +1375,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:22 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1383,7 +1383,7 @@
       "pass": true,
       "detail": "Read by 1 of 9",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:23 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1391,7 +1391,7 @@
       "pass": true,
       "detail": "Read by 2 of 9",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:23 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1399,7 +1399,7 @@
       "pass": true,
       "detail": "2 of 9 people have marked it as read (22%)",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:23 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1407,7 +1407,7 @@
       "pass": true,
       "detail": "the confirmation was answered with 200",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:23 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1415,7 +1415,7 @@
       "pass": true,
       "detail": "{\"thread\":true,\"pin\":false}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:23 IST"
+      "at": "09 Dec 2026, 12:37:06 IST"
     },
     {
       "section": "Announcements",
@@ -1423,7 +1423,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:23 IST"
+      "at": "09 Dec 2026, 12:37:07 IST"
     },
     {
       "section": "Announcements",
@@ -1431,7 +1431,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:23 IST"
+      "at": "09 Dec 2026, 12:37:07 IST"
     },
     {
       "section": "Announcements",
@@ -1439,7 +1439,7 @@
       "pass": true,
       "detail": "announcements",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:24 IST"
+      "at": "09 Dec 2026, 12:37:07 IST"
     },
     {
       "section": "Reconnecting",
@@ -1447,7 +1447,7 @@
       "pass": true,
       "detail": "{\"state\":\"offline\",\"text\":\"You are offline. TeamTalk reconnects by itself when your connection is back.\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:24 IST"
+      "at": "09 Dec 2026, 12:37:07 IST"
     },
     {
       "section": "Reconnecting",
@@ -1455,7 +1455,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:26 IST"
+      "at": "09 Dec 2026, 12:37:09 IST"
     },
     {
       "section": "Reconnecting",
@@ -1463,7 +1463,7 @@
       "pass": true,
       "detail": "{\"state\":\"online\",\"text\":\"Connected again. Everything is up to date.\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:26 IST"
+      "at": "09 Dec 2026, 12:37:10 IST"
     },
     {
       "section": "Reconnecting",
@@ -1471,7 +1471,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:26 IST"
+      "at": "09 Dec 2026, 12:37:10 IST"
     },
     {
       "section": "Reconnecting",
@@ -1479,15 +1479,15 @@
       "pass": true,
       "detail": "{\"state\":\"reconnecting\",\"text\":\"Connection lost. Reconnecting… Try now\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:26 IST"
+      "at": "09 Dec 2026, 12:37:10 IST"
     },
     {
       "section": "Reconnecting",
       "name": "Maya writes a message meanwhile: it is kept on her page and shown as still being sent",
       "pass": true,
-      "detail": "MF Maya Fernandes Sending… Written while the server was away xgrzmkt",
+      "detail": "MF Maya Fernandes Sending… Written while the server was away xnmlfwc",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:26 IST"
+      "at": "09 Dec 2026, 12:37:10 IST"
     },
     {
       "section": "Reconnecting",
@@ -1495,7 +1495,7 @@
       "pass": true,
       "detail": "{\"state\":\"reconnecting\",\"text\":\"Waking up the server. On free hosting this can take up to a minute. Your messages are safe. Try now\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:29 IST"
+      "at": "09 Dec 2026, 12:37:13 IST"
     },
     {
       "section": "Reconnecting",
@@ -1503,7 +1503,7 @@
       "pass": true,
       "detail": "{\"state\":\"online\",\"text\":\"Connected again. Everything is up to date.\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:41 IST"
+      "at": "09 Dec 2026, 12:37:27 IST"
     },
     {
       "section": "Reconnecting",
@@ -1511,7 +1511,7 @@
       "pass": true,
       "detail": "1 on her page",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:44 IST"
+      "at": "09 Dec 2026, 12:37:28 IST"
     },
     {
       "section": "Reconnecting",
@@ -1519,7 +1519,7 @@
       "pass": true,
       "detail": "{\"state\":\"online\",\"text\":\"Connected again. Everything is up to date.\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:56 IST"
+      "at": "09 Dec 2026, 12:37:38 IST"
     },
     {
       "section": "Reconnecting",
@@ -1527,7 +1527,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:56 IST"
+      "at": "09 Dec 2026, 12:37:38 IST"
     },
     {
       "section": "Reconnecting",
@@ -1535,15 +1535,15 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:56 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Link previews",
       "name": "Maya posts a link: a preview with the title, the site and a description appears for Arjun and for her",
       "pass": true,
-      "detail": "The release notes are up: http://127.0.0.1:5314/release-notes-xbjwflr Sunbird Blog Release notes for version 1.4 Everything that changed in this release. 👍 ❤️ 😂",
+      "detail": "The release notes are up: http://127.0.0.1:5314/release-notes-xlpwjkr Sunbird Blog Release notes for version 1.4 Everything that changed in this release. 👍 ❤️ 😂",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:56 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Link previews",
@@ -1551,15 +1551,15 @@
       "pass": true,
       "detail": "1 request(s) to the test website",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:56 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Link previews",
       "name": "Arjun sees the title as a link that opens in a new tab and does not tell the other site where he came from",
       "pass": true,
-      "detail": "{\"href\":\"http://127.0.0.1:5314/release-notes-xbjwflr\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer nofollow\"}",
+      "detail": "{\"href\":\"http://127.0.0.1:5314/release-notes-xlpwjkr\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer nofollow\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:56 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Link previews",
@@ -1567,7 +1567,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:56 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Link previews",
@@ -1575,7 +1575,7 @@
       "pass": true,
       "detail": "1 request(s) to the test website in all",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:57 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Link previews",
@@ -1583,7 +1583,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:57 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Link previews",
@@ -1591,7 +1591,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:57 IST"
+      "at": "09 Dec 2026, 12:37:41 IST"
     },
     {
       "section": "Dark mode",
@@ -1599,7 +1599,7 @@
       "pass": true,
       "detail": "{\"dark\":false,\"page\":\"rgb(255, 255, 255)\",\"bar\":\"#1d1b33\",\"saved\":\"system\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:57 IST"
+      "at": "09 Dec 2026, 12:37:42 IST"
     },
     {
       "section": "Dark mode",
@@ -1607,7 +1607,7 @@
       "pass": true,
       "detail": "{\"dark\":true,\"page\":\"rgb(20, 21, 26)\",\"bar\":\"#0f1015\",\"saved\":\"dark\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:57 IST"
+      "at": "09 Dec 2026, 12:37:42 IST"
     },
     {
       "section": "Dark mode",
@@ -1615,7 +1615,7 @@
       "pass": true,
       "detail": "dark before the app had loaded: true; {\"dark\":true,\"page\":\"rgb(20, 21, 26)\",\"bar\":\"#0f1015\",\"saved\":\"dark\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:57 IST"
+      "at": "09 Dec 2026, 12:37:42 IST"
     },
     {
       "section": "Dark mode",
@@ -1623,7 +1623,7 @@
       "pass": true,
       "detail": "{\"dark\":false,\"page\":\"rgb(255, 255, 255)\",\"bar\":\"#1d1b33\",\"saved\":\"light\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:58 IST"
+      "at": "09 Dec 2026, 12:37:42 IST"
     },
     {
       "section": "Dark mode",
@@ -1631,7 +1631,7 @@
       "pass": true,
       "detail": "{\"dark\":true,\"page\":\"rgb(20, 21, 26)\",\"bar\":\"#0f1015\",\"saved\":\"system\"}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:58 IST"
+      "at": "09 Dec 2026, 12:37:42 IST"
     },
     {
       "section": "Dark mode",
@@ -1639,7 +1639,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:58 IST"
+      "at": "09 Dec 2026, 12:37:42 IST"
     },
     {
       "section": "Dark mode",
@@ -1647,7 +1647,7 @@
       "pass": true,
       "detail": "shown as chosen: true; dark: true; back to the device: true",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:58 IST"
+      "at": "09 Dec 2026, 12:37:43 IST"
     },
     {
       "section": "Phone layout",
@@ -1655,7 +1655,7 @@
       "pass": true,
       "detail": "{\"width\":390,\"narrow\":true,\"touch\":true}",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:59 IST"
+      "at": "09 Dec 2026, 12:37:45 IST"
     },
     {
       "section": "Phone layout",
@@ -1663,7 +1663,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:23:59 IST"
+      "at": "09 Dec 2026, 12:37:45 IST"
     },
     {
       "section": "Phone layout",
@@ -1671,7 +1671,7 @@
       "pass": true,
       "detail": "general",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:45 IST"
     },
     {
       "section": "Phone layout",
@@ -1679,7 +1679,7 @@
       "pass": true,
       "detail": "{\"lists\":0,\"main\":390,\"boxBottom\":785,\"height\":844}",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1687,7 +1687,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1695,7 +1695,7 @@
       "pass": true,
       "detail": "{\"left\":0,\"right\":320}",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1703,7 +1703,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1711,7 +1711,7 @@
       "pass": true,
       "detail": "random",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1719,7 +1719,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1727,7 +1727,7 @@
       "pass": true,
       "detail": "More actions",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1735,7 +1735,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1743,7 +1743,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1751,7 +1751,7 @@
       "pass": true,
       "detail": "{\"role\":\"dialog\",\"left\":0,\"width\":390}",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:00 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1759,7 +1759,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:01 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1767,7 +1767,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:01 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1775,7 +1775,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:01 IST"
+      "at": "09 Dec 2026, 12:37:46 IST"
     },
     {
       "section": "Phone layout",
@@ -1783,7 +1783,7 @@
       "pass": true,
       "detail": "{\"right\":374,\"inner\":755,\"shown\":356}",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:01 IST"
+      "at": "09 Dec 2026, 12:37:47 IST"
     },
     {
       "section": "Phone layout",
@@ -1791,7 +1791,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:01 IST"
+      "at": "09 Dec 2026, 12:37:47 IST"
     },
     {
       "section": "Phone layout",
@@ -1799,7 +1799,7 @@
       "pass": true,
       "detail": "{\"left\":0,\"width\":390,\"top\":96,\"bottom\":844,\"height\":844}",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:01 IST"
+      "at": "09 Dec 2026, 12:37:47 IST"
     },
     {
       "section": "Phone layout",
@@ -1807,7 +1807,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:01 IST"
+      "at": "09 Dec 2026, 12:37:47 IST"
     },
     {
       "section": "Pop-up messages keep clear of the controls",
@@ -1815,7 +1815,7 @@
       "pass": true,
       "detail": "the pop-up reaches from 166 to 220, the tabs end at 98; it lies on: nothing",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:02 IST"
+      "at": "09 Dec 2026, 12:37:48 IST"
     },
     {
       "section": "Pop-up messages keep clear of the controls",
@@ -1823,7 +1823,7 @@
       "pass": true,
       "detail": "the pop-up starts at 166, the bar ends at 158; it lies on: nothing",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:03 IST"
+      "at": "09 Dec 2026, 12:37:49 IST"
     },
     {
       "section": "Pop-up messages keep clear of the controls",
@@ -1831,7 +1831,7 @@
       "pass": true,
       "detail": "the pop-up reaches from 100 to 164, the form starts at 171; it lies on: nothing",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:03 IST"
+      "at": "09 Dec 2026, 12:37:49 IST"
     },
     {
       "section": "Pop-up messages keep clear of the controls",
@@ -1839,7 +1839,7 @@
       "pass": true,
       "detail": "the pop-up reaches from 282 to 336, the tabs end at 98; it lies on: nothing",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:05 IST"
+      "at": "09 Dec 2026, 12:37:51 IST"
     },
     {
       "section": "Pop-up messages keep clear of the controls",
@@ -1847,7 +1847,7 @@
       "pass": true,
       "detail": "the pop-up starts at 162, the bar ends at 154; it lies on: nothing",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:05 IST"
+      "at": "09 Dec 2026, 12:37:51 IST"
     },
     {
       "section": "Pop-up messages keep clear of the controls",
@@ -1855,7 +1855,7 @@
       "pass": true,
       "detail": "the pop-up reaches from 215 to 279, the form starts at 287; it lies on: nothing",
       "shots": [],
-      "at": "08 Dec 2026, 11:24:06 IST"
+      "at": "09 Dec 2026, 12:37:52 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1863,7 +1863,7 @@
       "pass": true,
       "detail": "43 of 43 screens",
       "shots": [],
-      "at": "08 Dec 2026, 11:25:07 IST"
+      "at": "09 Dec 2026, 12:38:56 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1871,7 +1871,7 @@
       "pass": true,
       "detail": "43 screens: 43 looked at in the light theme and 43 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
       "shots": [],
-      "at": "08 Dec 2026, 11:25:07 IST"
+      "at": "09 Dec 2026, 12:38:56 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1879,7 +1879,7 @@
       "pass": true,
       "detail": "43 screens; 0 with something sticking out",
       "shots": [],
-      "at": "08 Dec 2026, 11:25:07 IST"
+      "at": "09 Dec 2026, 12:38:56 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1887,7 +1887,7 @@
       "pass": true,
       "detail": "a pop-up was shown on 43 of 43 screens; 0 time(s) it lay on something",
       "shots": [],
-      "at": "08 Dec 2026, 11:25:07 IST"
+      "at": "09 Dec 2026, 12:38:56 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1895,7 +1895,7 @@
       "pass": true,
       "detail": "43 of 43 screens",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:12 IST"
+      "at": "09 Dec 2026, 12:40:03 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1903,7 +1903,7 @@
       "pass": true,
       "detail": "43 screens: 43 looked at in the light theme and 43 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:12 IST"
+      "at": "09 Dec 2026, 12:40:03 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1911,7 +1911,7 @@
       "pass": true,
       "detail": "43 screens; 0 with something sticking out",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:12 IST"
+      "at": "09 Dec 2026, 12:40:03 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1919,7 +1919,7 @@
       "pass": true,
       "detail": "a pop-up was shown on 43 of 43 screens; 0 time(s) it lay on something",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:12 IST"
+      "at": "09 Dec 2026, 12:40:03 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1927,7 +1927,7 @@
       "pass": true,
       "detail": "2 of 2 screens",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:14 IST"
+      "at": "09 Dec 2026, 12:40:05 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1935,7 +1935,7 @@
       "pass": true,
       "detail": "2 screens: 2 looked at in the light theme and 2 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:14 IST"
+      "at": "09 Dec 2026, 12:40:05 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1943,7 +1943,7 @@
       "pass": true,
       "detail": "2 screens; 0 with something sticking out",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:14 IST"
+      "at": "09 Dec 2026, 12:40:05 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1951,7 +1951,7 @@
       "pass": true,
       "detail": "2 of 2 screens",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:17 IST"
+      "at": "09 Dec 2026, 12:40:09 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1959,7 +1959,7 @@
       "pass": true,
       "detail": "2 screens: 2 looked at in the light theme and 2 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:17 IST"
+      "at": "09 Dec 2026, 12:40:09 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1967,7 +1967,7 @@
       "pass": true,
       "detail": "2 screens; 0 with something sticking out",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:17 IST"
+      "at": "09 Dec 2026, 12:40:09 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1975,7 +1975,7 @@
       "pass": true,
       "detail": "2 of 2 screens",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1983,7 +1983,7 @@
       "pass": true,
       "detail": "2 screens: 2 looked at in the light theme and 2 in the dark theme, with every default rule of axe-core; 0 screen view(s) with a problem, 0 with something left undecided",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Accessibility and layout on every screen",
@@ -1991,7 +1991,7 @@
       "pass": true,
       "detail": "2 screens; 0 with something sticking out",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -1999,7 +1999,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2007,7 +2007,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2015,7 +2015,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2023,7 +2023,7 @@
       "pass": true,
       "detail": "ws://127.0.0.1:4313/ws",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2031,7 +2031,7 @@
       "pass": true,
       "detail": "guard loaded 2 time(s), 0 attempt(s) blocked",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2039,7 +2039,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2047,7 +2047,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2055,7 +2055,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:20 IST"
+      "at": "09 Dec 2026, 12:40:12 IST"
     },
     {
       "section": "Behind the scenes",
@@ -2063,7 +2063,7 @@
       "pass": true,
       "detail": "",
       "shots": [],
-      "at": "08 Dec 2026, 11:26:21 IST"
+      "at": "09 Dec 2026, 12:40:13 IST"
     }
   ]
 }

@@ -1016,12 +1016,22 @@ try {
       }, 3000);
       const info = value ? await about(value) : {};
       await check('Maya presses "Monday at 9:00 am": the date field shows the coming Monday at 9:00', info.day === 1 && info.hour === 9 && info.minute === 0 && info.daysAhead > 1 && info.daysAhead <= 7, String(value));
+    } else {
+      // A Sunday run must prove that Tomorrow already covers Monday, not silently skip coverage.
+      const day = await maya.evaluate(() => new Date().getDay());
+      const info = await about(await fieldValue(maya, 'Date and time'));
+      await check('Maya is not offered a duplicate Monday shortcut when Tomorrow already means Monday', day === 0 && info.day === 1 && info.hour === 9 && info.minute === 0, `browser weekday ${day}; tomorrow weekday ${info.day}`);
     }
     if (shortcuts.includes('Today at 2:00 pm')) {
       await click(maya, 'Today at 2:00 pm');
       const today = await local(0, 14);
       const setToday = await eventually(async () => (await fieldValue(maya, 'Date and time')) === today, 3000);
       await check('Maya presses "Today at 2:00 pm": the date field shows today at 14:00', Boolean(setToday), `${await fieldValue(maya, 'Date and time')} (expected ${today})`);
+    } else {
+      // The app stops offering this shortcut at 13:00. Keep an assertion on evening runs too;
+      // a missing morning shortcut must still fail rather than reduce the recorded check count.
+      const hour = await maya.evaluate(() => new Date().getHours());
+      await check('Maya is not offered Today at 2:00 pm after its 1:00 pm cutoff', hour >= 13, `browser hour ${hour}`);
     }
     await click(maya, 'In 30 minutes');
     const soon = await eventually(async () => {

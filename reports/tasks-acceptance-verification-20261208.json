@@ -1,0 +1,101 @@
+{
+  "scope": "Retrospective local acceptance verification, not deployment or a security/privacy certification",
+  "policy": "PROVISIONAL_LOCAL_NOT_APPROVED_FOR_LIVE_GRANTS_OR_DEPLOYMENT",
+  "acceptanceReport": "reports/acceptance-20261208165906-0e3180f6.json",
+  "acceptanceReportSha256": "b1ea0980304e26db28c8adb4a3ce42cdf97c6a0f6205396b770fbe663fac089d",
+  "startedIst": "8 Dec 2026, 22:29:06 IST",
+  "finishedIst": "8 Dec 2026, 23:02:54 IST",
+  "completePipelines": 3,
+  "requiredPipelines": 3,
+  "passedStages": 42,
+  "totalStages": 42,
+  "baselineCommit": "20c456ab65d881df05bff102f92db13933215821",
+  "headMatchedBaselineAtVerification": true,
+  "stagedPathsAtVerification": 0,
+  "source": {
+    "fileCount": 179,
+    "sha256": "c3f611ceee545063c1c82a2b84c8b2fc28c568847ca8e4c5bd548816cd59bdbd",
+    "actualPathSetMatched": true,
+    "allManifestBytesMatched": true,
+    "scope": "Application, tests, configuration and tools selected by the acceptance manifest; documentation and reports are excluded"
+  },
+  "stageLogs": { "hashesChecked": 42, "mismatches": 0 },
+  "browserResults": { "hashesChecked": 24, "mismatches": 0 },
+  "perPipeline": {
+    "syntaxScripts": 20,
+    "typecheck": "passed",
+    "tools": { "passed": 5, "total": 5 },
+    "backend": { "passed": 681, "total": 681, "suites": 21 },
+    "frontend": { "passed": 291, "total": 291, "suites": 10 },
+    "productionBuild": "passed_with_retained_warnings",
+    "originalBrowser": { "passed": 256, "total": 256 },
+    "employeeLinkProduction": { "passed": 54, "total": 54 },
+    "employeeLinkStrictMode": { "passed": 54, "total": 54 },
+    "otpProduction": { "passed": 33, "total": 33 },
+    "otpStrictMode": { "passed": 33, "total": 33 },
+    "collaboration": { "passed": 43, "total": 43 },
+    "rolesAudit": { "passed": 29, "total": 29 },
+    "tasks": { "passed": 62, "total": 62, "notRun": 0 }
+  },
+  "taskRuns": ["2a7f0a8e769ceb3e4f3cd190", "a288d426cbc316b6f7d8513d", "ff1ced196c78beb560ce7e9c"],
+  "eachTaskRun": {
+    "visualAuditCases": 20,
+    "axeViolations": 0,
+    "axeUnresolved": 0,
+    "axeWaivers": 0,
+    "nativePhoneScrollCases": 2,
+    "nativeTabStripCases": 2,
+    "unexpectedActorErrors": 0,
+    "rootWarnings": 0,
+    "mediaRequests": 0,
+    "externalRequestsBlocked": 0,
+    "guardBlocks": 0,
+    "intentional401Counter": 0,
+    "syntheticHttp404": 2,
+    "syntheticConsoleResource404": 2,
+    "completedFaultProbes": 3,
+    "faultEvidenceIsNotServerAuthorityProof": true,
+    "orderedCleanupPassed": true
+  },
+  "warnings": {
+    "frontendUnitNodeLocalStorageWarningsPerPipeline": [1, 1, 1],
+    "productionChunkSizeWarningPerPipeline": [true, true, true],
+    "ineffectiveConfigDynamicImportNoticePerPipeline": [true, true, true],
+    "finalMainChunkKB": 934.92,
+    "finalMainChunkGzipKB": 281.90,
+    "chunkWarningLimitKB": 900,
+    "rolesAuditWarningsPerPipeline": [0, 0, 0],
+    "collaborationServerWarningsPerPipeline": [0, 3, 0],
+    "collaborationWarningPhase": "After stopping=true, inferred from unchanged issue() behavior and successful no-issue reports",
+    "collaborationWarningCause": "Unknown; console.warn arguments are discarded by the unchanged harness and no raw warning log is retained",
+    "warningPoliciesWereWeakened": false,
+    "historicalTestWarn01Resolved": false
+  },
+  "collaborationTiming": {
+    "driverProcessSeconds": [54, 367, 372],
+    "internalReportedSeconds": [28, 30, 33],
+    "gapCauseAndPhaseEstablished": false
+  },
+  "independentPortVerification": {
+    "method": "Bind and immediately close a fresh server on each fixed fixture port at 127.0.0.1 after all pipelines ended",
+    "ports": [4313, 5313, 5314, 54341, 4316, 5316, 54346, 4317, 5317, 54347, 4318, 5318, 54348, 4320, 5320, 54350, 4321, 5321, 54351, 54310],
+    "checked": 20,
+    "allReleased": true
+  },
+  "reviewedScreenshots": [
+    { "path": "reports/screenshots/tasks/ff1ced196c78beb560ce7e9c/task-list-1440-light.png", "sha256": "61563c6ba876bd85a3b82798948b44b42625b4df58d0c81372d103dde6bc362e" },
+    { "path": "reports/screenshots/tasks/ff1ced196c78beb560ce7e9c/task-details-390-dark.png", "sha256": "62aa59e45746c4ed194117a6bb9e8bddb7b5f42e364300ac5fcde1d4b3f3e732" },
+    { "path": "reports/screenshots/tasks/ff1ced196c78beb560ce7e9c/hierarchy-390-light.png", "sha256": "84e841bb9b5327de8183e84e426b1396580fc7582f8812aa4df26bfa0b0f6172" },
+    { "path": "reports/screenshots/tasks/ff1ced196c78beb560ce7e9c/administration-1440-dark.png", "sha256": "e0431ddd71adaefbb4952adacf56f5ab48cb51fdba04fdb4323adbe856e82b91" },
+    { "path": "reports/screenshots/tasks/ff1ced196c78beb560ce7e9c/hr-performance-390-dark.png", "sha256": "956b80ce8b95e773c2bd87ea3d6d471020efe598402f598ff9cc6e58eb4cad21" }
+  ],
+  "screenshotsRemainPrivateAndUnpublished": true,
+  "limitations": [
+    "No live task, hierarchy, HR-grant, status, provider or deployment activity is covered.",
+    "Three passing pipelines preserve the existing warning/error policies; they do not prove every warning harmless.",
+    "Task-specific enrollment mode remains disabled; physical devices, NAT/TURN, cross-browser and large-organization load are not certified.",
+    "Five final-run images were visually inspected; all twenty views per task run were automatically audited.",
+    "The final publication candidate/privacy review and separate user policy/deployment approvals remain outstanding.",
+    "Any application/test/config/tool source change invalidates this frozen-source acceptance."
+  ]
+}

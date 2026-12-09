@@ -6,6 +6,7 @@ import { CHANNEL_NAME_RE, formatBytes, formatFull, formatFuture, isDndActive, mi
 import { askDesktopPermission, desktopPermission, playPing } from '../lib/notify.ts';
 import { effectivePresence, presenceConnection, presenceLabel } from '../lib/presence.ts';
 import { acceptablePassword, PASSWORD_RULE } from '../lib/password-policy.ts';
+import { canViewWorkspaceFile } from '../lib/workspace-sections.ts';
 import {
   addMembers,
   answerConfirm,
@@ -942,8 +943,15 @@ function AcksModal({ messageId }: { messageId: number }) {
 
 function ImageModal({ file }: { file: FileDto }) {
   const token = useApp((s) => s.fileToken?.token ?? '');
+  const allowed = useApp((s) => canViewWorkspaceFile(file.channelId, s));
   const ref = useRef<HTMLDivElement>(null);
   useDialogFocus(ref);
+  useEffect(() => {
+    const modal = useApp.getState().modal;
+    if (!allowed && modal?.kind === 'image' && modal.file.id === file.id) close();
+  }, [allowed, file.id]);
+  // Hide during render, before the effect clears modal state; do not retain a decoded private image.
+  if (!allowed) return null;
   return (
     <div
       ref={ref}

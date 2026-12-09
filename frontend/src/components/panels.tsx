@@ -2,8 +2,10 @@
 // search, mentions and replies, saved messages and scheduled messages.
 import { Archive, ArchiveRestore, AtSign, Bookmark, CalendarClock, Download, FileText, LogOut, Megaphone, MessageSquareText, Pencil, Pin, Search, UserMinus, UserPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { api, errorMessage, fileUrl } from '../lib/api.ts';
+import { api, fileUrl } from '../lib/api.ts';
 import { channelTitle, formatFull, formatFuture, formatShortDate, plural, relativeTime, startOfLocalDay } from '../lib/format.ts';
+import { useWorkspaceRead } from '../lib/workspace-requests.ts';
+import { canReadWorkspaceChannel, searchContinuation } from '../lib/workspace-sections.ts';
 import {
   askConfirm,
   attempt,
@@ -275,7 +277,7 @@ function PinsTab({ channel }: { channel: ChannelDto }) {
 
 type FileFilter = 'all' | 'image' | 'document';
 
-function FileRow({ file, showChannel = false, snippet }: { file: FileDto; showChannel?: boolean; snippet?: string }) {
+function FileRow({ file, showChannel = false, snippet, largeTargets = false }: { file: FileDto; showChannel?: boolean; snippet?: string; largeTargets?: boolean }) {
   const token = useApp((s) => s.fileToken?.token ?? '');
   const uploader = useApp((s) => s.users[file.uploaderId]);
   const channel = useApp((s) => s.channels[file.channelId]);
@@ -305,11 +307,11 @@ function FileRow({ file, showChannel = false, snippet }: { file: FileDto; showCh
         )}
       </div>
       {file.messageId !== null && (
-        <IconButton size="sm" label={`Show ${file.name} in the conversation`} onClick={() => void attempt(jumpToMessageId(file.messageId as number), 'That message could not be opened.')}>
+        <IconButton size="sm" className={largeTargets ? 'min-h-11 min-w-11' : undefined} label={`Show ${file.name} in the conversation`} onClick={() => void attempt(jumpToMessageId(file.messageId as number), 'That message could not be opened.')}>
           <MessageSquareText size={15} />
         </IconButton>
       )}
-      <a href={fileUrl(file.id, token, { download: true })} download={file.name} aria-label={`Download ${file.name}`} title="Download" className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-mute hover:text-fg">
+      <a href={fileUrl(file.id, token, { download: true })} download={file.name} aria-label={`Download ${file.name}`} title="Download" className={cx('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-mute hover:text-fg', largeTargets && 'min-h-11 min-w-11')}>
         <Download size={15} aria-hidden="true" />
       </a>
     </div>
@@ -433,23 +435,21 @@ function DetailsPanel({ tab }: { tab: DetailsTab }) {
 
 const SEARCH_PAGE = 20;
 
-function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
+function SearchPanel({ initialChannelId, initialType = 'messages' }: { initialChannelId?: number; initialType?: 'messages' | 'files' }) {
   const channels = useApp((s) => s.channels);
   const memberships = useApp((s) => s.memberships);
   const users = useApp((s) => s.users);
   const meId = useApp((s) => s.me?.id ?? 0);
+  const fileRevision = useApp((s) => s.rev.files);
+  const media = initialType === 'files';
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
-  const [type, setType] = useState<'messages' | 'files'>('messages');
+  const [type, setType] = useState<'messages' | 'files'>(initialType);
   const [channelId, setChannelId] = useState(initialChannelId ? String(initialChannelId) : '');
   const [userId, setUserId] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [sort, setSort] = useState<SearchSort | ''>('');
-  const [result, setResult] = useState<SearchResponse | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const seq = useRef(0);
   const box = useRef<HTMLInputElement>(null);
 
   // The cursor starts in the search box, also when the panel sits beside the conversation.
@@ -467,49 +467,29 @@ function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
   const hasFilter = channelId !== '' || userId !== '' || fromDate !== null || toDate !== null;
   const ready = (query !== '' || hasFilter) && !badRange;
 
-  const run = async (offset: number) => {
-    const mine = ++seq.current;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await api.get<SearchResponse>('/api/search', {
-        q: query,
-        type,
-        channelId: channelId || undefined,
-        userId: userId || undefined,
-        from: fromDate?.toISOString(),
-        to: toDate?.toISOString(),
-        sort: sort || undefined,
-        offset,
-        limit: SEARCH_PAGE,
-      });
-      if (mine !== seq.current) return;
-      setResult((current) => (offset === 0 || !current ? res : { ...res, messages: [...current.messages, ...res.messages], files: [...current.files, ...res.files] }));
-    } catch (err) {
-      if (mine === seq.current) setError(errorMessage(err, 'The search could not be run. Please try again.'));
-    } finally {
-      if (mine === seq.current) setBusy(false);
-    }
+  const criteria = {
+    q: query, type, channelId: channelId || undefined, userId: userId || undefined,
+    from: fromDate?.toISOString(), to: toDate?.toISOString(), sort: sort || undefined,
+  };
+  const searchPage = (offset: number, signal: AbortSignal) => api.get<SearchResponse>('/api/search', { ...criteria, offset, limit: SEARCH_PAGE }, { signal });
+  const { data: result, loading: busy, error, available, refresh, readMore } = useWorkspaceRead<SearchResponse>(
+    `search:${JSON.stringify(criteria)}:${type === 'files' ? fileRevision : 0}`, (signal) => searchPage(0, signal), ready, 'The search could not be run. Please try again.',
+  );
+  const showMore = () => {
+    if (!result || searchContinuation(type === 'messages' ? result.messages.length : result.files.length, result.total, result.hasMore) !== 'more') return;
+    readMore(
+      (previous, signal) => searchPage(type === 'messages' ? previous.messages.length : previous.files.length, signal),
+      (previous, next) => ({ ...next, messages: [...previous.messages, ...next.messages], files: [...previous.files, ...next.files] }),
+    );
   };
 
-  useEffect(() => {
-    if (!ready) {
-      seq.current += 1;
-      setResult(null);
-      setBusy(false);
-      setError(null);
-      return;
-    }
-    void run(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, type, channelId, userId, from, to, sort, ready]);
-
   const channelOptions = Object.values(channels)
-    .filter((c) => c.kind === 'channel' || memberships[c.id])
+    .filter((c) => canReadWorkspaceChannel(c, memberships))
     .map((c) => ({ id: c.id, label: channelTitle(c, users, meId) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const people = Object.values(users).sort((a, b) => a.name.localeCompare(b.name));
   const shown = result ? (type === 'messages' ? result.messages.length : result.files.length) : 0;
+  const continuation = searchContinuation(shown, result?.total ?? 0, result?.hasMore ?? false);
   const clear = () => {
     setChannelId('');
     setUserId('');
@@ -520,28 +500,29 @@ function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
 
   return (
     <>
-      <PanelHeader title="Search" />
+      <PanelHeader title={media ? 'Media' : 'Search'} subtitle={media ? 'Shared file search · current access only' : undefined} />
       <div className="shrink-0 space-y-2 border-b border-line p-3">
+        {media && <p className="text-xs text-fg-mute">Media reuses TeamTalk’s shared file search. Search pictures and documents in public channels and private conversations you can currently read.</p>}
         <div className="relative">
           <Search size={16} className="pointer-events-none absolute left-3 top-3 text-fg-mute" aria-hidden="true" />
-          <input ref={box} data-autofocus type="search" className="field pl-9" placeholder="Search messages and files" aria-label="Search messages and files" value={text} onChange={(event) => setText(event.target.value)} />
+          <input ref={box} data-autofocus type="search" className="field min-h-11 pl-9" placeholder={media ? 'Search shared files' : 'Search messages and files'} aria-label={media ? 'Search shared files' : 'Search messages and files'} value={text} onChange={(event) => setText(event.target.value)} />
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label="What to search" className="flex gap-1.5">
+          {!media && <div role="group" aria-label="What to search" className="flex gap-1.5">
             {(['messages', 'files'] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={type === value}
                 onClick={() => setType(value)}
-                className={cx('h-8 rounded-full border px-3 text-[13px] font-medium', type === value ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-fg-soft hover:bg-soft')}
+                className={cx('min-h-11 rounded-full border px-3 text-[13px] font-medium', type === value ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-fg-soft hover:bg-soft')}
               >
                 {value === 'messages' ? 'Messages' : 'Files'}
               </button>
             ))}
-          </div>
+          </div>}
           {hasFilter && (
-            <button type="button" className="ml-auto rounded text-[13px] font-semibold text-accent-text hover:underline" onClick={clear}>
+            <button type="button" className="ml-auto min-h-11 rounded text-[13px] font-semibold text-accent-text hover:underline" onClick={clear}>
               Clear filters
             </button>
           )}
@@ -549,7 +530,7 @@ function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs font-medium text-fg-soft">
             In
-            <select className="field mt-0.5" value={channelId} onChange={(event) => setChannelId(event.target.value)}>
+            <select className="field mt-0.5 min-h-11" value={channelId} onChange={(event) => setChannelId(event.target.value)}>
               <option value="">Any conversation</option>
               {channelOptions.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -560,7 +541,7 @@ function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
           </label>
           <label className="text-xs font-medium text-fg-soft">
             {type === 'messages' ? 'From person' : 'Shared by'}
-            <select className="field mt-0.5" value={userId} onChange={(event) => setUserId(event.target.value)}>
+            <select className="field mt-0.5 min-h-11" value={userId} onChange={(event) => setUserId(event.target.value)}>
               <option value="">Anyone</option>
               {people.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -571,15 +552,15 @@ function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
           </label>
           <label className="text-xs font-medium text-fg-soft">
             On or after
-            <input type="date" className="field mt-0.5" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
+            <input type="date" className="field mt-0.5 min-h-11" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
           </label>
           <label className="text-xs font-medium text-fg-soft">
             On or before
-            <input type="date" className="field mt-0.5" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
+            <input type="date" className="field mt-0.5 min-h-11" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
           </label>
           <label className="col-span-2 text-xs font-medium text-fg-soft">
             Order
-            <select className="field mt-0.5" value={sort} onChange={(event) => setSort(event.target.value as SearchSort | '')}>
+            <select className="field mt-0.5 min-h-11" value={sort} onChange={(event) => setSort(event.target.value as SearchSort | '')}>
               <option value="">{query ? 'Best match first' : 'Newest first'}</option>
               {query && <option value="newest">Newest first</option>}
             </select>
@@ -592,18 +573,20 @@ function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
         )}
       </div>
 
-      <div className="scroll min-h-0 flex-1 p-3" aria-busy={busy}>
+      <div role="region" aria-label={media ? 'Media results' : 'Search results'} tabIndex={0} className="scroll min-h-0 flex-1 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent" aria-busy={busy}>
         <p className="sr-only" role="status">
           {result && !busy ? `${plural(result.total, 'result')} found` : ''}
         </p>
         {error && (
           <Notice tone="danger">
             <span role="alert">{error}</span>
+            <Button className="mt-2 min-h-11" disabled={busy} onClick={refresh}>Try again</Button>
           </Notice>
         )}
+        {!available && <Notice tone="warn"><p role="status">Reconnect to search with your current access. Previously loaded results are cleared while disconnected.</p></Notice>}
         {!ready && !badRange && (
-          <Empty icon={<Search size={22} />} title="Search TeamTalk">
-            Type a word, or choose a conversation, a person or dates. Put words in "quotes" to find an exact phrase.
+          <Empty icon={<Search size={22} />} title={media ? 'Find shared files' : 'Search TeamTalk'}>
+            {media ? 'Enter a word, or choose a conversation, a person or dates to find files. This search needs a word or filter; it does not browse all files with a blank search.' : 'Type a word, or choose a conversation, a person or dates. Put words in "quotes" to find an exact phrase.'}
           </Empty>
         )}
         {ready && !result && busy && (
@@ -628,13 +611,14 @@ function SearchPanel({ initialChannelId }: { initialChannelId?: number }) {
                   ))
                 : result.files.map(({ file, snippet }) => (
                     <li key={file.id}>
-                      <FileRow file={file} showChannel snippet={snippet} />
+                      <FileRow file={file} showChannel snippet={snippet} largeTargets={media} />
                     </li>
                   ))}
             </ul>
-            {result.hasMore && (
+            {continuation === 'limited' && <p role="status" className="mt-3 text-sm text-fg-soft">Showing the first {shown.toLocaleString()} matching results. Narrow your search or filters to see more; the current results have been kept.</p>}
+            {continuation === 'more' && (
               <div className="mt-3 text-center">
-                <Button busy={busy} onClick={() => void run(shown)}>
+                <Button className="min-h-11" busy={busy} onClick={showMore}>
                   Show more results
                 </Button>
               </div>
@@ -749,12 +733,14 @@ function ActivityPanel() {
 
 function SavedPanel() {
   const rev = useApp((s) => s.rev.saved);
-  const { data, loading, error, reload } = useLoader(() => api.get<SavedResponse>('/api/saved'), [rev]);
+  const { data, loading, error, available, refresh } = useWorkspaceRead<SavedResponse>(`saved:${rev}`, (signal) => api.get('/api/saved', undefined, { signal }));
   return (
     <>
       <PanelHeader title="Saved messages" subtitle="Only you can see this list" />
       <div className="scroll min-h-0 flex-1 p-3">
-        {!data && <LoadState loading={loading} error={error} onRetry={reload} what="Your saved messages" />}
+        <p className="mb-3 text-xs text-fg-mute">Starred is a shortcut to this same saved-message list.</p>
+        {!available && <Notice tone="warn">Reconnect to view saved messages with your current access.</Notice>}
+        {!data && available && <LoadState loading={loading} error={error !== null} onRetry={refresh} what="Your saved messages" />}
         {data && data.items.length === 0 && (
           <Empty icon={<Bookmark size={22} />} title="Nothing saved yet">
             Use the bookmark on a message to keep it here for later.
@@ -887,7 +873,7 @@ export function SidePanel() {
     case 'details':
       return <DetailsPanel tab={panel.tab} />;
     case 'search':
-      return <SearchPanel key={panel.channelId ?? 0} initialChannelId={panel.channelId} />;
+      return <SearchPanel key={`${panel.channelId ?? 0}:${panel.initialType ?? 'messages'}`} initialChannelId={panel.channelId} initialType={panel.initialType} />;
     case 'activity':
       return <ActivityPanel />;
     case 'saved':

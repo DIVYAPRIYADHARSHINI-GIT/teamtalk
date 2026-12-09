@@ -99,6 +99,26 @@ export function permissionOverview(options: { employeeAuth: boolean; demoMode: b
         admin: access('admin'), member: access('member'),
         boundary: 'Successful admin account creation, role/status changes, name/title changes and admin password resets only. Reads revalidate the current eligible admin and session in a short transaction. No audit create/update/delete API.',
       },
+      {
+        id: 'tasks.read', action: 'Read assigned tasks, hierarchy and manual performance reviews',
+        admin: 'All task records', member: 'Own records; explicit reporting assignments; all records only with Admin-assigned HR access',
+        boundary: 'Team Leads and Higher-Level Managers monitor only explicitly assigned employees. No inferred or transitive reporting access, job-title grants or new workspace roles. Inactive employees’ history remains scoped; connectivity is not account Active status.',
+      },
+      {
+        id: 'tasks.manage', action: 'Assign task details and submit final manual evaluations',
+        admin: 'All tasks, but never self-review', member: 'Current primary Manager for explicitly assigned employees only; never self-review',
+        boundary: 'New assignments require active, eligible accounts. Assignment is immutable. One final rating from 1 to 5 per completed task locks its details and progress. HR alone, Team Lead and Higher-Level Manager access do not grant assignment or evaluation. No automatic employee score or ranking.',
+      },
+      {
+        id: 'tasks.progress', action: 'Update task progress',
+        admin: 'Own assigned, unreviewed tasks only', member: 'Own assigned, unreviewed tasks only',
+        boundary: 'Managers and HR cannot submit another employee’s progress. Todo requires 0%, done requires 100%, and other states stay below 100%. Stale revisions are rejected.',
+      },
+      {
+        id: 'tasks.hierarchy', action: 'Manage reporting links and HR capability; read task-access history',
+        admin: access('admin'), member: access('member'),
+        boundary: 'Three explicit slots per employee; no self-reporting or cycles. New links and HR grants require active, eligible accounts. Successful changed hierarchy/HR settings append fixed-action history atomically from migration 007, with no backfill or history-write API. Account Active status and its existing protections stay in the existing Admin account API.',
+      },
     ],
     notice: 'History starts with migration 006; there is no backfilled history. Only the listed admin account-management changes are audited, not self-service, channel/message/file/call/meeting activity or failed, denied or no-op requests. Display names are bounded snapshots; emails, credentials and content are not captured as audit fields. History is read-only through the API, not tamper-proof: direct database access can alter it. User deletion nulls identity references but keeps snapshots; the existing demo reset clears history through TRUNCATE CASCADE. No audit retention deletion is added.' +
       (options.demoMode ? ' The demo admin login is public: admin-only access here is not confidential production security.' : ''),

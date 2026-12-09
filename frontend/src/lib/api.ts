@@ -116,7 +116,22 @@ function assertCurrent(session: RequestSession, signal?: AbortSignal): void {
   }
 }
 
-async function send(path: string, options: RequestOptions, session: RequestSession): Promise<Response> {
+// Native fetch aborts its body too; race the reader so even an abort-ignoring body cannot hang us.
+async function withBodyAbort<T>(body: Promise<T>, signal: AbortSignal): Promise<T> {
+  let onAbort!: () => void;
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(signal.reason);
+    signal.addEventListener('abort', onAbort, { once: true });
+    if (signal.aborted) onAbort();
+  });
+  try {
+    return await Promise.race([body, aborted]);
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
+}
+
+async function send<T>(path: string, options: RequestOptions, session: RequestSession, consume: (res: Response) => Promise<T>): Promise<T> {
   const method = options.method ?? 'GET';
   const repeatable = method === 'GET' || options.idempotent === true;
   const deadline = Date.now() + (options.patienceMs ?? DEFAULT_PATIENCE_MS);
@@ -144,66 +159,72 @@ async function send(path: string, options: RequestOptions, session: RequestSessi
       slowRequests += 1;
       publish();
     }, SLOW_AFTER_MS);
-    const settle = () => {
+    let res: Response | undefined;
+    try {
+      try {
+        res = await fetch(url, { method, headers, body, signal: timeout.signal, cache: 'no-store' });
+      } catch {
+        assertCurrent(session, options.signal);
+        // The request never got an answer: no network, the server is asleep, or it took too long.
+        failing = true;
+        if (!(repeatable && Date.now() < deadline)) {
+          throw new ApiError(0, 'network', 'Could not reach the server. Check your connection and try again.');
+        }
+      }
+
+      if (res) {
+        assertCurrent(session, options.signal);
+        // A proxy/server error does not prove a write rolled back: a response can fail after commit.
+        // Only reads or operations with a real idempotency contract may be repeated automatically.
+        const waking = repeatable && (res.status === 502 || res.status === 503 || res.status === 504);
+        if (waking && Date.now() < deadline) {
+          failing = true;
+          timeout.abort(); // Discard the unread proxy body before retrying.
+        } else {
+          failing = false;
+          publish();
+          const assertBodyCurrent = () => {
+            assertCurrent(session, options.signal);
+            if (timeout.signal.aborted) {
+              throw new ApiError(0, 'timeout', 'The server response timed out. The request may have completed. Check the latest data before trying again.');
+            }
+          };
+          assertBodyCurrent();
+          // Body failures are outside the fetch/retry catch: never replay an ambiguous response.
+          let result: T | ApiError;
+          try {
+            result = await withBodyAbort<T | ApiError>(res.ok ? consume(res) : readError(res), timeout.signal);
+          } catch (err) {
+            assertBodyCurrent();
+            throw err;
+          }
+          // readError's non-JSON fallback must not swallow a timeout or sign out a newer identity.
+          assertBodyCurrent();
+          if (!res.ok) {
+            if (res.status === 401 && session?.token) session.owner.onUnauthorized();
+            throw result;
+          }
+          return result as T;
+        }
+      }
+    } finally {
+      // One cleanup per attempt, after the complete body or before a retry's backoff.
       clearTimeout(timer);
       clearTimeout(slowTimer);
       options.signal?.removeEventListener('abort', onCallerAbort);
       if (countedSlow) slowRequests -= 1;
-    };
-
-    let res: Response;
-    try {
-      res = await fetch(url, { method, headers, body, signal: timeout.signal, cache: 'no-store' });
-    } catch (err) {
-      settle();
       publish();
-      assertCurrent(session, options.signal);
-      if (options.signal?.aborted) {
-        publish();
-        throw err;
-      }
-      // The request never got an answer: no network, the server is asleep, or it took too long.
-      failing = true;
-      publish();
-      if (repeatable && Date.now() < deadline) {
-        await sleep(retryDelay(attempt, null));
-        continue;
-      }
-      throw new ApiError(0, 'network', 'Could not reach the server. Check your connection and try again.');
     }
-    settle();
-    publish();
-    assertCurrent(session, options.signal);
-
-    // A proxy/server error does not prove a write rolled back: a response can fail after commit.
-    // Only reads or operations with a real idempotency contract may be repeated automatically.
-    const waking = repeatable && (res.status === 502 || res.status === 503 || res.status === 504);
-    if (waking && Date.now() < deadline) {
-      failing = true;
-      publish();
-      await sleep(retryDelay(attempt, res.headers.get('retry-after')));
-      continue;
-    }
-    failing = false;
-    publish();
-    return res;
+    await sleep(retryDelay(attempt, res?.headers.get('retry-after') ?? null));
   }
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const session = requestSession(options.anonymous);
-  const res = await send(path, options, session);
-  if (!res.ok) {
-    const err = await readError(res);
-    assertCurrent(session, options.signal);
-    if (res.status === 401 && session?.token) session.owner.onUnauthorized();
-    throw err;
-  }
-  assertCurrent(session, options.signal);
-  if (res.status === 204) return undefined as T;
-  const body = options.blob ? await res.blob() : await res.json();
-  assertCurrent(session, options.signal);
-  return body as T;
+  return send(path, options, session, async (res) => {
+    if (res.status === 204) return undefined as T;
+    return (options.blob ? await res.blob() : await res.json()) as T;
+  });
 }
 
 export type Download = { blob: Blob; filename: string; headers: Headers };
@@ -211,27 +232,21 @@ export type Download = { blob: Blob; filename: string; headers: Headers };
 /** Downloads a file that needs the sign-in token (admin exports). */
 async function download(path: string, query?: RequestOptions['query']): Promise<Download> {
   const session = requestSession();
-  const res = await send(path, { query }, session);
-  if (!res.ok) {
-    const err = await readError(res);
-    assertCurrent(session);
-    if (res.status === 401 && session?.token) session.owner.onUnauthorized();
-    throw err;
-  }
-  const disposition = res.headers.get('content-disposition') ?? '';
-  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
-  const plain = /filename="([^"]+)"/i.exec(disposition)?.[1];
-  let filename = plain ?? 'download';
-  if (encoded) {
-    try {
-      filename = decodeURIComponent(encoded);
-    } catch {
-      // keep the plain name
+  return send(path, { query }, session, async (res) => {
+    const disposition = res.headers.get('content-disposition') ?? '';
+    const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
+    const plain = /filename="([^"]+)"/i.exec(disposition)?.[1];
+    let filename = plain ?? 'download';
+    if (encoded) {
+      try {
+        filename = decodeURIComponent(encoded);
+      } catch {
+        // keep the plain name
+      }
     }
-  }
-  const blob = await res.blob();
-  assertCurrent(session);
-  return { blob, filename, headers: res.headers };
+    const blob = await res.blob();
+    return { blob, filename, headers: res.headers };
+  });
 }
 
 export const api = {
