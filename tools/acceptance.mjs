@@ -128,6 +128,11 @@ async function browser(pipeline, key, script, prefix, minimum, extra = {}) {
     stage.frontendMode = evidence.frontendMode;
     if (evidence.frontendMode !== (extra.TEAMTALK_E2E_REACT_MODE ?? 'production')) stage.pass = false;
   }
+  if (key === 'collaboration') {
+    // Teardown diagnostics must not disappear merely because the journey has finished.
+    if (evidence.counts?.nodeNetworkBlocked !== 0 || evidence.counts?.serverWarnings !== 0 || evidence.counts?.serverErrors !== 0
+      || evidence.cleanup?.complete !== true || evidence.cleanup?.poolDrain?.status !== 'passed' || evidence.cleanup.poolDrain.final !== 0) stage.pass = false;
+  }
   if (key === 'tasks') {
     stage.frontendMode = evidence.execution?.frontendMode;
     if (stage.frontendMode !== 'production' || evidence.notRun !== 0 || evidence.planned !== stage.total
@@ -161,14 +166,14 @@ try {
     await command(pipeline, 'typecheck', 'npm', ['run', 'typecheck']);
     await unit(pipeline, 'tools', ['run', 'test:tools'], 5);
     await unit(pipeline, 'backend', ['test', '--prefix', 'backend'], 874);
-    await unit(pipeline, 'frontend', ['test', '--prefix', 'frontend'], 423);
+    await unit(pipeline, 'frontend', ['test', '--prefix', 'frontend'], 474);
     await command(pipeline, 'production-build', 'npm', ['run', 'build'], { NODE_ENV: 'production' });
-    await browser(pipeline, 'original', 'e2e/run.mjs', null, 256);
+    await browser(pipeline, 'original', 'e2e/run.mjs', null, 260);
     await browser(pipeline, 'link-production', 'e2e/employee.mjs', 'employee-browser-', 54, { TEAMTALK_E2E_REACT_MODE: 'production' });
     await browser(pipeline, 'otp-production', 'e2e/otp.mjs', 'otp-browser-', 33, { TEAMTALK_E2E_REACT_MODE: 'production' });
     await browser(pipeline, 'collaboration', 'e2e/collaboration.mjs', 'collaboration-browser-', 43);
     await browser(pipeline, 'roles-audit', 'e2e/rbac.mjs', 'rbac-browser-', 29);
-    await browser(pipeline, 'tasks', 'e2e/tasks.mjs', 'tasks-browser-', 62);
+    await browser(pipeline, 'tasks', 'e2e/tasks.mjs', 'tasks-browser-', 79);
     await browser(pipeline, 'workspace-sections', 'e2e/workspace-sections.mjs', 'workspace-sections-browser-', 83);
     await browser(pipeline, 'link-strictmode', 'e2e/employee.mjs', 'employee-browser-', 54, { TEAMTALK_E2E_REACT_MODE: 'development' });
     await browser(pipeline, 'otp-strictmode', 'e2e/otp.mjs', 'otp-browser-', 33, { TEAMTALK_E2E_REACT_MODE: 'development' });

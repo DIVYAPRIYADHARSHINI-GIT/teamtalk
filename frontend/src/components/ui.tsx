@@ -2,6 +2,7 @@
 import { LoaderCircle, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useAdminAppearance } from '../lib/admin-appearance.tsx';
 import { avatarColor, initials } from '../lib/format.ts';
 import { effectivePresence, presenceLabel } from '../lib/presence.ts';
 import type { Availability, UserDto } from '../types.ts';
@@ -168,13 +169,14 @@ export function useDialogFocus(ref: { current: HTMLElement | null }): void {
 }
 
 export function Dialog({ title, onClose, children, footer, wide = false, top = false }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; top?: boolean }) {
+  const adminAppearance = useAdminAppearance();
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(ref);
 
   return (
     <div
-      className={cx('anim-fade fixed inset-0 flex items-end justify-center bg-overlay sm:items-center sm:p-4', top ? 'z-[70]' : 'z-50')}
+      className={cx('anim-fade fixed inset-0 flex items-end justify-center bg-overlay sm:items-center sm:p-4', adminAppearance && 'admin-theme', top ? 'z-[70]' : 'z-50')}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -218,6 +220,7 @@ export function Dialog({ title, onClose, children, footer, wide = false, top = f
  * Escape, on a click elsewhere, and when scrolling moves its anchor.
  */
 export function Popover({ anchor, onClose, children, label, align = 'end', className }: { anchor: HTMLElement | null; onClose: () => void; children: ReactNode; label: string; align?: 'start' | 'end'; className?: string }) {
+  const adminAppearance = useAdminAppearance();
   const ref = useRef<HTMLDivElement>(null);
   const focusedAnchor = useRef<HTMLElement | null>(null);
   const anchorBox = useRef<{ top: number; left: number } | null>(null);
@@ -299,7 +302,7 @@ export function Popover({ anchor, onClose, children, label, align = 'end', class
       data-popover
       onKeyDown={(event) => { if (anchor.closest('[role="dialog"][aria-modal="true"]')) trapTab(event, ref.current); }}
       // Above the pop-up messages: a menu the person has just opened is never hidden by one.
-      className={cx('anim-pop fixed z-[90] rounded-xl border border-line bg-bg text-fg shadow-pop', className)}
+      className={cx('anim-pop fixed z-[90] rounded-xl border border-line bg-bg text-fg shadow-pop', adminAppearance && 'admin-theme', className)}
       style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
     >
       {children}

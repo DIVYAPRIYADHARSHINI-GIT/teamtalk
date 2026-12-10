@@ -1,0 +1,970 @@
+{
+  "runId": "085c04d6818fb89cf733bdf1",
+  "policy": "LOCAL_SYNTHETIC_FIXTURE_NO_LIVE_GRANTS_OR_DEPLOYMENT_ACTIONS",
+  "startedIst": "9 Dec 2026, 15:52:59 IST",
+  "finishedIst": "9 Dec 2026, 15:53:20 IST",
+  "elapsedMs": 21142,
+  "success": false,
+  "realEmailsSent": 0,
+  "passed": 13,
+  "failed": 1,
+  "notRun": 65,
+  "planned": 79,
+  "checks": [
+    {
+      "id": "preflight",
+      "name": "Fixed local targets, fresh owner-only paths and no shared port reuse",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 4
+    },
+    {
+      "id": "approved-tools",
+      "name": "Load only installed approved browser/database helpers",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 417
+    },
+    {
+      "id": "production-build",
+      "name": "Actual production Vite build with child NODE_ENV=production and local CSP",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 874
+    },
+    {
+      "id": "real-stack",
+      "name": "Real app and new loopback PostgreSQL; mail, seeding, purge and calling disabled",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1261
+    },
+    {
+      "id": "fixtures",
+      "name": "Nine private synthetic accounts; first signup Admin, all others Member",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 141
+    },
+    {
+      "id": "isolated-signin",
+      "name": "Seven incognito contexts with genuine sign-ins and independent localStorage",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 11812
+    },
+    {
+      "id": "initial-task-defaults",
+      "name": "Fresh real context defaults Admin to All tasks and every Member actor to Mine; appearance is Admin-only",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 3418
+    },
+    {
+      "id": "empty-navigation",
+      "name": "Task Management navigation, honest empty tasks and unassigned hierarchy",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 1061
+    },
+    {
+      "id": "reporting-form",
+      "name": "Admin selects Employee and assigns three actual people through the form",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 555
+    },
+    {
+      "id": "hr-form",
+      "name": "Admin grants only the separate local HR read capability through its checkbox",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 546
+    },
+    {
+      "id": "hierarchy-and-authority",
+      "name": "Employee sees all three supervisors; global roles and explicit scopes remain distinct",
+      "pass": true,
+      "status": "passed",
+      "elapsedMs": 28
+    },
+    {
+      "id": "scoped-appearance-light",
+      "name": "Published base colors/font/fields, scoped Admin colors and real Account portals: light",
+      "pass": false,
+      "status": "failed",
+      "code": "DOCUMENT_BASE_TOKENS_CHANGED",
+      "elapsedMs": 631
+    },
+    {
+      "id": "scoped-appearance-dark",
+      "name": "Published base colors/font/fields, scoped Admin colors and real Account portals: dark",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "keyboard-task-sections",
+      "name": "Section tabs: real Tab/arrows/Home/End, wrapping, roving selection and reciprocal live panel links",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "keyboard-task-information",
+      "name": "Information tabs: real Tab/arrows/Home/End, wrapping, roving selection and reciprocal live panel links",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "hierarchy-rejections",
+      "name": "Self, cyclic and stale hierarchy writes reject without audit or WS invalidation",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "manager-create-form",
+      "name": "Primary Manager creates a real assignment; Employee receives it live",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "monitor-permissions",
+      "name": "Team Lead, Higher Manager and HR monitor only; Manager cannot set owner progress",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "outsider-denials",
+      "name": "Outsider cannot read tasks/reviews/scopes or mutate any business rows",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "owner-progress-live",
+      "name": "Only Employee saves progress, visible live to Manager and HR without reload",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "metadata-and-conflict",
+      "name": "Manager edits metadata through UI; stale expectedRevision returns 409 without overwrite",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "unicode-metadata-roundtrip",
+      "name": "API-valid 150/4000-emoji metadata survives priority-only UI editing, native input and restoration",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "masked-task-read-404",
+      "name": "FAULT INJECTION: one read 404 clears detail/parent and revalidates context; not server authority proof",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "masked-task-write-404",
+      "name": "FAULT INJECTION: one write 404 clears detail/parent and revalidates context; not server authority proof",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "pagination-fixtures",
+      "name": "Twenty-five explicitly labelled Admin API fixtures for a distinct second employee",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "real-pagination",
+      "name": "UI next/previous pages match real API cursors, unique IDs and PostgreSQL totals",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "real-filters",
+      "name": "Status, employee and search filters use real scoped API/database counts",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "completion-form",
+      "name": "Employee marks Done at 100%; completion alone produces no rating",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "final-manual-review",
+      "name": "Manager submits one manual rating/comment; Employee and HR see the review live",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "review-locks",
+      "name": "Reviewed metadata/progress and duplicate review are locked; monitors still cannot evaluate",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "manual-performance",
+      "name": "Performance UI/API and bounded employee pages use actual manual ratings, not automatic ranks",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "explicit-scope-refresh",
+      "name": "Real access refresh preserves Admin Mine, Manager Team and HR All; personal counts never become workspace counts",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "admin-overview-shortcuts",
+      "name": "Actual Overview statistics and read-only Manage members, Review access and Task management shortcuts",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-list-1440-light",
+      "name": "task-list: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-details-1440-light",
+      "name": "task-details: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hierarchy-1440-light",
+      "name": "hierarchy: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-administration-1440-light",
+      "name": "administration: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hr-performance-1440-light",
+      "name": "hr-performance: 1440px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-list-390-light",
+      "name": "task-list: 390px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-details-390-light",
+      "name": "task-details: 390px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hierarchy-390-light",
+      "name": "hierarchy: 390px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-administration-390-light",
+      "name": "administration: 390px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hr-performance-390-light",
+      "name": "hr-performance: 390px light, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-list-1440-dark",
+      "name": "task-list: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-details-1440-dark",
+      "name": "task-details: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hierarchy-1440-dark",
+      "name": "hierarchy: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-administration-1440-dark",
+      "name": "administration: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hr-performance-1440-dark",
+      "name": "hr-performance: 1440px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-list-390-dark",
+      "name": "task-list: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-task-details-390-dark",
+      "name": "task-details: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hierarchy-390-dark",
+      "name": "hierarchy: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-administration-390-dark",
+      "name": "administration: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-hr-performance-390-dark",
+      "name": "hr-performance: 390px dark, actual theme, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-overview-1440-light",
+      "name": "admin-overview: 1440px light, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-all-tasks-1440-light",
+      "name": "admin-all-tasks: 1440px light, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-performance-1440-light",
+      "name": "admin-performance: 1440px light, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-overview-390-light",
+      "name": "admin-overview: 390px light, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-all-tasks-390-light",
+      "name": "admin-all-tasks: 390px light, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-performance-390-light",
+      "name": "admin-performance: 390px light, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-overview-1440-dark",
+      "name": "admin-overview: 1440px dark, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-all-tasks-1440-dark",
+      "name": "admin-all-tasks: 1440px dark, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-performance-1440-dark",
+      "name": "admin-performance: 1440px dark, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-overview-390-dark",
+      "name": "admin-overview: 390px dark, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-all-tasks-390-dark",
+      "name": "admin-all-tasks: 390px dark, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "axe-admin-performance-390-dark",
+      "name": "admin-performance: 390px dark, real data/scoped colors, full axeReport and masked capture",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "deactivate-fixture",
+      "name": "Admin deactivates only fresh Employee; assignments/tasks persist and sessions are revoked",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "reactivate-fixture",
+      "name": "Explicit Admin reactivation restores sign-in but not the revoked old session",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "inactive-and-offline",
+      "name": "Inactive fixture stays inactive after reporting changes; active offline account stays Active",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "revoke-hr",
+      "name": "HR revocation clears the populated performance view and denies future all/read scope",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "revoke-hierarchy",
+      "name": "Removing all explicit links clears populated team views and future Manager/Lead/Higher access",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "future-audience",
+      "name": "New task after revocation reaches only current authorized browsers and sockets",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "access-audit",
+      "name": "Five exact module-access events and only three intended fixture account-status events",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "reload-persistence",
+      "name": "Real browser reloads re-read durable tasks/reviews/access without changing business fingerprints",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "api-restart-persistence",
+      "name": "Actual API close/pool drain/restart preserves state and reconnects real browsers",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "final-integrity",
+      "name": "Original global roles/inactive fixture and unrelated core message/file data remain unchanged",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "fault-injection-ledger",
+      "name": "Exactly two synthetic 404s/context holds and one delayed body; all bounded, disposed and explicitly non-authority evidence",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "runtime-policy",
+      "name": "No unexpected browser/root errors, blocked external requests, media attempts or audit waivers",
+      "pass": null,
+      "status": "not_run"
+    },
+    {
+      "id": "ordered-teardown",
+      "name": "Browsers -> API -> physical pool drain -> web -> PG; all owned ports released",
+      "pass": true,
+      "status": "passed"
+    },
+    {
+      "id": "runtime-through-teardown",
+      "name": "Privacy-safe runtime counters remain clean through teardown",
+      "pass": true,
+      "status": "passed"
+    }
+  ],
+  "visualPlanned": 32,
+  "execution": {
+    "frontendMode": "production",
+    "frontendBuild": "passed",
+    "backendMode": "test",
+    "api": "http://127.0.0.1:4321",
+    "web": "http://127.0.0.1:5321",
+    "pgPort": 54351,
+    "limitsMs": {
+      "stepAndBuild": 180000,
+      "journey": 480000,
+      "browserTeardown": 35000,
+      "otherTeardownStages": 25000,
+      "syntheticHold": 15000
+    },
+    "noExternalTargetsAccepted": true
+  },
+  "fixturePolicy": {
+    "newDatabaseOnly": true,
+    "noSharedReset": true,
+    "signupRoles": "first Admin, remaining Member",
+    "syntheticAccountsPlanned": 9,
+    "browserContextsPlanned": 7,
+    "apiPaginationFixtureTasks": 25,
+    "fixturePasswordsAndTokensRetainedInMemoryOnly": true,
+    "preservedBusinessSnapshotsExcludeOnlyPresenceTimestampAndAuthenticationBookkeeping": true
+  },
+  "accessibility": [],
+  "captures": [],
+  "negativeBatches": [
+    {
+      "label": "initial-task-defaults-read-only",
+      "unchanged": true,
+      "noTaskInvalidation": true,
+      "before": "bd26174f3995cb8c1def2a162b74820575251cf81f000a4e0a0be2ff28c9f2b9",
+      "after": "bd26174f3995cb8c1def2a162b74820575251cf81f000a4e0a0be2ff28c9f2b9"
+    }
+  ],
+  "evidence": {
+    "baseline": {
+      "accounts": [
+        {
+          "table": "users",
+          "rows": 9,
+          "sha256": "b23a88c71cde5c9a08d7a2919bca92b940c6a14b87004b2573152fb08ca995d2"
+        }
+      ],
+      "unrelatedCore": [
+        {
+          "table": "channels",
+          "rows": 2,
+          "sha256": "8f77d204f868d37935a9b6be73e87c6ef287e0ab376c525c624edef27b5c3d50"
+        },
+        {
+          "table": "channel_members",
+          "rows": 18,
+          "sha256": "c14f6ea78dddc84118b9e960c9d583d9a09f794b49a7584cf4ae96011771a1fb"
+        },
+        {
+          "table": "messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "files",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "reactions",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "saved_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "message_acks",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "polls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_options",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "poll_votes",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "notifications",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "scheduled_messages",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "link_previews",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "calls",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "table": "meetings",
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ]
+    },
+    "taskDefaults": [
+      {
+        "actor": "admin",
+        "selected": "all",
+        "freshServerContextRead": true,
+        "adminTheme": true
+      },
+      {
+        "actor": "employee",
+        "selected": "mine",
+        "freshServerContextRead": true,
+        "adminTheme": false
+      },
+      {
+        "actor": "manager",
+        "selected": "mine",
+        "freshServerContextRead": true,
+        "adminTheme": false
+      },
+      {
+        "actor": "lead",
+        "selected": "mine",
+        "freshServerContextRead": true,
+        "adminTheme": false
+      },
+      {
+        "actor": "higher",
+        "selected": "mine",
+        "freshServerContextRead": true,
+        "adminTheme": false
+      },
+      {
+        "actor": "hr",
+        "selected": "mine",
+        "freshServerContextRead": true,
+        "adminTheme": false
+      },
+      {
+        "actor": "outsider",
+        "selected": "mine",
+        "freshServerContextRead": true,
+        "adminTheme": false
+      }
+    ]
+  },
+  "httpStatuses": {
+    "200": 44,
+    "201": 9
+  },
+  "counters": {
+    "rootErrors": 0,
+    "rootWarnings": 0,
+    "asyncErrors": 0,
+    "guardBlocked": 0,
+    "postgresErrors": 0,
+    "buildGuardBlocked": 0,
+    "webErrors": 0,
+    "captureErrors": 0,
+    "faultErrors": 0
+  },
+  "cleanup": {
+    "browsers": {
+      "pass": true
+    },
+    "api": {
+      "pass": true
+    },
+    "poolDrain": {
+      "initial": 0,
+      "final": 0,
+      "checks": 1
+    },
+    "poolConnections": {
+      "pass": true
+    },
+    "web": {
+      "pass": true
+    },
+    "postgres": {
+      "pass": true
+    },
+    "portChecks": {
+      "checked": true,
+      "ports": [
+        4321,
+        5321,
+        54351
+      ],
+      "free": [
+        true,
+        true,
+        true
+      ]
+    },
+    "ports": {
+      "pass": true
+    }
+  },
+  "faultInjection": {
+    "evidenceClass": "FAULT_INJECTION_NOT_SERVER_AUTHORITY",
+    "expected": {
+      "http404": 2,
+      "consoleResource404": 2,
+      "heldContextRequests": 2,
+      "delayedBodies": 1
+    },
+    "maxHoldMs": 15000,
+    "records": [],
+    "bodiesHeadersRequestsAndSecretsRecorded": false
+  },
+  "actors": [
+    {
+      "key": "admin",
+      "ready": 1,
+      "changed": 2,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 2,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 0,
+      "syntheticHttp404": 0,
+      "syntheticConsole404": 0,
+      "contextReads": 3,
+      "listScopes": {
+        "mine": 1,
+        "team": 0,
+        "all": 1,
+        "other": 0
+      }
+    },
+    {
+      "key": "employee",
+      "ready": 1,
+      "changed": 1,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 0,
+      "syntheticHttp404": 0,
+      "syntheticConsole404": 0,
+      "contextReads": 2,
+      "listScopes": {
+        "mine": 1,
+        "team": 0,
+        "all": 0,
+        "other": 0
+      }
+    },
+    {
+      "key": "manager",
+      "ready": 1,
+      "changed": 1,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 0,
+      "syntheticHttp404": 0,
+      "syntheticConsole404": 0,
+      "contextReads": 2,
+      "listScopes": {
+        "mine": 2,
+        "team": 0,
+        "all": 0,
+        "other": 0
+      }
+    },
+    {
+      "key": "lead",
+      "ready": 1,
+      "changed": 1,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 0,
+      "syntheticHttp404": 0,
+      "syntheticConsole404": 0,
+      "contextReads": 2,
+      "listScopes": {
+        "mine": 2,
+        "team": 0,
+        "all": 0,
+        "other": 0
+      }
+    },
+    {
+      "key": "higher",
+      "ready": 1,
+      "changed": 1,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 0,
+      "syntheticHttp404": 0,
+      "syntheticConsole404": 0,
+      "contextReads": 2,
+      "listScopes": {
+        "mine": 2,
+        "team": 0,
+        "all": 0,
+        "other": 0
+      }
+    },
+    {
+      "key": "hr",
+      "ready": 1,
+      "changed": 1,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 1,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 0,
+      "syntheticHttp404": 0,
+      "syntheticConsole404": 0,
+      "contextReads": 2,
+      "listScopes": {
+        "mine": 2,
+        "team": 0,
+        "all": 0,
+        "other": 0
+      }
+    },
+    {
+      "key": "outsider",
+      "ready": 1,
+      "changed": 0,
+      "updated": 0,
+      "created": 0,
+      "wireChanges": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0,
+      "networkErrors": 0,
+      "networkFailures": [],
+      "external": 0,
+      "socketErrors": 0,
+      "payloadErrors": 0,
+      "mediaRequests": 0,
+      "expected401": 0,
+      "cancelledReads": 0,
+      "syntheticHttp404": 0,
+      "syntheticConsole404": 0,
+      "contextReads": 1,
+      "listScopes": {
+        "mine": 1,
+        "team": 0,
+        "all": 0,
+        "other": 0
+      }
+    }
+  ],
+  "safety": {
+    "mailProvider": "disabled",
+    "employeeAuth": false,
+    "purgeUnusedUploads": false,
+    "seedDemo": false,
+    "callsEnabled": false,
+    "stunTurnConfigured": false,
+    "mediaAttempts": 0,
+    "externalRequestsBlocked": 0,
+    "guardBlocks": 0,
+    "traceOrHarRecorded": false,
+    "automaticFailureCapture": false,
+    "violationsWaived": 0
+  },
+  "screenshots": "reports/screenshots/tasks/085c04d6818fb89cf733bdf1/",
+  "privateRuntimeDirectory": ".tmp/tasks-085c04d6818fb89cf733bdf1/",
+  "limitations": [
+    "LOCAL synthetic tests only; test execution is not a live grant or deployment action.",
+    "Synthetic accounts and an isolated real PostgreSQL/API, not live data, physical cameras/microphones or physical-device validation.",
+    "Chrome 1440/390 viewport emulation only; not cross-browser, distributed, TLS, load or security certification.",
+    "25 API-labelled pagination fixtures plus one form-created task and one post-revocation fixture; no load test.",
+    "Unicode metadata is temporarily API-seeded on the existing task, then priority-only saved, natively re-entered and restored through the UI before review; revision/update timestamps advance normally.",
+    "Two exact one-shot browser HTTP 404s are FAULT INJECTION, not genuine server authority/revocation proof. Only their two exact resource-console diagnostics are expected; all other runtime policies remain enforced.",
+    "Each fault holds the following context GET before dispatch, then resumes the real API; it does not fabricate a context or permission grant.",
+    "One buffered successful detail body is synthetically marked and delayed across a genuine UI metadata write/WS refresh. This tests late-result rejection, not real transport latency or a delayed response across actual revocation.",
+    "Revocation starts from populated team lists and HR performance; no unsaved draft is typed across unrelated fixture writes.",
+    "Reviewed tasks have one manual rating; this journey does not invent productivity scores or infer reporting links.",
+    "Admin appearance is not authorization. Added appearance/shortcut checks are read-only and preserve business fingerprints, task-event audiences and all existing grants/fixture totals.",
+    "The original 20 visual cases remain, plus Admin Overview/All tasks/Performance at both widths/themes. Account portals and Admin detail palettes are computed-style checks, not additional captures.",
+    "Overview client IP is only the synthetic loopback fixture address, never a live address; its scoped dd.font-mono is masked before screenshots and its value is not retained in reports.",
+    "Explicit scope persistence is tested through Refresh task access and data, not storage across a full document reload. Leaving for Chats and freshly mounting Tasks must reapply the server-authorized default.",
+    "Admin logout/login appearance is not browser-exercised here to preserve socket/restart ledgers. Parent-owned pure-context tests cover signedOut/non-ready/route gating; those tests are not executed by this harness.",
+    "Private cluster/build artifacts are retained without plaintext fixture credentials; do not reuse this run directory.",
+    "A report is attempted in finally on every run including import/build/timeouts; an unwritable report filesystem or external SIGKILL cannot be recovered by JavaScript."
+  ]
+}

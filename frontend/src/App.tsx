@@ -2,6 +2,7 @@
 // banner, pop-up messages and dialogs.
 import { CircleAlert, CircleCheck, Info, Menu, RefreshCw, WifiOff, X } from 'lucide-react';
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
+import { AdminAppearanceProvider, hasAdminDashboardAppearance, useAdminAppearance } from './lib/admin-appearance.tsx';
 import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { AdminPage } from './components/AdminPage.tsx';
 import { AuthPage } from './components/AuthPage.tsx';
@@ -15,7 +16,7 @@ import { TasksPage } from './components/TasksPage.tsx';
 import { VerifyEmailPage } from './components/VerifyEmailPage.tsx';
 import { CallsPage, MetaAiPage, UpdatesPage } from './components/WorkspaceSections.tsx';
 import { Button, cx, Empty, IconButton, Spinner, trapTab, useDialogFocus, useMedia } from './components/ui.tsx';
-import { setDrawer } from './store/drawer.ts';
+import { setDrawer, useDrawer } from './store/drawer.ts';
 import { boot, dismissToast, homeChannelId, reconnectNow, retryBoot, setEditing, setModal, setNavigator, setPanel, signOut, startBackground, useApp } from './store/store.ts';
 
 // ---- connection status ----------------------------------------------------------------------
@@ -148,13 +149,18 @@ function popupPlace(stackHeight: number): Place {
 }
 
 function Toasts() {
+  const adminAppearance = useAdminAppearance();
+  const pathname = useLocation().pathname;
+  const drawerOpen = useDrawer((s) => s.open);
   const toasts = useApp((s) => s.toasts);
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
   const count = toasts.length;
 
   // While a pop-up is showing, its place follows the screen: a dialog opens, a panel closes, the
-  // "reconnecting" line appears, the window is resized.
+  // "reconnecting" line appears, the window is resized. Route/theme and drawer changes
+  // must remeasure before paint: waiting for MutationObserver's next animation frame can
+  // leave a toast at the old drawer/conversation position over the taller Admin tabs.
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node || count === 0) return;
@@ -184,10 +190,10 @@ function Toasts() {
       changes.disconnect();
       window.removeEventListener('resize', later);
     };
-  }, [count]);
+  }, [count, pathname, adminAppearance, drawerOpen]);
 
   return (
-    <div ref={ref} className="pointer-events-none fixed z-[80] flex flex-col items-center gap-2 px-3" style={place ?? { top: 64, left: 0, width: '100%' }}>
+    <div ref={ref} className={cx('pointer-events-none fixed z-[80] flex flex-col items-center gap-2 px-3', adminAppearance && 'admin-theme')} style={place ?? { top: 64, left: 0, width: '100%' }}>
       {/* Always present, so that screen readers announce new messages. */}
       <div role="status" aria-live="polite" className="contents">
         {toasts
@@ -314,6 +320,7 @@ function Home() {
 
 function Workspace() {
   const location = useLocation();
+  const adminAppearance = useAdminAppearance();
 
   // Escape closes the innermost thing that is open; Ctrl+K (or Cmd+K) opens search.
   useEffect(() => {
@@ -338,7 +345,7 @@ function Workspace() {
   useEffect(() => setDrawer(false), [location.pathname]);
 
   return (
-    <div className="flex h-full flex-col bg-bg text-fg">
+    <div className={cx('flex h-full flex-col bg-bg text-fg', adminAppearance && 'admin-theme')} data-admin-dashboard={adminAppearance ? 'true' : undefined}>
       <StatusBanner />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
@@ -426,6 +433,10 @@ function SessionApp() {
   const phase = useApp((s) => s.phase);
   const token = useApp((s) => s.token);
   const userId = useApp((s) => s.me?.id ?? 0);
+  const role = useApp((s) => s.me?.role);
+  const active = useApp((s) => s.me?.isActive === true);
+  const location = useLocation();
+  const adminAppearance = hasAdminDashboardAppearance(role, active, phase, location.pathname);
   const identity = useRef({ token, userId, revision: 0 });
   // Local queries/menus must not survive an account or session replacement. The React key is
   // a local revision, never the token itself. Calling's separate host keeps its own lifecycle.
@@ -438,13 +449,13 @@ function SessionApp() {
   }, []);
 
   return (
-    <>
+    <AdminAppearanceProvider active={adminAppearance}>
       {phase === 'boot' || phase === 'loading' ? <Loading /> : phase === 'failed' ? <Failed /> : phase === 'signedOut' ? <AuthPage /> : <Workspace key={identity.current.revision} />}
       <CollaborationHost />
       <ModalHost />
       <ConfirmDialog />
       <Toasts />
-    </>
+    </AdminAppearanceProvider>
   );
 }
 

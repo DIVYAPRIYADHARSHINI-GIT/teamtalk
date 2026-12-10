@@ -16,6 +16,7 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
+import { waitForAppConnectionsToClose } from './fixture-db.mjs';
 import {
   root, CHROME, fill, field, choose, click, clickLike, clickIn, tick, has, enabled, pressed,
   until, sees, inWorkspace, openConversation, sidebarNameWith, axeReport,
@@ -47,8 +48,9 @@ const timers = new Set();
 const launches = new Set();
 const ownedPorts = new Set();
 const counters = { nodeNetworkBlocked: 0, serverInfo: 0, serverWarnings: 0, serverErrors: 0, expectedTransport: 0 };
+const serverDiagnostics = { runningWarnings: 0, teardownWarnings: 0, poolIdleClosed: 0, otherWarnings: 0, runningErrors: 0, teardownErrors: 0 };
 const cleanup = { browsersStarted: 0, browsersClosed: 0, forcedBrowsers: 0, childrenStopped: false,
-  api: 'not_started', staticServer: 'not_started', postgres: 'not_started', portsReleased: false, complete: false };
+  api: 'not_started', staticServer: 'not_started', postgres: 'not_started', poolDrain: { status: 'not_started' }, portsReleased: false, complete: false };
 const savedConsole = Object.fromEntries(['log', 'warn', 'error'].map((key) => [key, console[key]]));
 const originalUmask = process.umask(0o077);
 const aborter = new AbortController();
@@ -62,6 +64,7 @@ let running;
 let apiFlight;
 let pgFlight;
 let testPg;
+let databaseCreated = false;
 let pgControl;
 let web;
 let readyForReports = false;
@@ -190,8 +193,18 @@ console.log = (...args) => {
     counters.nodeNetworkBlocked += 1; issue('NODE_NETWORK_BLOCKED');
   } else counters.serverInfo += 1;
 };
-console.warn = () => { counters.serverWarnings += 1; issue('SERVER_WARNING'); };
-console.error = () => { counters.serverErrors += 1; issue('SERVER_ERROR'); };
+console.warn = (...args) => {
+  counters.serverWarnings += 1;
+  serverDiagnostics[stopping ? 'teardownWarnings' : 'runningWarnings'] += 1;
+  // Fixed classification only; never retain a driver message, URL, statement or parameters.
+  serverDiagnostics[args[0] === '[db] idle connection closed' ? 'poolIdleClosed' : 'otherWarnings'] += 1;
+  issue('SERVER_WARNING');
+};
+console.error = () => {
+  counters.serverErrors += 1;
+  serverDiagnostics[stopping ? 'teardownErrors' : 'runningErrors'] += 1;
+  issue('SERVER_ERROR');
+};
 
 function portFree(port) {
   return new Promise((resolve, reject) => {
@@ -798,6 +811,7 @@ async function journey() {
       await bounded(client.connect(), 5000, 'PRIVATE_DATABASE_CONNECT_TIMEOUT');
       continuing();
       await bounded(client.query('CREATE DATABASE collaboration_browser'), 5000, 'PRIVATE_DATABASE_CREATE_TIMEOUT');
+      databaseCreated = true;
     } finally { await bounded(client.end(), 5000, 'PRIVATE_DATABASE_CLIENT_CLOSE_TIMEOUT'); }
     continuing();
     const config = loadConfig({ NODE_ENV: 'test', PORT: String(API_PORT), LISTEN_HOST: '127.0.0.1',
@@ -1204,6 +1218,16 @@ function stop() {
         await bounded(backend.stopCallMaintenance(), 5000, 'CALL_MAINTENANCE_CLOSE_TIMEOUT');
         await bounded(backend.closeDb(), 5000, 'DATABASE_POOL_CLOSE_TIMEOUT');
       }
+      if (testPg && databaseCreated) {
+        cleanup.poolDrain = { status: 'running' };
+        try {
+          const drain = await bounded(waitForAppConnectionsToClose(testPg, 'collaboration_browser'), 8000, 'PHYSICAL_POOL_DRAIN_TIMEOUT');
+          cleanup.poolDrain = { status: 'passed', ...drain };
+        } catch (error) {
+          cleanup.poolDrain = { status: 'failed' };
+          throw error;
+        }
+      }
       if (cleanup.api !== 'not_started') cleanup.api = 'stopped';
     } catch {
       cleanup.api = 'failed';
@@ -1244,6 +1268,7 @@ function stop() {
     }
     cleanup.complete = cleanup.browsersClosed === cleanup.browsersStarted && cleanup.forcedBrowsers === 0 && cleanup.pendingLaunches === 0
       && cleanup.childrenStopped && cleanup.portsReleased
+      && (!databaseCreated || cleanup.poolDrain.status === 'passed' && cleanup.poolDrain.final === 0)
       && ['not_started', 'stopped'].includes(cleanup.api) && ['not_started', 'stopped'].includes(cleanup.staticServer)
       && ['not_started', 'stopped'].includes(cleanup.postgres);
   })();
@@ -1264,8 +1289,11 @@ try {
 } finally {
   clearTimeout(watchdog);
   await stop().catch(() => { cleanup.complete = false; });
-  checks.push({ name: '43 browsers, API, static server and private PostgreSQL shut down', pass: cleanup.complete,
-    ...(!cleanup.complete ? { code: 'CLEANUP_INCOMPLETE', classification: 'pending_investigation' } : {}) });
+  const serverClean = counters.nodeNetworkBlocked === 0 && counters.serverWarnings === 0 && counters.serverErrors === 0;
+  if (!failed && !serverClean) failed = { check: '43 ordered shutdown', code: 'UNEXPECTED_TEARDOWN_DIAGNOSTIC', name: 'HarnessFailure', classification: 'pending_investigation' };
+  checks.push({ name: '43 browsers, API, physical pool connections, static server and private PostgreSQL shut down', pass: cleanup.complete && serverClean,
+    ...(!cleanup.complete ? { code: 'CLEANUP_INCOMPLETE', classification: 'pending_investigation' }
+      : !serverClean ? { code: 'UNEXPECTED_TEARDOWN_DIAGNOSTIC', classification: 'pending_investigation' } : {}) });
   for (const timer of timers) clearTimeout(timer);
   timers.clear();
   for (const signal of stopSignals) process.removeListener(signal, interrupt);
@@ -1276,7 +1304,7 @@ try {
     elapsedSeconds: Math.round((performance.now() - started) / 1000),
     plannedJourneyChecks: 42, journeyChecksRun: checks.length - 1, notRunJourneyChecks: Math.max(0, 43 - checks.length),
     passed: checks.filter((check) => check.pass).length, failed: checks.filter((check) => !check.pass).length,
-    checks, failure: failed, issues, counts: counters,
+    checks, failure: failed, issues, counts: counters, serverDiagnostics,
     actors: actors.map((actor) => ({ actor: actor.who, counts: actor.counts, receivedEventCounts: actor.events, completedDownloads: actor.completedDownloads })),
     media: mediaResults, accessibility, captures, cleanup,
     screenshots: `reports/screenshots/collaboration/${run}/`,

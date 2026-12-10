@@ -1,5 +1,5 @@
 // The admin panel: an overview, members and roles, channels, and exporting channel history.
-import { Archive, ArchiveRestore, Copy, Download, FileSpreadsheet, FileText, KeyRound, Lock, Menu, Plus, RotateCcw, ShieldCheck, UserCheck, UserX } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRight, ClipboardList, Copy, Download, FileSpreadsheet, FileText, HardDrive, Hash, KeyRound, Lock, Menu, MessageSquare, Plus, Radio, RotateCcw, ShieldCheck, UserCheck, UsersRound, UserX } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import { api, ApiError, errorMessage } from '../lib/api.ts';
@@ -36,19 +36,20 @@ const TABS: { id: Tab; label: string }[] = [
 const cell = 'px-3 py-2.5 align-middle';
 const head = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-fg-mute';
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint, icon }: { label: string; value: string; hint?: string; icon: ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-bg p-4">
+    <div className="admin-stat-card min-w-0 rounded-2xl border border-line bg-bg p-4 sm:p-5">
+      <span className="admin-stat-icon mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-text" aria-hidden="true">{icon}</span>
       <p className="text-xs font-semibold uppercase tracking-wide text-fg-mute">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
-      {hint && <p className="mt-0.5 text-[13px] text-fg-mute">{hint}</p>}
+      <p className="admin-stat-value mt-1 break-words text-2xl font-bold leading-tight tracking-tight tabular-nums sm:text-3xl">{value}</p>
+      {hint && <p className="mt-2 text-[13px] leading-5 text-fg-mute">{hint}</p>}
     </div>
   );
 }
 
 // ---- overview -------------------------------------------------------------------------------
 
-function OverviewTab() {
+function OverviewTab({ onTab }: { onTab: (tab: 'members' | 'permissions') => void }) {
   const now = useNow();
   const { data, loading, error, reload } = useLoader(() => api.get<AdminOverviewDto>('/api/admin/overview'), []);
   const [resetting, setResetting] = useState(false);
@@ -67,49 +68,114 @@ function OverviewTab() {
   };
 
   if (!data) return <LoadState loading={loading} error={error} onRetry={reload} what="The overview" />;
+  return (
+    <AdminOverviewContent
+      data={data}
+      now={now}
+      fileMaxBytes={useApp.getState().limits?.fileMaxBytes ?? 0}
+      resetting={resetting}
+      onReset={() => void reset()}
+      onTab={onTab}
+      onTasks={() => go('/tasks')}
+    />
+  );
+}
+
+// Presentation only: the existing loader, navigation and confirmed reset stay with the page.
+export function AdminOverviewContent({ data, now, fileMaxBytes, resetting, onReset, onTab, onTasks }: {
+  data: AdminOverviewDto;
+  now: Date;
+  fileMaxBytes: number;
+  resetting: boolean;
+  onReset: () => void;
+  onTab: (tab: 'members' | 'permissions') => void;
+  onTasks: () => void;
+}) {
   const used = data.files.limitBytes > 0 ? Math.min(100, Math.round((data.files.bytes / data.files.limitBytes) * 100)) : 0;
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Members" value={String(data.users.active)} hint={`${plural(data.users.admins, 'admin')} · ${data.users.total - data.users.active} deactivated`} />
-        <Stat label="Online now" value={String(data.online)} />
-        <Stat label="Channels" value={String(data.channels.total - data.channels.archived)} hint={`${data.channels.archived} archived`} />
-        <Stat label="Messages" value={data.messages.toLocaleString('en-IN')} />
-      </div>
-      <div className="rounded-xl border border-line bg-bg p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-mute">File storage</p>
-        <p className="mt-1 text-sm">
+      <section className="admin-hero rounded-2xl border border-line bg-bg p-5 sm:p-6" aria-label="Workspace oversight">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 max-w-2xl">
+            <p className="admin-kicker text-xs font-semibold uppercase tracking-widest">Admin overview</p>
+            <h2 className="admin-heading mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Workspace oversight</h2>
+            <p className="admin-description mt-3 max-w-xl text-sm leading-6 sm:text-base">Manage your people, review access and stay on top of workspace activity from one place.</p>
+          </div>
+          <Button className="admin-hero-action min-h-11 w-full self-start sm:w-auto lg:self-center" icon={<ClipboardList size={18} aria-hidden="true" />} onClick={onTasks}>
+            Task management <ArrowRight size={16} aria-hidden="true" />
+          </Button>
+        </div>
+      </section>
+
+      <section className="space-y-3" aria-label="Workspace at a glance">
+        <h2 className="admin-section-heading text-sm font-semibold">Workspace at a glance</h2>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Stat label="Members" value={String(data.users.active)} hint={`${plural(data.users.admins, 'admin')} · ${data.users.total - data.users.active} deactivated`} icon={<UsersRound size={20} />} />
+          <Stat label="Online now" value={String(data.online)} icon={<Radio size={20} />} />
+          <Stat label="Channels" value={String(data.channels.total - data.channels.archived)} hint={`${data.channels.archived} archived`} icon={<Hash size={20} />} />
+          <Stat label="Messages" value={data.messages.toLocaleString('en-IN')} icon={<MessageSquare size={20} />} />
+        </div>
+      </section>
+
+      <section className="space-y-3" aria-label="Workspace shortcuts">
+        <h2 className="admin-section-heading text-sm font-semibold">Workspace shortcuts</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button type="button" className="admin-quick-action flex w-full items-center gap-3 rounded-xl border border-line bg-bg p-4 text-left transition-colors hover:bg-soft" onClick={() => onTab('members')}>
+            <UsersRound size={20} className="shrink-0 text-accent-text" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">Manage members</span>
+              <span className="mt-1 block text-[13px] leading-5 text-fg-mute">Manage member roles and account access.</span>
+            </span>
+            <ArrowRight size={16} className="shrink-0 text-fg-mute" aria-hidden="true" />
+          </button>
+          <button type="button" className="admin-quick-action flex w-full items-center gap-3 rounded-xl border border-line bg-bg p-4 text-left transition-colors hover:bg-soft" onClick={() => onTab('permissions')}>
+            <ShieldCheck size={20} className="shrink-0 text-accent-text" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">Review access</span>
+              <span className="mt-1 block text-[13px] leading-5 text-fg-mute">Read role rules and resource boundaries.</span>
+            </span>
+            <ArrowRight size={16} className="shrink-0 text-fg-mute" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
+      <section className="admin-surface rounded-2xl border border-line bg-bg p-4 sm:p-5" aria-label="File storage">
+        <div className="flex items-center gap-2">
+          <HardDrive size={18} className="shrink-0 text-accent-text" aria-hidden="true" />
+          <h2 className="admin-section-heading text-sm font-semibold">File storage</h2>
+        </div>
+        <p className="mt-3 text-sm leading-6">
           <strong>{formatBytes(data.files.bytes)}</strong> of {formatBytes(data.files.limitBytes)} used ({used}%) · {plural(data.files.count, 'file')} shared
         </p>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-mute" role="img" aria-label={`${used}% of the file storage is used`}>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-mute" role="img" aria-label={`${used}% of the file storage is used`}>
           <div className={cx('h-full rounded-full', used >= 90 ? 'bg-danger-solid' : 'bg-accent')} style={{ width: `${Math.max(used, data.files.bytes > 0 ? 1 : 0)}%` }} />
         </div>
-        <p className="mt-2 text-[13px] text-fg-mute">Uploads are refused once the limit is reached. Each file can be up to {formatBytes(useApp.getState().limits?.fileMaxBytes ?? 0)}.</p>
-      </div>
+        <p className="mt-3 text-[13px] leading-5 text-fg-mute">Uploads are refused once the limit is reached. Each file can be up to {formatBytes(fileMaxBytes)}.</p>
+      </section>
       <dl className="grid gap-3 text-sm sm:grid-cols-3">
-        <div className="rounded-xl border border-line bg-bg p-4">
+        <div className="admin-surface min-w-0 rounded-2xl border border-line bg-bg p-4 sm:p-5">
           <dt className="text-xs font-semibold uppercase tracking-wide text-fg-mute">Server</dt>
-          <dd className="mt-1">
+          <dd className="mt-2 break-words">
             Version {data.version}
             <span className="block text-[13px] text-fg-mute" title={formatFull(data.startedAt)}>
               Started {relativeTime(data.startedAt, now)}
             </span>
           </dd>
         </div>
-        <div className="rounded-xl border border-line bg-bg p-4">
+        <div className="admin-surface min-w-0 rounded-2xl border border-line bg-bg p-4 sm:p-5">
           <dt className="text-xs font-semibold uppercase tracking-wide text-fg-mute">Mode</dt>
-          <dd className="mt-1">{data.demoMode ? 'Demo workspace' : 'Normal workspace'}</dd>
+          <dd className="mt-2">{data.demoMode ? 'Demo workspace' : 'Normal workspace'}</dd>
         </div>
-        <div className="rounded-xl border border-line bg-bg p-4">
+        <div className="admin-surface min-w-0 rounded-2xl border border-line bg-bg p-4 sm:p-5">
           <dt className="text-xs font-semibold uppercase tracking-wide text-fg-mute">Your address, as the server sees it</dt>
-          <dd className="mt-1 break-all font-mono text-[13px]">{data.clientIp || 'unknown'}</dd>
+          <dd className="mt-2 break-all font-mono text-[13px]">{data.clientIp || 'unknown'}</dd>
         </div>
       </dl>
       {data.demoMode && (
-        <div className="rounded-xl border border-line bg-bg p-4">
-          <h2 className="font-bold">Demo workspace</h2>
+        <div className="admin-surface rounded-2xl border border-line bg-bg p-4 sm:p-5">
+          <h2 className="admin-section-heading font-bold">Demo workspace</h2>
           <p className="mt-1 text-sm text-fg-soft">The demo logins are public, so anyone can post here. Reset puts the workspace back to its sample data.</p>
-          <Button className="mt-3" variant="danger" busy={resetting} icon={<RotateCcw size={15} aria-hidden="true" />} onClick={() => void reset()}>
+          <Button className="mt-3" variant="danger" busy={resetting} icon={<RotateCcw size={15} aria-hidden="true" />} onClick={onReset}>
             Reset demo data
           </Button>
         </div>
@@ -608,23 +674,31 @@ export function AdminPage() {
   const admin = useApp((s) => s.me?.role === 'admin');
   const [tab, setTab] = useState<Tab>('overview');
   const [exportChannel, setExportChannel] = useState('');
+  const tabId = useId();
+  const panelId = `${tabId}-panel`;
+  const openTab = (next: Tab) => {
+    // The shortcut disappears when its panel changes. Move focus to the persistent tab
+    // first, rather than leaving keyboard users on the document body after unmount.
+    document.getElementById(`${tabId}-${next}`)?.focus({ preventScroll: true });
+    setTab(next);
+  };
   if (!admin) return <Navigate to="/" replace />;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="safe-top flex min-h-14 shrink-0 items-center gap-2 border-b border-line pl-2 pr-4 md:pl-5">
-        <IconButton label="Open the list of conversations" className="md:hidden" onClick={() => setDrawer(true)}>
+      <header className="admin-toolbar safe-top flex min-h-14 shrink-0 items-center gap-2 border-b border-line pl-2 pr-4 md:pl-5">
+        <IconButton label="Open the list of conversations" className="min-h-11 min-w-11 md:hidden" onClick={() => setDrawer(true)}>
           <Menu size={20} />
         </IconButton>
-        <ShieldCheck size={20} className="shrink-0 text-accent-text" aria-hidden="true" />
-        <h1 className="truncate text-[15px] font-bold">Admin panel</h1>
-        <span className="ml-auto hidden items-center gap-1.5 text-xs text-fg-mute sm:inline-flex">
+        <ShieldCheck size={23} className="shrink-0 text-accent-text" aria-hidden="true" />
+        <div className="min-w-0 py-3"><p className="admin-kicker">Admin workspace</p><h1 className="admin-heading truncate">Admin panel</h1></div>
+        <span className="ml-auto hidden items-center gap-1.5 rounded-full border border-line bg-accent-soft px-3 py-2 text-xs font-medium text-accent-text sm:inline-flex">
           <Download size={14} aria-hidden="true" /> Only workspace admins can see this page
         </span>
       </header>
-      <Tabs label="Admin sections" tabs={TABS} value={tab} onChange={setTab} className="md:px-5" />
-      <div className="scroll min-h-0 flex-1 bg-soft" role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label}>
-        <div className="mx-auto max-w-5xl p-4 md:p-5">
-          {tab === 'overview' && <OverviewTab />}
+      <Tabs label="Admin sections" tabs={TABS} value={tab} onChange={setTab} idPrefix={tabId} panelId={panelId} className="admin-tabs md:px-5" />
+      <div id={panelId} className="scroll min-h-0 flex-1 bg-soft" role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label} aria-labelledby={`${tabId}-${tab}`} tabIndex={0}>
+        <div className="mx-auto max-w-5xl p-4 md:p-6">
+          {tab === 'overview' && <OverviewTab onTab={openTab} />}
           {tab === 'members' && <MembersTab />}
           {tab === 'channels' && (
             <ChannelsTab

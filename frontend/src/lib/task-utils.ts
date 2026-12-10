@@ -16,6 +16,13 @@ export function taskTabs(context: TaskContextResponse): { id: TaskTab; label: st
     ...(context.access.isAdmin ? [{ id: 'admin' as const, label: 'Reporting administration' }] : []),
   ];
 }
+/** A navigation default, never an access grant. Respect explicit choices and the fresh server scopes. */
+export function selectedTaskTab(context: TaskContextResponse, requested: TaskTab | null): TaskTab {
+  const tabs = taskTabs(context);
+  if (requested && tabs.some((tab) => tab.id === requested)) return requested;
+  if (context.access.isAdmin && context.access.scopes.includes('all')) return 'all';
+  return tabs[0]?.id ?? 'hierarchy';
+}
 export const activeAssignees = (context: TaskContextResponse): TaskPersonDto[] => context.access.canAssign ? context.assignable.filter((person) => person.isActive) : [];
 export const canChangeAccount = (person: TaskPersonDto, viewerId: number): boolean => person.id !== viewerId && !person.isDemo;
 export const manualRatingLabel = (rating: number | null): string => rating === null ? 'Not reviewed' : `${rating.toFixed(1)} / 5`;

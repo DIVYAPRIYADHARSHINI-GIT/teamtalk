@@ -43,6 +43,28 @@ const FIXTURE_NAMES = { admin: 'Fixture Admin', employee: 'Fixture Employee', ma
   lead: 'Fixture Team Lead', higher: 'Fixture Higher Manager', hr: 'Fixture HR', outsider: 'Fixture Outsider',
   other: 'Fixture Other Employee', inactive: 'Fixture Inactive Account' };
 
+// Published employee tokens, NOT expectations sampled from whatever stylesheet happens to load.
+// Admin appearance is a scoped presentation contract, never a source of task authority.
+const BASE_TOKENS = {
+  light: { bg: '#ffffff', soft: '#f5f6f8', line: '#dfe2e8', 'line-strong': '#848a96', fg: '#1a1c23', 'fg-mute': '#5c6270',
+    accent: '#4f46e5', 'accent-soft': '#eceeff', 'accent-text': '#4338ca', side: '#1d1b33', 'side-fg': '#ece9fb', 'side-active': '#4f46e5' },
+  dark: { bg: '#14151a', soft: '#1b1d24', line: '#30333e', 'line-strong': '#767c8a', fg: '#eceef3', 'fg-mute': '#a0a6b4',
+    accent: '#5850ec', 'accent-soft': '#26264a', 'accent-text': '#a5b4fc', side: '#0f1015', 'side-fg': '#e6e8ee', 'side-active': '#5850ec' },
+};
+const ADMIN_TOKENS = {
+  light: { bg: '#ffffff', soft: '#f2f6fa', line: '#d5e0e9', 'line-strong': '#788b9b', fg: '#13263b', 'fg-mute': '#50677d',
+    accent: '#0f766e', 'accent-soft': '#e3f4f1', 'accent-text': '#0f665f', side: '#10243a', 'side-fg': '#eff6ff', 'side-active': '#0f766e' },
+  dark: { bg: '#102132', soft: '#0b1624', line: '#2c4659', 'line-strong': '#718697', fg: '#e7eef5', 'fg-mute': '#a4b8c9',
+    accent: '#127d74', 'accent-soft': '#123c3c', 'accent-text': '#5eead4', side: '#091421', 'side-fg': '#eff6ff', 'side-active': '#0f766e' },
+};
+const BASE_FONT = 'inter variable,ui-sans-serif,system-ui,-apple-system,segoe ui,roboto,helvetica neue,arial,sans-serif,apple color emoji,segoe ui emoji';
+const ADMIN_TABS = ['Overview', 'Members', 'Channels', 'Export history', 'Permissions', 'Audit history'];
+const ADMIN_VISUAL_VIEWS = ['admin-overview', 'admin-all-tasks', 'admin-performance'];
+// This is the Overview's address value, not its other statistics. It is synthetic loopback here,
+// but still masked before every capture (including an audit failure). No raw address is reported.
+const ADMIN_IP_SELECTOR = '[data-admin-dashboard="true"] main [role="tabpanel"][aria-label="Overview"] dl > div > dd.font-mono';
+const CAPTURE_MASK_SELECTOR = `input,textarea,select,code,pre,[contenteditable],[data-mid],${ADMIN_IP_SELECTOR}`;
+
 const originalUmask = process.umask(0o077);
 const originalEnv = { NODE_ENV: process.env.NODE_ENV, TMPDIR: process.env.TMPDIR };
 const originalConsole = Object.fromEntries(['log', 'warn', 'error', 'info', 'debug'].map(k => [k, console[k]]));
@@ -352,7 +374,8 @@ async function actor(key) {
     navigations: 0, navigating: false, pageErrors: 0, consoleErrors: 0, httpErrors: 0, networkErrors: 0, external: 0,
     socketErrors: 0, payloadErrors: 0, mediaRequests: 0, expected401: 0, cancelledReads: 0, networkFailures: [],
     syntheticHttp404: 0, syntheticConsole404: 0, maskedFault: null, lateDetail: null, lateDisposal: null,
-    pending: new Set(), lastTaskActivity: performance.now(), lastList: null, themeColors: {} };
+    pending: new Set(), lastTaskActivity: performance.now(), lastList: null, themeColors: {},
+    contextReads: 0, listScopes: { mine: 0, team: 0, all: 0, other: 0 } };
   actors.push(record);
   const page = record.page = await gate(() => isolated.newPage()); page.who = key;
   await gate(() => page.setViewport({ width: 1440, height: 1000 }));
@@ -390,13 +413,18 @@ async function actor(key) {
     if (!allowed) { record.external += 1; void req.abort('blockedbyclient').catch(() => undefined); return; }
     if (url.origin === API && url.pathname.startsWith('/api/tasks')) {
       record.pending.add(req); record.lastTaskActivity = performance.now();
-      if (req.method() === 'GET' && url.pathname === '/api/tasks') record.lastList = Object.fromEntries(url.searchParams);
+      if (req.method() === 'GET' && url.pathname === '/api/tasks') {
+        record.lastList = Object.fromEntries(url.searchParams);
+        record.listScopes[['mine', 'team', 'all'].includes(record.lastList.scope) ? record.lastList.scope : 'other'] += 1;
+      }
     }
     if (interceptMasked404(record, req, url)) return;
     void req.continue().catch(() => { if (!stopping) record.networkErrors += 1; });
   });
   page.on('requestfinished', req => { if (record.pending.delete(req)) record.lastTaskActivity = performance.now(); });
   page.on('response', response => {
+    // Successful real browser context reads only; no response bodies or credentials retained.
+    if (response.status() === 200 && response.request().method() === 'GET' && response.url() === `${API}/api/tasks/context`) record.contextReads += 1;
     const fault = record.maskedFault;
     if (fault?.contextRequest === response.request()) {
       fault.entry.contextResponses += 1;
@@ -461,6 +489,28 @@ async function navTasks(record) {
   need(await until(record, () => !!document.querySelector('[role="tablist"][aria-label="Task management sections"]')), 'TASK_CONTEXT_NOT_READY');
   await quiet([record]);
 }
+async function navChats(record) {
+  await closeDetails(record);
+  if (!await has(record, 'Chats')) await click(record, 'Open the list of conversations');
+  await click(record, 'Chats');
+  need(await until(record, () => (location.pathname === '/' || /^\/c\/[1-9][0-9]*$/.test(location.pathname)) &&
+    !!document.querySelector('main') && !document.querySelector('.admin-theme,[data-admin-dashboard="true"]') &&
+    !document.querySelector('[role="tablist"][aria-label="Task management sections"]')), 'CHATS_DID_NOT_DROP_ADMIN_APPEARANCE');
+  await quiet([record]);
+}
+async function adminOverview(record) {
+  await closeDetails(record);
+  if (new URL(record.page.url()).pathname.replace(/\/+$/, '') !== '/admin') {
+    if (!await has(record, 'Admin panel')) await click(record, 'Open the list of conversations');
+    await click(record, 'Admin panel');
+  }
+  need(await until(record, () => location.pathname.replace(/\/+$/, '') === '/admin' &&
+    document.querySelector('main h1')?.textContent.trim() === 'Admin panel' &&
+    !!document.querySelector('[role="tablist"][aria-label="Admin sections"]')), 'ADMIN_PANEL_NOT_READY');
+  await click(record, 'Overview');
+  await assertSelectedTab(record, 'Admin sections', 'Overview');
+  need(await until(record, () => document.querySelectorAll('section[aria-label="Workspace at a glance"] .admin-stat-card').length === 4), 'ADMIN_OVERVIEW_NOT_LOADED');
+}
 async function tab(record, label) {
   await closeDetails(record); await click(record, label);
   need(await until(record, text => [...document.querySelectorAll('[role="tablist"][aria-label="Task management sections"] [role="tab"]')].some(node => node.textContent.trim() === text && node.getAttribute('aria-selected') === 'true'), label), 'TASK_TAB_NOT_SELECTED');
@@ -501,6 +551,29 @@ function tabState(label) {
     linkedPanel: Boolean(uniqueId(current?.id) && uniqueId(control) && panel?.isConnected && panel.getAttribute('role') === 'tabpanel' &&
       panel.getAttribute('aria-labelledby') === current.id && panel.getBoundingClientRect().width > 0 && panel.getBoundingClientRect().height > 0 &&
       getComputedStyle(panel).visibility !== 'hidden' && !panel.closest('[hidden],[aria-hidden="true"]')) };
+}
+async function assertSelectedTab(record, listLabel, selectedLabel) {
+  need(await wait(async () => {
+    const state = await gate(() => record.page.evaluate(tabState, listLabel));
+    return state?.oneSelectedStop && state.linkedPanel && state.labels[state.selected] === selectedLabel;
+  }), 'SELECTED_TAB_OR_LIVE_PANEL_WRONG');
+}
+async function defaultTaskView(record, previousContextReads) {
+  need(await wait(() => record.contextReads > previousContextReads), 'FRESH_TASK_CONTEXT_NOT_READ');
+  const data = await context(record), isAdmin = record.key === 'admin';
+  need(data.access.isAdmin === isAdmin && (!isAdmin || data.access.scopes.includes('all')), 'DEFAULT_SCOPE_NOT_SERVER_AUTHORIZED');
+  const scope = isAdmin ? 'all' : 'mine', label = isAdmin ? 'All tasks' : 'Tasks assigned to you';
+  // Assert BEFORE any tab/list helper can select a tab and conceal a wrong mount default.
+  await assertSelectedTab(record, 'Task management sections', label);
+  need(await until(record, admin => {
+    const workspace = document.querySelector('main')?.parentElement?.parentElement;
+    return Boolean(workspace && workspace.classList.contains('admin-theme') === admin &&
+      (workspace.getAttribute('data-admin-dashboard') === 'true') === admin &&
+      (admin || !document.querySelector('.admin-theme,[data-admin-dashboard="true"]')));
+  }, isAdmin), 'DEFAULT_TASK_APPEARANCE_WRONG');
+  if (isAdmin) need(await until(record, () => document.querySelector('section[aria-label="Admin task overview"] .admin-kicker')?.textContent === 'Workspace-wide oversight'), 'ADMIN_ALL_HERO_MISSING');
+  await uiListMatches(record, { scope, limit: 25 });
+  (evidence.taskDefaults ??= []).push({ actor: record.key, selected: scope, freshServerContextRead: true, adminTheme: isAdmin });
 }
 async function keyboardTabs(record, label, labels) {
   const state = () => gate(() => record.page.evaluate(tabState, label));
@@ -772,6 +845,153 @@ async function theme(record, mode, width) {
     : Boolean(document.querySelector('nav[aria-label="Conversations"]'))), width), 'CAPTURE_BREAKPOINT_NOT_READY');
   await gate(() => record.page.evaluate(async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }));
 }
+const rgb = hex => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
+// Production CSS shortens equivalent colors such as #ffffff to #fff; compare the same RGB value.
+const canonicalHex = value => typeof value === 'string' && /^#[0-9a-f]{3}$/.test(value) ? '#' + [...value.slice(1)].map(char => char + char).join('') : value;
+const tokensMatch = (actual, expected) => actual && Object.entries(expected).every(([name, value]) => canonicalHex(actual[name]) === canonicalHex(value));
+function contrastColors(a, b) {
+  const luminance = color => {
+    const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+    need(Boolean(match), 'UNEXPECTED_COMPUTED_COLOR_FORMAT');
+    const channels = match.slice(1).map(Number).map(value => value / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  };
+  const values = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (values[1] + 0.05) / (values[0] + 0.05);
+}
+// Read only computed styles/structural flags, never field values, identity text or auth storage.
+function appearanceState(names) {
+  const tokens = node => node ? Object.fromEntries(names.map(name => [name, getComputedStyle(node).getPropertyValue(`--${name}`).trim().toLowerCase()])) : null;
+  const paint = node => {
+    if (!node) return null;
+    const style = getComputedStyle(node);
+    return { background: style.backgroundColor, color: style.color, border: style.borderTopColor,
+      font: style.fontFamily.replace(/["']/g, '').split(',').map(value => value.trim().toLowerCase()).join(',') };
+  };
+  const main = document.querySelector('main'), workspace = main?.parentElement?.parentElement;
+  const sidebar = document.querySelector('nav[aria-label="Conversations"].on-side,[role="dialog"][aria-label="List of conversations"].on-side');
+  const field = main?.querySelector('input.field[type="search"]'), hero = main?.querySelector('section.admin-hero');
+  const account = document.querySelector('[data-popover][role="dialog"][aria-label="Account"]');
+  const detail = document.querySelector('[role="region"][aria-label="Task details content"]')?.closest('[role="dialog"]');
+  return { route: location.pathname, width: innerWidth, mode: getComputedStyle(document.documentElement).colorScheme,
+    rootTokens: tokens(document.documentElement), body: paint(document.body),
+    rootThemed: [document.documentElement, document.body, document.getElementById('root')].some(node => node?.matches('.admin-theme,[data-admin-dashboard="true"]')),
+    themedCount: document.querySelectorAll('.admin-theme').length, dashboardCount: document.querySelectorAll('[data-admin-dashboard="true"]').length,
+    workspace: workspace ? { ...paint(workspace), tokens: tokens(workspace), themed: workspace.classList.contains('admin-theme'), marker: workspace.getAttribute('data-admin-dashboard') } : null,
+    sidebar: paint(sidebar), activeDashboardLink: paint(sidebar?.querySelector('a[aria-current="page"][href="/tasks"],a[aria-current="page"][href="/admin"]')),
+    panel: paint(main?.querySelector('[role="tabpanel"]')),
+    field: field ? { ...paint(field), placeholder: getComputedStyle(field, '::placeholder').color, placeholderOpacity: getComputedStyle(field, '::placeholder').opacity } : null,
+    hero: hero ? { ...paint(hero), heading: paint(hero.querySelector('.admin-heading')), description: paint(hero.querySelector('.admin-description')), kicker: paint(hero.querySelector('.admin-kicker')) } : null,
+    account: account ? { ...paint(account), tokens: tokens(account), themed: account.classList.contains('admin-theme'),
+      bodyPortal: account.parentElement === document.body, insideWorkspace: Boolean(workspace?.contains(account)),
+      selectedTheme: paint(account.querySelector('[role="group"][aria-labelledby="account-theme-title"] button[aria-pressed="true"]')) } : null,
+    detail: detail ? { ...paint(detail), tokens: tokens(detail), wrapperThemed: detail.parentElement?.classList.contains('admin-theme') === true,
+      distinctWrapper: detail.parentElement !== workspace, progressFill: paint(detail.querySelector('[role="progressbar"] > div')) } : null };
+}
+const appearance = record => gate(() => record.page.evaluate(appearanceState, Object.keys(BASE_TOKENS.light)));
+function assertBaseDocument(state, mode) {
+  const base = BASE_TOKENS[mode];
+  need(state.mode === mode && !state.rootThemed && tokensMatch(state.rootTokens, base), 'DOCUMENT_BASE_TOKENS_CHANGED');
+  need(state.body.background === rgb(base.bg) && state.body.color === rgb(base.fg) && state.body.font === BASE_FONT, 'BASE_BODY_COLORS_OR_FONT_CHANGED');
+}
+async function appearanceContract(record, mode, admin, { field = false, focus = false } = {}) {
+  await gate(() => record.page.evaluate(async () => { await document.fonts.ready; }));
+  const state = await appearance(record), palette = admin ? ADMIN_TOKENS[mode] : BASE_TOKENS[mode];
+  assertBaseDocument(state, mode);
+  need(state.workspace?.themed === admin && state.workspace.marker === (admin ? 'true' : null) &&
+    state.dashboardCount === (admin ? 1 : 0) && (admin || state.themedCount === 0), 'ADMIN_APPEARANCE_SCOPE_WRONG');
+  need(tokensMatch(state.workspace.tokens, palette) && state.workspace.background === rgb(palette.bg) &&
+    state.workspace.color === rgb(palette.fg) && state.workspace.font === BASE_FONT, 'SCOPED_WORKSPACE_COLORS_OR_FONT_WRONG');
+  if (state.panel) need(state.panel.background === rgb(palette.soft), 'PANEL_BACKGROUND_WRONG');
+  if (state.width >= 768) {
+    need(state.sidebar?.background === rgb(palette.side) && state.sidebar.color === rgb(palette['side-fg']) && state.sidebar.font === BASE_FONT, 'SIDEBAR_COLORS_OR_FONT_WRONG');
+    if (['/tasks', '/admin'].includes(state.route.replace(/\/+$/, ''))) need(state.activeDashboardLink?.background === rgb(palette['side-active']), 'ACTIVE_SIDEBAR_ACCENT_WRONG');
+  }
+  if (admin) need(state.hero?.background === rgb('#10243a') && state.hero.heading?.color === rgb('#f5f9ff') &&
+    state.hero.description?.color === rgb('#c8d8e7') && state.hero.kicker?.color === rgb('#7de2d1'), 'ACTUAL_ADMIN_HERO_COLORS_WRONG');
+  if (field) {
+    const actual = state.field;
+    need(actual?.background === rgb(palette.bg) && actual.color === rgb(palette.fg) && actual.border === rgb(palette['line-strong']) &&
+      actual.placeholder === rgb(palette['fg-mute']) && actual.placeholderOpacity === '1' && actual.font === BASE_FONT, 'TASK_FIELD_COLORS_OR_FONT_WRONG');
+    need(contrastColors(actual.color, actual.background) >= 4.5 && contrastColors(actual.placeholder, actual.background) >= 4.5 &&
+      contrastColors(actual.border, actual.background) >= 3, 'TASK_FIELD_CONTRAST_WRONG');
+  }
+  if (focus) {
+    const handle = await gate(() => ui.field(record.page, 'Search tasks'));
+    try {
+      await gate(() => handle.focus()); await gate(() => record.page.keyboard.press('ArrowLeft'));
+      need(await until(record, accent => {
+        const input = document.querySelector('main input.field[type="search"]');
+        return input === document.activeElement && input.matches(':focus-visible') && getComputedStyle(input).outlineColor === accent && getComputedStyle(input).borderTopColor === accent;
+      }, rgb(palette.accent)), 'TASK_FIELD_FOCUS_COLORS_WRONG');
+      await gate(() => record.page.keyboard.press('Tab'));
+    } finally { await handle.dispose(); }
+  }
+  (evidence.appearance ??= []).push({ actor: record.key, route: state.route, width: state.width, mode, adminTheme: admin,
+    documentTokensRemainBase: true, background: state.workspace.background, accent: state.workspace.tokens.accent,
+    sidebar: state.sidebar?.background ?? null, font: state.workspace.font, field: field ? state.field : null, keyboardFocusChecked: focus });
+}
+async function accountPalette(record, mode, admin) {
+  await gate(() => ui.clickLike(record.page, 'account menu'));
+  try {
+    need(await until(record, () => {
+      const popup = document.querySelector('[data-popover][role="dialog"][aria-label="Account"]');
+      return popup && getComputedStyle(popup).visibility === 'visible';
+    }), 'ACCOUNT_POPOVER_NOT_READY');
+    const state = await appearance(record), popup = state.account, palette = admin ? ADMIN_TOKENS[mode] : BASE_TOKENS[mode];
+    assertBaseDocument(state, mode);
+    need(popup?.bodyPortal && !popup.insideWorkspace && popup.themed === admin && tokensMatch(popup.tokens, palette) &&
+      popup.background === rgb(palette.bg) && popup.color === rgb(palette.fg) && popup.border === rgb(palette.line) && popup.font === BASE_FONT &&
+      popup.selectedTheme?.background === rgb(palette['accent-soft']) && popup.selectedTheme.color === rgb(palette['accent-text']) &&
+      (admin || state.themedCount === 0), 'ACCOUNT_PORTAL_PALETTE_OR_SCOPE_WRONG');
+    (evidence.overlayAppearance ??= []).push({ actor: record.key, route: state.route, mode, kind: 'account-body-portal', adminTheme: admin, documentTokensRemainBase: true });
+  } finally { await gate(() => record.page.keyboard.press('Escape')); }
+  need(await until(record, () => !document.querySelector('[data-popover][aria-label="Account"]')), 'ACCOUNT_POPOVER_DID_NOT_CLOSE');
+}
+async function adminDetailPalette(record, mode) {
+  await openTask(record, 'All tasks');
+  try {
+    need(await detailTitle(record, REVISED_TITLE) && await sees(record, 'Final manual review · 4 / 5'), 'ADMIN_REVIEWED_DETAIL_NOT_READY');
+    const state = await appearance(record), detail = state.detail, palette = ADMIN_TOKENS[mode];
+    assertBaseDocument(state, mode);
+    need(detail?.wrapperThemed && detail.distinctWrapper && tokensMatch(detail.tokens, palette) &&
+      detail.background === rgb(palette.bg) && detail.color === rgb(palette.fg) && detail.font === BASE_FONT &&
+      detail.progressFill?.background === rgb(palette.accent), 'ADMIN_TASK_DIALOG_PALETTE_WRONG');
+    need(!await has(record, 'Edit task details') && !await has(record, 'Save progress') && !await has(record, 'Submit final review') &&
+      Object.values((await getTask(record)).permissions).every(value => value === false), 'ADMIN_THEME_BYPASSED_REVIEW_LOCK');
+    (evidence.overlayAppearance ??= []).push({ actor: record.key, mode, width: state.width, kind: 'task-detail-scoped-wrapper', adminTheme: true,
+      existingReviewedFixtureOnly: true, documentTokensRemainBase: true });
+  } finally { await closeDetails(record); }
+}
+async function overviewMatches(record) {
+  const data = await expect('/api/admin/overview', record);
+  const truth = await row(`select (select count(*)::int from users) as users,
+    (select count(*)::int from users where is_active) as active,
+    (select count(*)::int from users where is_active and role='admin') as admins,
+    (select count(*)::int from channels where kind='channel') as channels,
+    (select count(*)::int from channels where kind='channel' and archived_at is not null) as archived,
+    (select count(*)::int from messages where kind <> 'system' and deleted_at is null) as messages,
+    (select count(*)::int from files where message_id is not null) as files,
+    (select coalesce(sum(size),0)::bigint from files) as bytes`);
+  const bootstrap = await expect('/api/bootstrap', record);
+  need(data.users.total === truth.users && data.users.active === truth.active && data.users.admins === truth.admins &&
+    data.channels.total === truth.channels && data.channels.archived === truth.archived && data.messages === truth.messages &&
+    data.files.count === truth.files && data.files.bytes === truth.bytes && data.online === new Set(bootstrap.online).size && !data.demoMode, 'ADMIN_OVERVIEW_DIFFERS_FROM_REAL_FIXTURE');
+  const counts = { Members: String(data.users.active), 'Online now': String(data.online), Channels: String(data.channels.total - data.channels.archived), Messages: data.messages.toLocaleString('en-IN') };
+  need(await until(record, expected => {
+    const cards = [...document.querySelectorAll('section[aria-label="Workspace at a glance"] .admin-stat-card')];
+    const shown = Object.fromEntries(cards.map(card => [card.querySelector('p')?.textContent.trim(), card.querySelector('.admin-stat-value')?.textContent.trim()]));
+    return cards.length === 4 && Object.entries(expected).every(([label, value]) => shown[label] === value);
+  }, counts), 'ADMIN_OVERVIEW_DISPLAY_COUNTS_WRONG');
+  const used = data.files.limitBytes > 0 ? Math.min(100, Math.round(data.files.bytes / data.files.limitBytes * 100)) : 0;
+  need(await until(record, percent => document.querySelector('section[aria-label="File storage"] [role="img"]')?.getAttribute('aria-label') === `${percent}% of the file storage is used`, used), 'ADMIN_STORAGE_DISPLAY_WRONG');
+  need(['127.0.0.1', '::ffff:127.0.0.1', '::1'].includes(data.clientIp), 'OVERVIEW_ADDRESS_NOT_SYNTHETIC_LOOPBACK');
+  need(await until(record, (selector, ip) => {
+    const nodes = document.querySelectorAll(selector);
+    return nodes.length === 1 && nodes[0].previousElementSibling?.textContent.trim() === 'Your address, as the server sees it' && nodes[0].textContent.trim() === ip;
+  }, ADMIN_IP_SELECTOR, data.clientIp), 'OVERVIEW_ADDRESS_MASK_TARGET_CHANGED');
+  (evidence.adminOverview ??= []).push({ counts, source: 'real-local-API-and-PostgreSQL', storagePercent: used, clientIp: 'synthetic-loopback; masked before capture' });
+}
 function safeAxe(report) {
   // Keep the full helper report (all default rules, all severities and unresolved results),
   // redacting selector attribute values, fixture identities and secrets rather than waiving rules.
@@ -787,6 +1007,7 @@ function safeAxe(report) {
 async function audit(record, view, width, mode) {
   const label = `${view}-${width}-${mode}`;
   need(record.verifiedIdentity && new URL(record.page.url()).origin === WEB, 'UNSAFE_CAPTURE_CONTEXT');
+  need(await gate(() => record.page.evaluate(() => !!document.querySelector('main') && !document.querySelector('input[type="password"]'))), 'AUTH_SCREEN_CAPTURE_FORBIDDEN');
   need(await until(record, expected => innerWidth === expected.width && document.documentElement.classList.contains('dark') === (expected.mode === 'dark') && getComputedStyle(document.documentElement).colorScheme === expected.mode, { width, mode }), 'AUDIT_THEME_OR_WIDTH_WRONG');
   await gate(() => record.page.evaluate(async () => {
     await document.fonts.ready;
@@ -812,12 +1033,15 @@ async function audit(record, view, width, mode) {
   let mask;
   try {
     // Install and verify masking BEFORE any screenshot, including a failing accessibility audit.
-    mask = await gate(() => record.page.addStyleTag({ content: 'input,textarea,select,code,pre,[contenteditable],[data-mid]{visibility:hidden!important}' }));
-    need(await gate(() => record.page.evaluate(() => [...document.querySelectorAll('input,textarea,select,code,pre,[contenteditable],[data-mid]')].every(node => getComputedStyle(node).visibility === 'hidden'))), 'CAPTURE_MASK_NOT_APPLIED');
+    const addressCount = await gate(() => record.page.evaluate(selector => document.querySelectorAll(selector).length, ADMIN_IP_SELECTOR));
+    need(addressCount === (view === 'admin-overview' ? 1 : 0), 'OVERVIEW_ADDRESS_MASK_TARGET_CHANGED');
+    mask = await gate(() => record.page.addStyleTag({ content: `${CAPTURE_MASK_SELECTOR}{visibility:hidden!important}` }));
+    need(await gate(() => record.page.evaluate(selector => [...document.querySelectorAll(selector)].every(node => getComputedStyle(node).visibility === 'hidden'), CAPTURE_MASK_SELECTOR)), 'CAPTURE_MASK_NOT_APPLIED');
     const filename = `${label}.png`;
     await gate(() => record.page.screenshot({ path: path.join(shots, filename), fullPage: false }));
     need((fs.statSync(path.join(shots, filename)).mode & 0o077) === 0, 'CAPTURE_PERMISSIONS_NOT_PRIVATE');
-    captures.push({ label, actor: record.key, filename, inputsCodeAndMessagesHidden: true });
+    captures.push({ label, actor: record.key, filename, inputsCodeAndMessagesHidden: true,
+      syntheticLoopbackClientIpHidden: addressCount === 1, authenticationScreen: false });
   } catch (error) { counters.captureErrors += 1; throw error; }
   finally { if (mask) await mask.evaluate(node => node.remove()).catch(() => undefined); }
   need(raw.serious.length === 0 && raw.lesser.length === 0 && raw.undecided.length === 0, 'ACCESSIBILITY_AUDIT_FAILED');
@@ -1006,6 +1230,14 @@ add('isolated-signin', 'Seven incognito contexts with genuine sign-ins and indep
   need(new Set(actors.map(a => a.isolated)).size === 7 && new Set(actors.map(a => a.token)).size === 7, 'BROWSER_SESSIONS_NOT_ISOLATED');
   await preserveCore();
 });
+add('initial-task-defaults', 'Fresh real context defaults Admin to All tasks and every Member actor to Mine; appearance is Admin-only', async () => {
+  await noChange('initial-task-defaults-read-only', async () => {
+    for (const record of actors) {
+      const before = record.contextReads;
+      await navTasks(record); await defaultTaskView(record, before);
+    }
+  });
+});
 add('empty-navigation', 'Task Management navigation, honest empty tasks and unassigned hierarchy', async () => {
   for (const record of actors) {
     await navTasks(record); await list(record, 'Tasks assigned to you');
@@ -1042,6 +1274,22 @@ add('hierarchy-and-authority', 'Employee sees all three supervisors; global role
     if (record.key !== 'admin') need(!await has(record, 'Reporting administration'), 'NONADMIN_REPORTING_CONTROL_VISIBLE');
   }
   await preserveCore();
+});
+// Re-mount AFTER the existing reporting/HR grants so these are actual Member/Manager/Lead/
+// Higher/HR contexts, not just differently named unassigned accounts. No new grants or fixtures.
+for (const mode of ['light', 'dark']) add(`scoped-appearance-${mode}`, `Published base colors/font/fields, scoped Admin colors and real Account portals: ${mode}`, async () => {
+  await noChange(`read-only-appearance-${mode}`, async () => {
+    for (const record of actors) {
+      await theme(record, mode, 1440);
+      await navChats(record); await appearanceContract(record, mode, false);
+      if (record.key === 'admin') await accountPalette(record, mode, false);
+      const before = record.contextReads;
+      await navTasks(record); await defaultTaskView(record, before);
+      await appearanceContract(record, mode, record.key === 'admin', { field: true, focus: true });
+    }
+    await accountPalette(people.admin, mode, true);
+    await accountPalette(people.employee, mode, false);
+  });
 });
 add('keyboard-task-sections', 'Section tabs: real Tab/arrows/Home/End, wrapping, roving selection and reciprocal live panel links', async () => {
   await tab(people.admin, 'Tasks assigned to you');
@@ -1314,7 +1562,109 @@ add('manual-performance', 'Performance UI/API and bounded employee pages use act
   need(ids.length === 9 && new Set(ids).size === 9, 'PERFORMANCE_PAGE_DUPLICATES');
 });
 
-// Twenty independently reported, unwaived audits/captures. Viewport emulation is NOT a device test.
+add('explicit-scope-refresh', 'Real access refresh preserves Admin Mine, Manager Team and HR All; personal counts never become workspace counts', async () => {
+  await noChange('explicit-scope-refresh-read-only', async () => {
+    await theme(people.admin, 'light', 1440);
+    const comparisons = [];
+    for (const [key, scope, label] of [['admin', 'mine', 'Tasks assigned to you'], ['manager', 'team', 'Team tasks'], ['hr', 'all', 'HR overall view']]) {
+      const record = people[key];
+      await list(record, label); await resetFilters(record);
+      const before = await uiListMatches(record, { scope, limit: 25 });
+      const reads = record.contextReads, scopes = { ...record.listScopes };
+      await click(record, 'Refresh task access and data');
+      need(await wait(() => record.contextReads > reads), 'EXPLICIT_SCOPE_CONTEXT_NOT_REFRESHED');
+      // No tab/list helper may repair a reset to the default before these assertions.
+      await assertSelectedTab(record, 'Task management sections', label);
+      await assertSelectedTab(record, 'Task information', 'Task list');
+      const after = await uiListMatches(record, { scope, limit: 25 });
+      need(equal(before.summary, after.summary) && record.listScopes[scope] > scopes[scope] &&
+        Object.keys(scopes).filter(name => name !== scope).every(name => record.listScopes[name] === scopes[name]), 'EXPLICIT_REFRESH_REQUESTED_OR_DISPLAYED_WRONG_SCOPE');
+      if (key === 'admin') {
+        const all = await tasks(record, { scope: 'all', limit: 25 });
+        need(after.total === 0 && all.total > after.total && after.summary.reviewed === 0 && after.summary.averageRating === null, 'PERSONAL_AND_ALL_FIXTURES_NOT_DISTINCT');
+        need(await until(record, () => {
+          const hero = document.querySelector('section[aria-label="Admin task overview"]');
+          return hero?.querySelector('.admin-kicker')?.textContent === 'Personal task view' &&
+            hero.textContent.includes('These counts cover only your own assignments.') && !hero.textContent.includes('Workspace-wide oversight') &&
+            !document.querySelector('main article[aria-labelledby^="task-title-"]') &&
+            ![...document.querySelectorAll('main label')].some(node => node.textContent.includes('Employee filter'));
+        }), 'ADMIN_MINE_PRESENTED_WORKSPACE_COUNTS');
+        await click(record, 'Performance & reviews'); await quiet([record]);
+        const performanceReads = record.contextReads, performanceScopes = { ...record.listScopes };
+        await click(record, 'Refresh task access and data');
+        need(await wait(() => record.contextReads > performanceReads), 'PERSONAL_PERFORMANCE_CONTEXT_NOT_REFRESHED');
+        await assertSelectedTab(record, 'Task management sections', label);
+        await assertSelectedTab(record, 'Task information', 'Performance & reviews');
+        await quiet([record]);
+        const own = await expect('/api/tasks/performance?scope=mine&limit=25', record);
+        need(own.total === 1 && own.employees.length === 1 && own.employees[0].employee.id === record.id && own.employees[0].total === after.total &&
+          own.employees[0].reviewed === 0 && own.employees[0].averageRating === null && equal(record.listScopes, performanceScopes), 'PERSONAL_PERFORMANCE_USED_ALL_SCOPE');
+        need(await until(record, name => {
+          const cards = [...document.querySelectorAll('ul[aria-label="Employee task counts and manual ratings"] > li')];
+          const taskCount = cards[0] && [...cards[0].querySelectorAll('dl > div')].find(node => node.querySelector('dt')?.textContent === 'Tasks')?.querySelector('dd')?.textContent;
+          return cards.length === 1 && cards[0].querySelector('p.font-semibold')?.textContent === name && taskCount === '0' &&
+            cards[0].textContent.includes('Not reviewed') && cards[0].textContent.includes('0 manually reviewed tasks');
+        }, record.name), 'PERSONAL_PERFORMANCE_DISPLAYED_OTHER_EMPLOYEES');
+        // Now leave the populated journey, not only the earlier empty fixture: an explicit Mine
+        // choice survives data refresh, but must not leak into a NEW Tasks-page mount.
+        await navChats(record); await appearanceContract(record, 'light', false);
+        const remountReads = record.contextReads;
+        await navTasks(record); await defaultTaskView(record, remountReads);
+        const remounted = await uiListMatches(record, { scope: 'all', limit: 25 });
+        need(remounted.total === all.total, 'FRESH_ADMIN_MOUNT_LOST_ALL_COUNTS');
+        await appearanceContract(record, 'light', true, { field: true });
+        comparisons.push({ actor: key, selected: scope, personalTotal: after.total, allTotal: all.total, personalPerformanceOnly: true,
+          freshServerContextRead: true, chatsRestoresBase: true, freshTaskMountDefaultsAll: true });
+      } else comparisons.push({ actor: key, selected: scope, total: after.total, freshServerContextRead: true });
+    }
+    evidence.explicitScopeRefresh = comparisons;
+  });
+});
+add('admin-overview-shortcuts', 'Actual Overview statistics and read-only Manage members, Review access and Task management shortcuts', async () => {
+  const record = people.admin;
+  const keyboardShortcut = async (label, key, selected) => {
+    need(await gate(() => record.page.evaluate(wanted => {
+      const button = [...document.querySelectorAll('section[aria-label="Workspace shortcuts"] button')]
+        .find(node => node.querySelector('span.font-semibold')?.textContent === wanted);
+      button?.focus(); return Boolean(button && document.activeElement === button);
+    }, label)), 'ADMIN_SHORTCUT_NOT_FOCUSABLE');
+    await gate(() => record.page.keyboard.press(key));
+    await assertSelectedTab(record, 'Admin sections', selected);
+    need(await until(record, wanted => {
+      const tab = document.querySelector('[role="tablist"][aria-label="Admin sections"] [aria-selected="true"]');
+      return tab?.textContent === wanted && document.activeElement === tab;
+    }, selected), 'ADMIN_SHORTCUT_FOCUS_LOST');
+  };
+  await noChange('admin-overview-shortcuts-read-only', async () => {
+    await theme(record, 'light', 1440); await adminOverview(record); await overviewMatches(record);
+    const tabs = await gate(() => record.page.evaluate(tabState, 'Admin sections'));
+    need(equal(tabs?.labels, ADMIN_TABS), 'ADMIN_TAB_LABELS_CHANGED');
+    await keyboardShortcut('Manage members', 'Enter', 'Members');
+    const memberCount = await total('users');
+    need(await until(record, count => {
+      const panel = document.querySelector('main [role="tabpanel"][aria-label="Members"]');
+      return panel?.querySelector('table caption')?.textContent === 'Members of this workspace' && panel.querySelectorAll('tbody tr').length === count;
+    }, memberCount), 'MEMBERS_SHORTCUT_DID_NOT_LOAD_REAL_MEMBERS');
+    // Do not open Add member, account actions, password/reset dialogs or any other write path.
+    await adminOverview(record);
+    await keyboardShortcut('Review access', 'Space', 'Permissions');
+    const permissions = await expect('/api/admin/permissions', record);
+    need(await until(record, ids => {
+      const rules = [...document.querySelectorAll('ul[aria-label="Admin and Member permission rules"] > li')].map(node => node.getAttribute('data-permission-rule'));
+      return JSON.stringify(rules) === JSON.stringify(ids);
+    }, permissions.rules.map(rule => rule.id)), 'PERMISSIONS_SHORTCUT_DID_NOT_LOAD_REAL_RULES');
+    need(await sees(record, 'this page does not edit permissions or grant access.'), 'READ_ONLY_PERMISSION_NOTICE_MISSING');
+    await adminOverview(record);
+    const reads = record.contextReads;
+    await gate(() => ui.clickIn(record.page, 'section[aria-label="Workspace oversight"]', 'Workspace oversight', 'Task management'));
+    need(await until(record, () => location.pathname === '/tasks' && document.querySelector('main h1')?.textContent === 'Task management'), 'TASK_SHORTCUT_DID_NOT_NAVIGATE');
+    await defaultTaskView(record, reads);
+    evidence.adminShortcuts = { members: true, permissions: true, keyboardEnterAndSpace: true, selectedTabReceivesFocus: true, freshAllTasks: true, readOnly: true, createOrResetActions: 0 };
+  });
+});
+
+// Preserve the original twenty independently reported, unwaived audits/captures.
+// Viewport emulation is NOT a device test.
 for (const mode of ['light', 'dark']) for (const width of [1440, 390]) for (const view of ['task-list', 'task-details', 'hierarchy', 'administration', 'hr-performance']) {
   add(`axe-${view}-${width}-${mode}`, `${view}: ${width}px ${mode}, actual theme, full axeReport and masked capture`, async () => {
     const record = view === 'administration' ? people.admin : view === 'hr-performance' ? people.hr : people.employee;
@@ -1325,6 +1675,30 @@ for (const mode of ['light', 'dark']) for (const width of [1440, 390]) for (cons
     if (view === 'administration') await selectedAdmin(people.employee);
     if (view === 'hr-performance') await performanceMatches(record, 'all', 'HR overall view');
     await audit(record, view, width, mode);
+  });
+}
+// Twelve additional Admin cases, using the same actual-color axe policy and existing fixtures.
+// Each All-tasks case also reads the locked reviewed task to check its own scoped Dialog wrapper.
+for (const mode of ['light', 'dark']) for (const width of [1440, 390]) for (const view of ADMIN_VISUAL_VIEWS) {
+  add(`axe-${view}-${width}-${mode}`, `${view}: ${width}px ${mode}, real data/scoped colors, full axeReport and masked capture`, async () => {
+    const record = people.admin;
+    await noChange(`${view}-${width}-${mode}-read-only`, async () => {
+      await theme(record, mode, width);
+      if (view === 'admin-overview') { await adminOverview(record); await overviewMatches(record); }
+      else {
+        await navTasks(record);
+        if (view === 'admin-all-tasks') { await list(record, 'All tasks'); await resetFilters(record); await uiListMatches(record, { scope: 'all', limit: 25 }); }
+        else await performanceMatches(record, 'all', 'All tasks');
+      }
+      await appearanceContract(record, mode, true, { field: view === 'admin-all-tasks' });
+      // Real scroll position only; no recoloring, fake charts, hidden violations or data overrides.
+      await gate(() => record.page.evaluate(async () => {
+        document.querySelector('main [role="tabpanel"]')?.scrollTo({ top: 0 });
+        await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame);
+      }));
+      await audit(record, view, width, mode);
+      if (view === 'admin-all-tasks') await adminDetailPalette(record, mode);
+    });
   });
 }
 add('deactivate-fixture', 'Admin deactivates only fresh Employee; assignments/tasks persist and sessions are revoked', async () => {
@@ -1503,7 +1877,9 @@ add('fault-injection-ledger', 'Exactly two synthetic 404s/context holds and one 
   for (const record of actors) need(await gate(() => record.page.evaluate(() => !window.__tasksLateDetailProbe)), 'SYNTHETIC_BROWSER_PROBE_REMAINS');
 });
 add('runtime-policy', 'No unexpected browser/root errors, blocked external requests, media attempts or audit waivers', async () => {
-  need(accessibility.length === 20 && captures.length === 20, 'VISUAL_MATRIX_INCOMPLETE');
+  const expectedVisuals = checks.filter(check => check.id.startsWith('axe-')).map(check => check.id.slice(4)).sort();
+  need(new Set(expectedVisuals).size === expectedVisuals.length &&
+    equal(accessibility.map(item => item.label).sort(), expectedVisuals) && equal(captures.map(item => item.label).sort(), expectedVisuals), 'VISUAL_MATRIX_INCOMPLETE');
   need(runtimeClean(), 'UNEXPECTED_RUNTIME_OR_PRIVACY_ERROR');
   need(actors.every(record => record.ready >= 3 && record.changed > 0 || record.key === 'outsider' && record.ready >= 3), 'BROWSER_EVENT_COVERAGE_INCOMPLETE');
   for (const record of actors) need(await gate(() => record.page.evaluate(() => !!navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function')), 'MEDIA_DENIAL_INSTRUMENTATION_MISSING');
@@ -1536,6 +1912,7 @@ try {
   let result = { runId, policy: 'LOCAL_SYNTHETIC_FIXTURE_NO_LIVE_GRANTS_OR_DEPLOYMENT_ACTIONS', startedIst, finishedIst: istNow(), elapsedMs: Math.round(performance.now() - started),
     success, realEmailsSent: 0, passed: checks.filter(check => check.pass === true).length, failed: checks.filter(check => check.pass === false).length,
     notRun: checks.filter(check => check.pass === null).length, planned: checks.length, checks,
+    visualPlanned: checks.filter(check => check.id.startsWith('axe-')).length,
     execution: { frontendMode: 'production', frontendBuild: buildResult, backendMode: 'test', api: API, web: WEB, pgPort: 54351,
       limitsMs: { stepAndBuild: STEP_MS, journey: RUN_MS, browserTeardown: 35_000, otherTeardownStages: 25_000, syntheticHold: FAULT_HOLD_MS }, noExternalTargetsAccepted: true },
     fixturePolicy: { newDatabaseOnly: true, noSharedReset: true, signupRoles: 'first Admin, remaining Member', syntheticAccountsPlanned: 9,
@@ -1545,7 +1922,7 @@ try {
     faultInjection: { evidenceClass: 'FAULT_INJECTION_NOT_SERVER_AUTHORITY', expected: { http404: 2, consoleResource404: 2, heldContextRequests: 2, delayedBodies: 1 },
       maxHoldMs: FAULT_HOLD_MS, records: faultRecords, bodiesHeadersRequestsAndSecretsRecorded: false },
     actors: actors.map(record => Object.fromEntries(['key', 'ready', 'changed', 'updated', 'created', 'wireChanges', 'pageErrors', 'consoleErrors', 'httpErrors', 'networkErrors', 'networkFailures', 'external',
-      'socketErrors', 'payloadErrors', 'mediaRequests', 'expected401', 'cancelledReads', 'syntheticHttp404', 'syntheticConsole404'].map(key => [key, record[key]]))),
+      'socketErrors', 'payloadErrors', 'mediaRequests', 'expected401', 'cancelledReads', 'syntheticHttp404', 'syntheticConsole404', 'contextReads', 'listScopes'].map(key => [key, record[key]]))),
     safety: { mailProvider: 'disabled', employeeAuth: false, purgeUnusedUploads: false, seedDemo: false, callsEnabled: false, stunTurnConfigured: false,
       mediaAttempts: actors.reduce((n, record) => n + record.mediaRequests, 0), externalRequestsBlocked: actors.reduce((n, record) => n + record.external, 0), guardBlocks: counters.guardBlocked + counters.buildGuardBlocked,
       traceOrHarRecorded: false, automaticFailureCapture: false, violationsWaived: 0 },
@@ -1560,6 +1937,11 @@ try {
       'One buffered successful detail body is synthetically marked and delayed across a genuine UI metadata write/WS refresh. This tests late-result rejection, not real transport latency or a delayed response across actual revocation.',
       'Revocation starts from populated team lists and HR performance; no unsaved draft is typed across unrelated fixture writes.',
       'Reviewed tasks have one manual rating; this journey does not invent productivity scores or infer reporting links.',
+      'Admin appearance is not authorization. Added appearance/shortcut checks are read-only and preserve business fingerprints, task-event audiences and all existing grants/fixture totals.',
+      'The original 20 visual cases remain, plus Admin Overview/All tasks/Performance at both widths/themes. Account portals and Admin detail palettes are computed-style checks, not additional captures.',
+      'Overview client IP is only the synthetic loopback fixture address, never a live address; its scoped dd.font-mono is masked before screenshots and its value is not retained in reports.',
+      'Explicit scope persistence is tested through Refresh task access and data, not storage across a full document reload. Leaving for Chats and freshly mounting Tasks must reapply the server-authorized default.',
+      'Admin logout/login appearance is not browser-exercised here to preserve socket/restart ledgers. Parent-owned pure-context tests cover signedOut/non-ready/route gating; those tests are not executed by this harness.',
       'Private cluster/build artifacts are retained without plaintext fixture credentials; do not reuse this run directory.',
       'A report is attempted in finally on every run including import/build/timeouts; an unwritable report filesystem or external SIGKILL cannot be recovered by JavaScript.'] };
   try {

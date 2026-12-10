@@ -581,7 +581,16 @@ async function visual(a, view, width, mode) {
   await audit(a, view, width, mode); await closeLayers(a);
 }
 async function focus(a, selector) {
-  need(await evaluate(a, sel => { const node = document.querySelector(sel); node?.focus(); return Boolean(node && document.activeElement === node); }, selector), 'KEYBOARD_FOCUS_TARGET_MISSING');
+  const state = await evaluate(a, sel => {
+    const node = document.querySelector(sel);
+    const present = Boolean(node), visible = Boolean(node?.checkVisibility() && node.getBoundingClientRect().width > 0);
+    const drawerPresent = Boolean(document.querySelector('[role="dialog"][aria-label="List of conversations"]'));
+    node?.focus();
+    return { present, visible, drawerPresent, focused: Boolean(node && document.activeElement === node) };
+  }, selector);
+  // Only fixed check labels and booleans: never selector text, identities or raw DOM.
+  (evidence.keyboardFocus ??= []).push({ check: current.id, drawerControl: selector.startsWith('ul['), ...state });
+  need(state.focused, 'KEYBOARD_FOCUS_TARGET_MISSING');
 }
 const key = (a, value) => gate(() => a.page.keyboard.press(value));
 
@@ -1193,33 +1202,55 @@ for (const mode of ['light', 'dark']) add(`visual-drawer-390-${mode}`, `Mobile d
 });
 add('keyboard-mobile', 'Mobile drawer keyboard focus containment, Escape return and internal section navigation', async () => {
   const a = people.member; await theme(a, 'light', 390); await nav(a, 'Meta AI');
-  const opener = 'button[aria-label="Open the list of conversations"]'; await focus(a, opener); await key(a, 'Enter');
-  need(await until(a, () => document.activeElement?.getAttribute('aria-label') === 'List of conversations'), 'DRAWER_DID_NOT_RECEIVE_FOCUS');
-  await key(a, 'Tab'); need(await evaluate(a, () => document.activeElement?.getAttribute('href') === '/'), 'DRAWER_FIRST_TAB_NOT_CHATS');
-  const focusEnd = async last => evaluate(a, useLast => {
-    const dialog = document.querySelector('[role="dialog"][aria-label="List of conversations"]');
-    const elements = [...(dialog?.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]') ?? [])].filter(node => node.checkVisibility() && node.getBoundingClientRect().width > 0);
-    const node = useLast ? elements.at(-1) : elements[0]; node?.focus(); return Boolean(node);
-  }, last);
-  need(await focusEnd(true), 'DRAWER_LAST_FOCUS_TARGET_MISSING'); await key(a, 'Tab');
-  need(await evaluate(a, () => document.activeElement?.getAttribute('href') === '/' && Boolean(document.activeElement?.closest('[aria-label="List of conversations"]'))), 'MOBILE_DRAWER_FOCUS_ESCAPED');
-  await gate(() => a.page.keyboard.down('Shift')); try { await key(a, 'Tab'); } finally { await gate(() => a.page.keyboard.up('Shift')); }
-  need(await evaluate(a, () => Boolean(document.activeElement?.closest('[aria-label="List of conversations"]')) && document.activeElement.textContent.includes('account menu')), 'MOBILE_REVERSE_TAB_ESCAPED');
-  await key(a, 'Escape'); need(await evaluate(a, () => document.activeElement?.getAttribute('aria-label') === 'Open the list of conversations'), 'DRAWER_ESCAPE_FOCUS_NOT_RESTORED');
-  for (const [selector, heading] of [['a[href="/updates"]', 'Updates'], ['a[href="/calls"]', 'Calls'], ['a[href="/meta-ai"]', 'Meta AI']]) {
-    await focus(a, opener); await key(a, 'Enter'); await focus(a, `ul[aria-label="Workspace sections"] ${selector}`); await key(a, 'Enter');
-    need(await until(a, title => !document.querySelector('[aria-label="List of conversations"]') && document.querySelector('main h1')?.textContent === title, heading), 'MOBILE_KEYBOARD_SECTION_NOT_OPEN');
+  const opener = 'button[aria-label="Open the list of conversations"]';
+  const openDrawer = async () => {
+    // Protocol completion of Enter is not React commit/effect completion. Require the
+    // actual closed/open/focused states; never retry a failed focus or lengthen a timeout.
+    need(await until(a, sel => !document.querySelector('[role="dialog"][aria-label="List of conversations"]')
+      && Boolean(document.querySelector(sel)?.checkVisibility()), opener), 'DRAWER_NOT_CLOSED_BEFORE_OPEN');
+    await focus(a, opener); await key(a, 'Enter');
+    need(await until(a, () => {
+      const drawer = document.querySelector('[role="dialog"][aria-label="List of conversations"][aria-modal="true"]');
+      return Boolean(drawer?.checkVisibility() && document.activeElement === drawer);
+    }), 'DRAWER_DID_NOT_RECEIVE_FOCUS');
+  };
+  // Exercise three navigation cycles on a slower browser; every cycle must pass.
+  await gate(() => a.cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }));
+  try {
+    await openDrawer();
+    await key(a, 'Tab'); need(await evaluate(a, () => document.activeElement?.getAttribute('href') === '/'), 'DRAWER_FIRST_TAB_NOT_CHATS');
+    const focusEnd = async last => evaluate(a, useLast => {
+      const dialog = document.querySelector('[role="dialog"][aria-label="List of conversations"]');
+      const elements = [...(dialog?.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]') ?? [])].filter(node => node.checkVisibility() && node.getBoundingClientRect().width > 0);
+      const node = useLast ? elements.at(-1) : elements[0]; node?.focus(); return Boolean(node && document.activeElement === node);
+    }, last);
+    need(await focusEnd(true), 'DRAWER_LAST_FOCUS_TARGET_MISSING'); await key(a, 'Tab');
+    need(await evaluate(a, () => document.activeElement?.getAttribute('href') === '/' && Boolean(document.activeElement?.closest('[aria-label="List of conversations"]'))), 'MOBILE_DRAWER_FOCUS_ESCAPED');
+    await gate(() => a.page.keyboard.down('Shift')); try { await key(a, 'Tab'); } finally { await gate(() => a.page.keyboard.up('Shift')); }
+    need(await evaluate(a, () => Boolean(document.activeElement?.closest('[aria-label="List of conversations"]')) && document.activeElement.textContent.includes('account menu')), 'MOBILE_REVERSE_TAB_ESCAPED');
+    await key(a, 'Escape');
+    need(await until(a, () => !document.querySelector('[role="dialog"][aria-label="List of conversations"]')
+      && document.activeElement?.getAttribute('aria-label') === 'Open the list of conversations'), 'DRAWER_ESCAPE_FOCUS_NOT_RESTORED');
+    for (let cycle = 0; cycle < 3; cycle += 1) {
+      for (const [selector, heading] of [['a[href="/updates"]', 'Updates'], ['a[href="/calls"]', 'Calls'], ['a[href="/meta-ai"]', 'Meta AI']]) {
+        await openDrawer(); await focus(a, `ul[aria-label="Workspace sections"] ${selector}`); await key(a, 'Enter');
+        need(await until(a, title => !document.querySelector('[aria-label="List of conversations"]') && document.querySelector('main h1')?.textContent === title, heading), 'MOBILE_KEYBOARD_SECTION_NOT_OPEN');
+      }
+    }
+    await openDrawer();
+    await focus(a, 'ul[aria-label="Workspace sections"] > li:last-child > button'); await key(a, 'Space');
+    need(await until(a, () => document.activeElement?.textContent.trim() === 'Starred' && Boolean(document.activeElement.closest('#mobile-workspace-more'))), 'MOBILE_MORE_DID_NOT_FOCUS_INLINE_STARRED');
+    await key(a, 'Escape');
+    need(await until(a, () => !document.querySelector('#mobile-workspace-more') && document.activeElement?.textContent.includes('More') && document.activeElement.getAttribute('aria-expanded') === 'false'), 'MOBILE_MORE_ESCAPE_NOT_RESTORED');
+    await key(a, 'Space'); await key(a, 'Enter');
+    need(await sees(a, PUBLIC_MESSAGE) && !await evaluate(a, () => Boolean(document.querySelector('[aria-label="List of conversations"]'))), 'MOBILE_STARRED_KEYBOARD_FAILED');
+    await closeLayers(a);
+    await metaDom(a); await nav(a, 'Media'); need(await until(a, () => Boolean(document.querySelector('[role="dialog"][aria-label="Side panel"]')) && !document.querySelector('[aria-label="List of conversations"]')), 'MOBILE_MEDIA_NOT_FULL_PANEL');
+    await closeLayers(a);
+    evidence.mobileKeyboard = { navigationCycles: 3, cpuSlowdown: 4, everyDrawerReceivedFocus: true, focusContainmentAndReturn: true };
+  } finally {
+    await gate(() => a.cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }));
   }
-  await focus(a, opener); await key(a, 'Enter');
-  await focus(a, 'ul[aria-label="Workspace sections"] > li:last-child > button'); await key(a, 'Space');
-  need(await until(a, () => document.activeElement?.textContent.trim() === 'Starred' && Boolean(document.activeElement.closest('#mobile-workspace-more'))), 'MOBILE_MORE_DID_NOT_FOCUS_INLINE_STARRED');
-  await key(a, 'Escape');
-  need(await evaluate(a, () => !document.querySelector('#mobile-workspace-more') && document.activeElement?.textContent.includes('More') && document.activeElement.getAttribute('aria-expanded') === 'false'), 'MOBILE_MORE_ESCAPE_NOT_RESTORED');
-  await key(a, 'Space'); await key(a, 'Enter');
-  need(await sees(a, PUBLIC_MESSAGE) && !await evaluate(a, () => Boolean(document.querySelector('[aria-label="List of conversations"]'))), 'MOBILE_STARRED_KEYBOARD_FAILED');
-  await closeLayers(a);
-  await metaDom(a); await nav(a, 'Media'); need(await until(a, () => Boolean(document.querySelector('[role="dialog"][aria-label="Side panel"]')) && !document.querySelector('[aria-label="List of conversations"]')), 'MOBILE_MEDIA_NOT_FULL_PANEL');
-  await closeLayers(a);
 });
 add('eligible-counterpart-revocation', 'Real account eligibility change removes old calls; terminal metadata itself remains intact', async () => {
   const a = people.member, peer = people.peer; await theme(a, 'light', 1440);

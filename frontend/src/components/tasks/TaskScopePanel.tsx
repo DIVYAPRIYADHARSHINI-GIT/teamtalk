@@ -46,10 +46,18 @@ export function TaskScopePanel({ scope, context, guard, open, create, pane, onPa
   const canCreate = activeAssignees(context).length > 0;
   const panes = [{ id: 'tasks' as const, label: 'Task list' }, { id: 'performance' as const, label: 'Performance & reviews' }];
   return <div className="space-y-4">
-    <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+    {context.access.isAdmin ? <section className="admin-hero" aria-label="Admin task overview">
+      <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-5">
+        <div className="min-w-0 flex-1"><p className="admin-kicker">{scope === 'all' ? 'Workspace-wide oversight' : scope === 'team' ? 'Reporting team' : 'Personal task view'}</p>
+          <h2 className="admin-heading mt-2">{taskScopeLabel(scope, context.access.isHr)}</h2>
+          <p className="admin-description mt-3 max-w-2xl text-sm">{scope === 'all' ? 'Monitor employee assignments and completed work across the workspace. Completion and manual review ratings are separate measures.' : scope === 'mine' ? 'These counts cover only your own assignments. Choose All tasks above to see employee progress across the workspace.' : 'Monitor the employees explicitly linked to your reporting positions.'}</p>
+        </div>
+        {canCreate && <Button className="admin-hero-action min-h-11" variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={create}>Create task</Button>}
+      </div>
+    </section> : <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 flex-1"><h2 className="text-lg font-bold">{taskScopeLabel(scope, context.access.isHr)}</h2><p className="mt-1 text-sm text-fg-soft">{scope === 'mine' ? 'Your assignments, progress and final manual reviews.' : scope === 'team' ? 'Monitor employees explicitly assigned to you. Write controls appear only when the server authorizes them.' : 'Workspace-wide task visibility. HR access alone is read-only.'}</p></div>
       {canCreate && <Button className="min-h-11" variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={create}>Create task</Button>}
-    </div>
+    </div>}
     {context.access.canAssign && !canCreate && <Notice>No active employees are available for you to assign. Reporting assignments and account activation are separate Admin actions.</Notice>}
     <Tabs tabs={panes} value={pane} onChange={onPane} label="Task information" idPrefix="task-information-tab" panelId="task-information-panel" className="min-w-0 flex-wrap px-0 [&_button]:min-h-11" />
     <div id="task-information-panel" role="tabpanel" aria-label={panes.find((item) => item.id === pane)?.label} aria-labelledby={`task-information-tab-${pane}`}>

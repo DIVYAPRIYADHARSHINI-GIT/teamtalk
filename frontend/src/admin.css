@@ -1,0 +1,145 @@
+/* Admin dashboards only: never change the shared :root/.dark employee or sign-in tokens.
+   The role/route-scoped React provider also marks portalled dialogs and popovers. */
+.admin-theme {
+  --bg: #ffffff;
+  --soft: #f2f6fa;
+  --mute: #e6eef4;
+  --line: #d5e0e9;
+  --line-strong: #788b9b;
+  --fg: #13263b;
+  --fg-soft: #3d5267;
+  --fg-mute: #50677d;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3f4f1;
+  --accent-text: #0f665f;
+  --side: #10243a;
+  --side-fg: #eff6ff;
+  --side-mute: #b7c8d9;
+  --side-hover: #1b3a54;
+  --side-active: #0f766e;
+  --overlay: rgb(8 20 35 / 0.58);
+  --shadow: 0 16px 40px rgb(16 36 58 / 0.16), 0 2px 6px rgb(16 36 58 / 0.08);
+}
+
+.dark .admin-theme {
+  --bg: #102132;
+  --soft: #0b1624;
+  --mute: #1a3143;
+  --line: #2c4659;
+  --line-strong: #718697;
+  --fg: #e7eef5;
+  --fg-soft: #c5d3df;
+  --fg-mute: #a4b8c9;
+  --accent: #127d74;
+  --accent-hover: #115e59;
+  --accent-fg: #ffffff;
+  --accent-soft: #123c3c;
+  --accent-text: #5eead4;
+  --side: #091421;
+  --side-fg: #eff6ff;
+  --side-mute: #b7c8d9;
+  --side-hover: #172d42;
+  --side-active: #0f766e;
+  --overlay: rgb(2 8 16 / 0.68);
+  --shadow: 0 16px 40px rgb(0 0 0 / 0.36), 0 2px 6px rgb(0 0 0 / 0.24);
+}
+
+.admin-theme .admin-toolbar {
+  min-height: 80px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.admin-theme .admin-kicker {
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.admin-theme .admin-heading {
+  color: var(--fg);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.admin-theme .admin-description { color: var(--fg-soft); line-height: 1.65; }
+.admin-theme .admin-hero {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #284e65;
+  border-left: 4px solid #47c5b5;
+  border-radius: 1.25rem;
+  background: #10243a;
+  color: #f5f9ff;
+}
+.admin-theme .admin-hero .admin-kicker { color: #7de2d1; }
+.admin-theme .admin-hero > div { width: 100%; }
+.admin-theme .admin-hero .admin-heading { color: #f5f9ff; }
+.admin-theme .admin-hero .admin-description { color: #c8d8e7; }
+.admin-theme .admin-hero-action {
+  min-height: 44px;
+  border: 1px solid #5cc8bb;
+  border-radius: 0.65rem;
+  background: #0f766e;
+  color: #ffffff;
+}
+.admin-theme .admin-hero-action:hover { background: #115e59; }
+.admin-theme .admin-hero-action:focus-visible { outline-color: #7de2d1; }
+.admin-theme .admin-surface,
+.admin-theme .admin-stat-card {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgb(16 36 58 / 0.035);
+}
+.admin-theme .admin-stat-card { border-top: 3px solid var(--accent); padding: 1.25rem; }
+.admin-theme .admin-stat-icon {
+  display: inline-flex;
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.admin-theme .admin-stat-value { font-size: 2rem; font-weight: 750; line-height: 1.1; letter-spacing: -0.04em; }
+.admin-theme .admin-section-heading { font-weight: 700; letter-spacing: -0.015em; }
+.admin-theme .admin-quick-action {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--bg);
+  color: var(--fg);
+}
+.admin-theme .admin-quick-action:hover { border-color: var(--accent); background: var(--accent-soft); }
+.admin-theme .admin-tabs {
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  background: var(--bg);
+  padding-block: 0.4rem;
+}
+.admin-theme .admin-tabs [role='tab'] { min-height: 44px; padding-inline: 1rem; }
+.admin-theme .admin-tabs [aria-selected='true'] { border-radius: 0.65rem 0.65rem 0 0; background: var(--accent-soft); }
+.admin-theme .on-side :focus-visible { outline-color: #7de2d1; }
+.admin-theme .on-side .scroll,
+.admin-theme .on-side.scroll { scrollbar-color: #59758b transparent; }
+.admin-theme [aria-label='Summary of matching tasks'] > div {
+  border-top: 3px solid var(--line);
+  border-radius: 1rem;
+  background: var(--bg);
+  padding: 1.1rem;
+}
+.admin-theme [aria-label='Summary of matching tasks'] > div:nth-child(1),
+.admin-theme [aria-label='Summary of matching tasks'] > div:nth-child(4),
+.admin-theme [aria-label='Summary of matching tasks'] > div:nth-child(6) { border-top-color: var(--accent); }
+.admin-theme [aria-label='Employee task counts and manual ratings'] > li { border-radius: 1rem; }

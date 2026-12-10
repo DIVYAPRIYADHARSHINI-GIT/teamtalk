@@ -1732,28 +1732,32 @@ try {
     for (const page of [priya, phone]) {
       await tidy(page);
       await clearToasts(page);
-      await admin(page, 'Channels');
-      await click(page, 'Create channel');
-      await needDialog(page, 'Create a channel');
-      const name = `quick-notes-${nonce()}`;
-      await fill(page, 'Name', name);
-      await click(page, 'Create channel');
-      if (!(await headingIs(page, name))) throw new Error(`${page.who} could not create a channel`);
-      await admin(page, 'Channels');
-      await pause(350);
-      const seen = await page.evaluate(() => {
-        const tabs = document.querySelector('[role="tablist"][aria-label="Admin sections"]')?.getBoundingClientRect();
-        return { tabsBottom: tabs ? Math.round(tabs.bottom) : null, width: window.innerWidth };
-      });
-      const box = await popupBox(page);
-      const covers = await popupCovers(page);
-      await check(
-        `${page.who} creates a channel and goes straight back to the admin panel: the pop-up message is below the row of tabs and lies on no button`,
-        box !== null && seen.tabsBottom !== null && box.top >= seen.tabsBottom && box.left >= 0 && box.right <= seen.width && covers.length === 0,
-        box ? `the pop-up reaches from ${box.top} to ${box.bottom}, the tabs end at ${seen.tabsBottom}; it lies on: ${covers.join(', ') || 'nothing'}` : 'the pop-up was gone before it could be looked at',
-      );
-      await picture(page, page.touch ? '10b-popup-clear-of-the-tabs-phone' : '10-popup-clear-of-the-tabs');
-      await clearToasts(page);
+      // Three independently asserted returns, including mobile drawer -> Admin transitions.
+      // No retry, toast-lifetime extension or dismissal before inspection: any overlap fails.
+      for (let cycle = 1; cycle <= 3; cycle += 1) {
+        await admin(page, 'Channels');
+        await click(page, 'Create channel');
+        await needDialog(page, 'Create a channel');
+        const name = `quick-notes-${nonce()}`;
+        await fill(page, 'Name', name);
+        await click(page, 'Create channel');
+        if (!(await headingIs(page, name))) throw new Error(`${page.who} could not create a channel`);
+        await admin(page, 'Channels');
+        await pause(350);
+        const seen = await page.evaluate(() => {
+          const tabs = document.querySelector('[role="tablist"][aria-label="Admin sections"]')?.getBoundingClientRect();
+          return { tabsBottom: tabs ? Math.round(tabs.bottom) : null, width: window.innerWidth };
+        });
+        const box = await popupBox(page);
+        const covers = await popupCovers(page);
+        await check(
+          `${page.who} creates a channel and goes straight back to the admin panel: the pop-up message is below the row of tabs and lies on no button${cycle > 1 ? ` (return ${cycle})` : ''}`,
+          box !== null && seen.tabsBottom !== null && box.top >= seen.tabsBottom && box.left >= 0 && box.right <= seen.width && covers.length === 0,
+          box ? `the pop-up reaches from ${box.top} to ${box.bottom}, the tabs end at ${seen.tabsBottom}; it lies on: ${covers.join(', ') || 'nothing'}` : 'the pop-up was gone before it could be looked at',
+        );
+        if (cycle === 1) await picture(page, page.touch ? '10b-popup-clear-of-the-tabs-phone' : '10-popup-clear-of-the-tabs');
+        await clearToasts(page);
+      }
       await click(page, 'Members');
       await exists(page, TABLE_ROW, 8000);
       const text = await nudge();

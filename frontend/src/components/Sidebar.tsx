@@ -3,6 +3,7 @@ import { AtSign, BellOff, Bookmark, CalendarClock, Check, ChevronDown, Clipboard
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../lib/api.ts';
+import { useAdminAppearance, workspaceAppearanceLabel } from '../lib/admin-appearance.tsx';
 import { channelLabel } from '../lib/format.ts';
 import { AVAILABILITY_OPTIONS, availabilityLabel } from '../lib/presence.ts';
 import { setDrawer, useDrawer } from '../store/drawer.ts';
@@ -94,6 +95,7 @@ const THEMES: { id: Theme; label: string; icon: ReactNode }[] = [
 ];
 
 function Content({ onNavigate }: { onNavigate: () => void }) {
+  const adminAppearance = useAdminAppearance();
   const desktop = useMedia('(min-width: 768px)');
   const me = useApp((s) => s.me);
   const workspace = useApp((s) => s.workspace);
@@ -179,7 +181,7 @@ function Content({ onNavigate }: { onNavigate: () => void }) {
         <img src="/favicon.svg" alt="" width={28} height={28} className="shrink-0 rounded-lg" />
         <div className="min-w-0">
           <p className="truncate text-[15px] font-bold leading-tight">{workspace?.name ?? 'TeamTalk'}</p>
-          <p className="truncate text-xs text-side-mute">{workspace?.demoMode ? 'TeamTalk · demo workspace' : 'TeamTalk'}</p>
+          <p className="truncate text-xs text-side-mute">{workspaceAppearanceLabel(adminAppearance, workspace?.demoMode === true)}</p>
         </div>
       </div>
 

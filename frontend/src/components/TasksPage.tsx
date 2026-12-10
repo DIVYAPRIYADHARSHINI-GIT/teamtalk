@@ -1,10 +1,11 @@
 // Server context and per-task permissions are
 // the only sources of UI authority; none of these controls replace backend permission checks.
-import { ClipboardList, Menu, RefreshCw } from 'lucide-react';
+import { ClipboardList, Menu, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onTaskEvent } from '../lib/task-events.ts';
 import { useTaskRead, type TaskGuard } from '../lib/task-requests.ts';
-import { activeAssignees, taskTabs, type TaskTab } from '../lib/task-utils.ts';
+import { activeAssignees, selectedTaskTab, taskTabs, type TaskTab } from '../lib/task-utils.ts';
+import { useAdminAppearance } from '../lib/admin-appearance.tsx';
 import { setDrawer } from '../store/drawer.ts';
 import { useApp } from '../store/store.ts';
 import type { TaskContextResponse } from '../types.ts';
@@ -12,14 +13,15 @@ import { TaskAdministration } from './tasks/TaskAdministration.tsx';
 import { CreateTaskDialog, TaskDetailsDialog } from './tasks/TaskDialogs.tsx';
 import { TaskScopePanel } from './tasks/TaskScopePanel.tsx';
 import { HierarchyCards, TaskReadState, TaskTime } from './tasks/TaskViews.tsx';
-import { Button, IconButton, Notice, Tabs, Tag } from './ui.tsx';
+import { Button, cx, IconButton, Notice, Tabs, Tag } from './ui.tsx';
 
 export function TasksPage() {
+  const adminAppearance = useAdminAppearance();
   const viewerId = useApp((state) => state.me?.id ?? 0);
   const token = useApp((state) => state.token);
   const active = useApp((state) => state.me?.isActive === true);
   const knownDemo = useApp((state) => state.workspace?.demoMode === true);
-  const [tab, setTab] = useState<TaskTab>('mine');
+  const [tab, setTab] = useState<TaskTab | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   // Keep navigation choices, not privileged records or drafts, across access revalidation.
@@ -45,7 +47,7 @@ export function TasksPage() {
     },
   }), [context.current, context.data, context.reload]);
   useEffect(() => {
-    setTab('mine'); setSelected(null); setCreating(false); setNotice(null);
+    setTab(null); setSelected(null); setCreating(false); setNotice(null);
     setReportingEmployee(''); setInformationPane('tasks');
   }, [identity]);
   useEffect(() => onTaskEvent(() => {
@@ -57,7 +59,7 @@ export function TasksPage() {
   }), [context.reload]);
   const data = context.data;
   const tabs = data ? taskTabs(data) : [];
-  const selectedTab = tabs.some((item) => item.id === tab) ? tab : tabs[0]?.id ?? 'hierarchy';
+  const selectedTab = data ? selectedTaskTab(data, tab) : 'hierarchy';
   const selectedLabel = tabs.find((item) => item.id === selectedTab)?.label;
   const saved = () => {
     setCreating(false);
@@ -66,13 +68,13 @@ export function TasksPage() {
   };
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col [&_button]:min-h-11 [&_button[aria-label=Close]]:min-w-11">
-    <header className="safe-top flex min-h-16 shrink-0 items-center gap-2 border-b border-line px-3 md:px-5">
+    <header className={cx('safe-top flex min-h-16 shrink-0 items-center gap-2 border-b border-line px-3 md:px-5', adminAppearance && 'admin-toolbar')}>
       <IconButton label="Open the list of conversations" className="min-h-11 min-w-11 md:hidden" onClick={() => setDrawer(true)}><Menu size={20} /></IconButton>
-      <ClipboardList size={21} className="shrink-0 text-accent-text" aria-hidden="true" />
-      <h1 className="min-w-0 flex-1 text-[15px] font-bold">Task management</h1>
+      {adminAppearance ? <ShieldCheck size={23} className="shrink-0 text-accent-text" aria-hidden="true" /> : <ClipboardList size={21} className="shrink-0 text-accent-text" aria-hidden="true" />}
+      {adminAppearance ? <div className="min-w-0 flex-1 py-3"><p className="admin-kicker">Admin workspace</p><h1 className="admin-heading truncate">Task management</h1></div> : <h1 className="min-w-0 flex-1 text-[15px] font-bold">Task management</h1>}
       <Button className="min-h-11" disabled={context.loading || !active} icon={<RefreshCw size={16} aria-hidden="true" />} onClick={refresh} aria-label="Refresh task access and data"><span className="hidden sm:inline">Refresh</span></Button>
     </header>
-    {data && <Tabs<TaskTab> label="Task management sections" idPrefix="task-section-tab" panelId="task-section-panel" tabs={tabs} value={selectedTab} onChange={(value) => { setTab(value); setSelected(null); setCreating(false); setInformationPane('tasks'); }} className="min-w-0 flex-wrap md:px-5" />}
+    {data && <Tabs<TaskTab> label="Task management sections" idPrefix="task-section-tab" panelId="task-section-panel" tabs={tabs} value={selectedTab} onChange={(value) => { setTab(value); setSelected(null); setCreating(false); setInformationPane('tasks'); }} className={cx('min-w-0 flex-wrap md:px-5', adminAppearance && 'admin-tabs')} />}
     <div id="task-section-panel" className="scroll min-h-0 min-w-0 flex-1 bg-soft" role={data ? 'tabpanel' : undefined} aria-label={data ? selectedLabel : undefined} aria-labelledby={data ? `task-section-tab-${selectedTab}` : undefined}>
       <div className="mx-auto w-full max-w-6xl space-y-4 p-4 md:p-5 [overflow-wrap:anywhere]">
         {(data?.demoMode || knownDemo) && <Notice tone="warn"><strong>Demo workspace: use fictional data only.</strong> The shared Admin login is public. This is not a confidential HR workspace; do not enter private employee information.</Notice>}

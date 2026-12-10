@@ -1,0 +1,877 @@
+{
+  "run": "a5f7941d584f14e4",
+  "mode": "collaboration-local-synthetic-direct",
+  "success": true,
+  "classification": "passed",
+  "elapsedSeconds": 30,
+  "plannedJourneyChecks": 42,
+  "journeyChecksRun": 42,
+  "notRunJourneyChecks": 0,
+  "passed": 43,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "01 isolated paths, free ports and local production build",
+      "pass": true
+    },
+    {
+      "name": "02 fresh PostgreSQL and demo API with all ICE servers and email disabled",
+      "pass": true
+    },
+    {
+      "name": "03 two independent headless Chrome processes with only synthetic devices",
+      "pass": true
+    },
+    {
+      "name": "04 sign-in password defaults masked with explicit label and 44px non-submit eye",
+      "pass": true
+    },
+    {
+      "name": "05 sign-in eye changes masked/text/masked without submission, value loss or session",
+      "pass": true
+    },
+    {
+      "name": "06 ordinary signup eye works without creating a user or sending mail",
+      "pass": true
+    },
+    {
+      "name": "07 both demo actors sign in through the real form and receive authenticated WS ready",
+      "pass": true
+    },
+    {
+      "name": "08 real one-to-one DM and authenticated call configuration have no STUN or TURN",
+      "pass": true
+    },
+    {
+      "name": "09 default Available remains Online green and account menu has exactly four choices",
+      "pass": true
+    },
+    {
+      "name": "10 Away persists through PUT and reaches the other DM header over live WS",
+      "pass": true
+    },
+    {
+      "name": "11 Do not disturb updates live and disables both caller actions",
+      "pass": true
+    },
+    {
+      "name": "12 In a meeting updates live and disables both caller actions",
+      "pass": true
+    },
+    {
+      "name": "13 Available restores call eligibility without refreshing either document",
+      "pass": true
+    },
+    {
+      "name": "14 genuine Arjun network disconnect makes self and peer Offline red, not Available",
+      "pass": true
+    },
+    {
+      "name": "15 reconnect obtains a new WS ready and truthful Online status",
+      "pass": true
+    },
+    {
+      "name": "16 voice invite rings without callee capture or auto-accept",
+      "pass": true
+    },
+    {
+      "name": "17 explicit voice acceptance connects native RTP audio in both directions",
+      "pass": true
+    },
+    {
+      "name": "18 mute and unmute change the real microphone track and accessible pressed state",
+      "pass": true
+    },
+    {
+      "name": "19 voice Hang up ends server call and releases every observed media track",
+      "pass": true
+    },
+    {
+      "name": "20 video invitation still requires explicit acceptance and offers audio-only answering",
+      "pass": true
+    },
+    {
+      "name": "21 video acceptance carries real RTP and advancing remote video on both sides",
+      "pass": true
+    },
+    {
+      "name": "22 camera controls change real video track enabled flags without ending the call",
+      "pass": true
+    },
+    {
+      "name": "23 closing an active call panel really hangs up and stops all media",
+      "pass": true
+    },
+    {
+      "name": "24 Decline is realtime and never captures the callee microphone or camera",
+      "pass": true
+    },
+    {
+      "name": "25 caller Cancel and incoming panel Close release the ring without callee capture",
+      "pass": true
+    },
+    {
+      "name": "26 browser-origin permission denial rejects the real native getUserMedia request",
+      "pass": true
+    },
+    {
+      "name": "27 denied call start reports failure without any live server call or media leak",
+      "pass": true
+    },
+    {
+      "name": "28 schedule a five-minute-future in-app meeting through the real fields",
+      "pass": true
+    },
+    {
+      "name": "29 invitation arrives live; only the organizer gets Edit and Cancel controls",
+      "pass": true
+    },
+    {
+      "name": "30 actual Calendar file UI download contains valid UTC VCALENDAR and trusted join URL",
+      "pass": true
+    },
+    {
+      "name": "31 organizer edits title, type and duration with live recipient updates",
+      "pass": true
+    },
+    {
+      "name": "32 confirmed cancellation reaches the recipient and preserves cancelled history",
+      "pass": true
+    },
+    {
+      "name": "33 joining a second future meeting within the real join window rings an actual call",
+      "pass": true
+    },
+    {
+      "name": "34 meeting callee accepts explicitly and both peers exchange native audio RTP",
+      "pass": true
+    },
+    {
+      "name": "35 meeting Hang up cleans both peers and leaves no active server calls",
+      "pass": true
+    },
+    {
+      "name": "36 desktop light theme audits actual account, scheduling and meetings dialogs",
+      "pass": true
+    },
+    {
+      "name": "37 phone light theme exposes compact controls and accessible collaboration dialogs",
+      "pass": true
+    },
+    {
+      "name": "38 desktop dark theme audits actual account, scheduling and meetings dialogs",
+      "pass": true
+    },
+    {
+      "name": "39 phone dark theme exposes compact controls and accessible collaboration dialogs",
+      "pass": true
+    },
+    {
+      "name": "40 public channels and group DMs do not expose unsupported call or scheduling controls",
+      "pass": true
+    },
+    {
+      "name": "41 actual Arjun sign-out closes WS, removes session and makes the peer Offline red",
+      "pass": true
+    },
+    {
+      "name": "42 no new users, residual media, unexpected browser errors or external requests",
+      "pass": true
+    },
+    {
+      "name": "43 browsers, API, static server and private PostgreSQL shut down",
+      "pass": true
+    }
+  ],
+  "failure": null,
+  "issues": [],
+  "counts": {
+    "nodeNetworkBlocked": 0,
+    "serverInfo": 0,
+    "serverWarnings": 0,
+    "serverErrors": 0,
+    "expectedTransport": 0,
+    "calendarBytes": 578
+  },
+  "actors": [
+    {
+      "actor": "maya",
+      "counts": {
+        "requests": 173,
+        "responses": 173,
+        "login": 1,
+        "signup": 0,
+        "availability": 4,
+        "callCreate": 6,
+        "calendar": 0,
+        "runtime": 0,
+        "console": 0,
+        "requestFailures": 0,
+        "httpFailures": 0,
+        "outside": 0,
+        "wsErrors": 0
+      },
+      "receivedEventCounts": {
+        "ready": 1,
+        "presence": 5,
+        "userUpdated": 4,
+        "meetingUpdated": 4,
+        "callUpdated": 21,
+        "closed": 0
+      },
+      "completedDownloads": 0
+    },
+    {
+      "actor": "arjun",
+      "counts": {
+        "requests": 127,
+        "responses": 127,
+        "login": 1,
+        "signup": 0,
+        "availability": 0,
+        "callCreate": 0,
+        "calendar": 1,
+        "runtime": 0,
+        "console": 0,
+        "requestFailures": 0,
+        "httpFailures": 0,
+        "outside": 0,
+        "wsErrors": 0
+      },
+      "receivedEventCounts": {
+        "ready": 2,
+        "presence": 2,
+        "userUpdated": 4,
+        "meetingUpdated": 4,
+        "callUpdated": 21,
+        "closed": 2
+      },
+      "completedDownloads": 1
+    }
+  ],
+  "media": [
+    {
+      "label": "direct-voice",
+      "kind": "voice",
+      "serverActiveBoth": true,
+      "nativeConnectedBoth": true,
+      "syntheticDevices": true,
+      "iceServers": 0,
+      "participants": [
+        {
+          "actor": "maya",
+          "audio": {
+            "rxPackets": 11,
+            "rxBytes": 450,
+            "txPackets": 10,
+            "txBytes": 346
+          }
+        },
+        {
+          "actor": "arjun",
+          "audio": {
+            "rxPackets": 10,
+            "rxBytes": 346,
+            "txPackets": 11,
+            "txBytes": 450
+          }
+        }
+      ]
+    },
+    {
+      "label": "direct-video",
+      "kind": "video",
+      "serverActiveBoth": true,
+      "nativeConnectedBoth": true,
+      "syntheticDevices": true,
+      "iceServers": 0,
+      "participants": [
+        {
+          "actor": "maya",
+          "audio": {
+            "rxPackets": 15,
+            "rxBytes": 521,
+            "txPackets": 15,
+            "txBytes": 812
+          },
+          "video": {
+            "rxPackets": 39,
+            "rxBytes": 22106,
+            "txPackets": 42,
+            "txBytes": 21329,
+            "framesDecoded": 5
+          },
+          "remoteVideoReady": true,
+          "remoteVideoAdvancedSeconds": 0.205
+        },
+        {
+          "actor": "arjun",
+          "audio": {
+            "rxPackets": 15,
+            "rxBytes": 812,
+            "txPackets": 15,
+            "txBytes": 521
+          },
+          "video": {
+            "rxPackets": 42,
+            "rxBytes": 21329,
+            "txPackets": 39,
+            "txBytes": 22106,
+            "framesDecoded": 5
+          },
+          "remoteVideoReady": true,
+          "remoteVideoAdvancedSeconds": 0.205
+        }
+      ]
+    },
+    {
+      "label": "meeting-voice",
+      "kind": "voice",
+      "serverActiveBoth": true,
+      "nativeConnectedBoth": true,
+      "syntheticDevices": true,
+      "iceServers": 0,
+      "participants": [
+        {
+          "actor": "maya",
+          "audio": {
+            "rxPackets": 9,
+            "rxBytes": 311,
+            "txPackets": 9,
+            "txBytes": 406
+          }
+        },
+        {
+          "actor": "arjun",
+          "audio": {
+            "rxPackets": 9,
+            "rxBytes": 406,
+            "txPackets": 9,
+            "txBytes": 311
+          }
+        }
+      ]
+    }
+  ],
+  "accessibility": [
+    {
+      "actor": "maya",
+      "label": "voice-ringing-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "arjun",
+      "label": "voice-incoming-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "voice-active-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "arjun",
+      "label": "voice-active-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "video-active-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 2,
+      "liveCaptioning": "not provided; verified two-party live MediaStreams, not prerecorded media",
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "arjun",
+      "label": "video-active-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 2,
+      "liveCaptioning": "not provided; verified two-party live MediaStreams, not prerecorded media",
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "cancel-meeting-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 1,
+      "obscured": 6,
+      "dimmed": 4,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "account-desktop-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "schedule-desktop-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "meetings-desktop-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "calls-menu-phone-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "schedule-phone-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "meetings-phone-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "account-phone-light",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 14,
+      "obscured": 15,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "account-desktop-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "schedule-desktop-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "meetings-desktop-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "calls-menu-phone-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "schedule-phone-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "meetings-phone-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 0,
+      "obscured": 0,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    },
+    {
+      "actor": "maya",
+      "label": "account-phone-dark",
+      "serious": 0,
+      "lesser": 0,
+      "seriousRules": [],
+      "lesserRules": [],
+      "unresolved": 0,
+      "measured": 14,
+      "obscured": 15,
+      "dimmed": 0,
+      "liveVideoPrerecordedRuleNotApplicable": 0,
+      "unresolvedRules": [],
+      "unresolvedKinds": []
+    }
+  ],
+  "captures": [
+    {
+      "actor": "maya",
+      "file": "peer-offline-red-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "arjun",
+      "file": "self-offline-red-arjun.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "voice-ringing-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "arjun",
+      "file": "voice-incoming-dark-arjun.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "voice-active-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "arjun",
+      "file": "voice-active-dark-arjun.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "video-active-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "arjun",
+      "file": "video-active-dark-arjun.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "permission-denied-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "cancel-meeting-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "account-desktop-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "schedule-desktop-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "meetings-desktop-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "calls-menu-phone-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "schedule-phone-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "meetings-phone-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "account-phone-light-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "account-desktop-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "schedule-desktop-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "meetings-desktop-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "calls-menu-phone-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "schedule-phone-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "meetings-phone-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "account-phone-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    },
+    {
+      "actor": "maya",
+      "file": "signed-out-peer-dark-maya.png",
+      "saved": true,
+      "maskRestored": true,
+      "inputsHidden": true
+    }
+  ],
+  "cleanup": {
+    "browsersStarted": 2,
+    "browsersClosed": 2,
+    "forcedBrowsers": 0,
+    "childrenStopped": true,
+    "api": "stopped",
+    "staticServer": "stopped",
+    "postgres": "stopped",
+    "portsReleased": true,
+    "complete": true,
+    "pendingLaunches": 0
+  },
+  "screenshots": "reports/screenshots/collaboration/a5f7941d584f14e4/",
+  "retainedPrivateRun": ".tmp/collaboration-a5f7941d584f14e4/",
+  "realEmailsSent": 0,
+  "emailProvider": "disabled",
+  "newUsersRequested": 0,
+  "limitations": [
+    "Synthetic Chrome devices and direct single-machine media only; not physical camera/microphone or NAT/TURN certification.",
+    "Phone checks use responsive viewport widths, not a physical mobile browser.",
+    "Two independent actor processes; this browser harness does not exercise competing-tab first-accept-wins, inactive-account access or audio-only acceptance.",
+    "Meeting start-through-Join and explicit recipient Accept are exercised; matching-existing-invite Join is not claimed.",
+    "The private fixture list checks organizer controls and recipient updates, not isolation from a third unrelated participant.",
+    "Any failed check is pending investigation, not an automatic application-bug diagnosis."
+  ]
+}

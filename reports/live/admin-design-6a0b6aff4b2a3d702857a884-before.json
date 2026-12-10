@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "mode": "before",
+  "status": "passed",
+  "failure": "NONE",
+  "elapsedMs": 22660,
+  "baselineAgeMs": null,
+  "checks": [
+    {
+      "label": "local-preflight",
+      "status": "passed"
+    },
+    {
+      "label": "existing-public-demo-config",
+      "status": "passed"
+    },
+    {
+      "label": "owned-snapshot-login",
+      "status": "passed"
+    },
+    {
+      "label": "fresh-preservation-snapshot",
+      "status": "passed"
+    },
+    {
+      "label": "existing-completed-task-captured",
+      "status": "passed"
+    },
+    {
+      "label": "stable-before-snapshot",
+      "status": "passed"
+    },
+    {
+      "label": "stable-exact-counts",
+      "status": "passed"
+    },
+    {
+      "label": "stable-exact-accounts",
+      "status": "passed"
+    },
+    {
+      "label": "stable-exact-tasks",
+      "status": "passed"
+    },
+    {
+      "label": "stable-exact-hierarchy",
+      "status": "passed"
+    },
+    {
+      "label": "stable-exact-reviews",
+      "status": "passed"
+    },
+    {
+      "label": "stable-exact-accessHistory",
+      "status": "passed"
+    },
+    {
+      "label": "fixed-network-boundaries",
+      "status": "passed"
+    },
+    {
+      "label": "only-owned-auth-writes",
+      "status": "passed"
+    },
+    {
+      "label": "no-media-or-external-navigation",
+      "status": "passed"
+    },
+    {
+      "label": "network-runtime-clean",
+      "status": "passed"
+    },
+    {
+      "label": "own-session-budget",
+      "status": "passed"
+    },
+    {
+      "label": "cleanup-accounted",
+      "status": "passed"
+    },
+    {
+      "label": "private-baseline-written",
+      "status": "passed"
+    }
+  ],
+  "passed": 19,
+  "total": 19,
+  "baselineWritten": true,
+  "snapshots": {
+    "baseline": null,
+    "initial": {
+      "users": 9,
+      "active": 9,
+      "admins": 1,
+      "messages": 198,
+      "files": 7,
+      "fileBytes": 93916,
+      "channels": 9,
+      "archivedChannels": 1,
+      "tasks": 3,
+      "doneTasks": 1,
+      "reviews": 0,
+      "hierarchies": 9,
+      "accessHistory": 0
+    },
+    "final": {
+      "users": 9,
+      "active": 9,
+      "admins": 1,
+      "messages": 198,
+      "files": 7,
+      "fileBytes": 93916,
+      "channels": 9,
+      "archivedChannels": 1,
+      "tasks": 3,
+      "doneTasks": 1,
+      "reviews": 0,
+      "hierarchies": 9,
+      "accessHistory": 0
+    }
+  },
+  "effects": {
+    "nodeRequests": 16,
+    "refusedNodeRequests": 0,
+    "nodeNetworkErrors": 0,
+    "nodeHttpErrors": 0,
+    "apiLoginRequests": 1,
+    "browserLoginRequests": 0,
+    "sessionsCaptured": 1,
+    "logoutRequests": 1,
+    "sessionsRevoked": 1,
+    "recoveredBrowserSessions": 0,
+    "browserGetsForwarded": 0,
+    "browserPreflightsForwarded": 0,
+    "browserLoginPostsForwarded": 0,
+    "currentCallGetsIntercepted": 0,
+    "currentCallHeadsIntercepted": 0,
+    "currentCallPreflightsIntercepted": 0,
+    "readMarkersIntercepted": 0,
+    "readPreflightsIntercepted": 0,
+    "currentCallRequestsForwarded": 0,
+    "readMarkersForwarded": 0,
+    "businessWritesForwarded": 0,
+    "nodeLogs": 0,
+    "nodeWarnings": 0,
+    "asyncFailures": 0
+  },
+  "browser": [],
+  "cleanup": {
+    "contextsCreated": 0,
+    "contextsClosed": 0,
+    "browsersStarted": 0,
+    "browsersClosed": 0,
+    "browsersKilled": 0,
+    "sessionsCaptured": 1,
+    "sessionsRevoked": 1,
+    "remainingOwnedSessions": 0,
+    "possibleUnrecoveredSessions": 0,
+    "profileCreated": false,
+    "profileRemoved": false,
+    "failures": 0,
+    "completed": true
+  },
+  "httpStatuses": [
+    {
+      "status": 200,
+      "count": 15
+    },
+    {
+      "status": 204,
+      "count": 1
+    }
+  ],
+  "limits": {
+    "liveOnly": true,
+    "localApplicationOrDatabaseTested": false,
+    "databaseAccess": false,
+    "deploymentPerformed": false,
+    "businessRecordsCreated": false,
+    "dataRestored": false,
+    "snapshotsAtomic": false,
+    "concurrentUserOrMaintenanceWritesExcluded": false,
+    "businessDtoFieldHashesPrivate": true,
+    "accountEmailsMayBeMasked": true,
+    "rawFileBytesCompared": false,
+    "messageBodiesCompared": false,
+    "passwordsSettingsSessionsOrUnexposedColumnsCompared": false,
+    "accountManagementAuditRead": false,
+    "taskPermissionsFingerprinted": false,
+    "overdueOrOnlineFingerprinted": false,
+    "allExistingTaskReviewHierarchyHistoryRowsRequiredWithinBounds": true,
+    "taskPageSize": 100,
+    "historyPageSize": 100,
+    "maxPagesPerCollection": 10,
+    "maxRowsPerCollection": 1000,
+    "maxJsonBytes": 8388608,
+    "maxBaselineAgeMs": 21600000,
+    "runBudgetMs": 240000,
+    "cleanupBudgetMs": 90000,
+    "maxNodeRequestsExcludingCleanup": 128,
+    "maxBrowserRequestsPerActor": 500,
+    "maxInlineImagesPerActor": 32,
+    "maxInlineImageUriLength": 65536,
+    "maxAutomaticMessagePagesPerChannel": 10,
+    "maxThumbnailsPerActor": 64,
+    "desktopWidth": 1440,
+    "desktopHeight": 1000,
+    "mobileVisualAcceptanceRerun": false,
+    "screenshots": 0,
+    "rawHarTraceOrLogs": false,
+    "externalMetaOpened": false,
+    "actualCurrentCallEndpointTested": false,
+    "readReceiptWritesTested": false,
+    "callConnectivityOrMediaCaptureTested": false,
+    "uiTaskAndPerformanceFirstPageOnly": true,
+    "explicitMineDocumentReloadTested": false,
+    "explicitMineInPageRefreshTested": false,
+    "noNewDesignAssertionsBefore": true,
+    "noFixturesRequired": true,
+    "existingCompletedTaskRequired": true,
+    "onlyOwnAuthAndOrdinarySessionBookkeeping": true,
+    "themeChangesOnlyViaButtonsInPrivateContexts": true,
+    "initialThemeRestoredSemantically": false,
+    "rawPreferenceKeyRestoredExactly": false
+  }
+}
